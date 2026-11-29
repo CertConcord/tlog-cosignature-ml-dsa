@@ -6,6 +6,9 @@ import {createHash} from 'node:crypto';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const json=p=>JSON.parse(readFileSync(join(root,p),'utf8'));
 assert.equal(json('draft.json').stable,false);
+const edition=/^draft-(\d{2})$/.exec(json('draft.json').edition);assert(edition,'edition');
+assert(readFileSync(join(root,'draft.md'),'utf8').startsWith('# ML-DSA-87 Transparency Cosignatures \u2014 draft '+edition[1]+'\n'),'draft.md edition');
+assert(json('package.json').version.endsWith('-draft.'+Number(edition[1])),'package edition');
 assert.equal(json('package.json').private,true);
 assert.equal(new Set(json('cases.json').cases.map(x=>x.id)).size,json('cases.json').cases.length);
 for(const s of json('sources.json').sources){assert(s.url.startsWith('https://'));assert(/^[a-f0-9]{64}$/.test(s.sha256));}
