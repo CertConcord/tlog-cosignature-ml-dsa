@@ -84,6 +84,18 @@ test('client rejects a response from another key, a forged signature and a malfo
   });
 });
 
+test('client ignores a malformed line from an unknown key', async () => {
+  for (const item of vector.clientCases) {
+    const body = Buffer.from(item.responseUtf8Hex, 'hex').toString('utf8');
+    await withWitness(() => ({ status: 200, body }), async prefix => {
+      const result = await postAddCheckpoint(prefix, wires[item.requestCase], admitted);
+      assert.equal(item.expected, 'VALID');
+      assert.equal(result.status, 200);
+      assert.equal(body.endsWith(result.line), true);
+    });
+  }
+});
+
 test('client rejects a future-dated cosignature beyond the allowed skew', async () => {
   await withWitness(witnessAt(7), async prefix => {
     await assert.rejects(postAddCheckpoint(prefix, wires['add-extend-7-to-13'], { ...admitted, at: vector.witness.at - 31 }),

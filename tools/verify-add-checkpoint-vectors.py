@@ -101,6 +101,9 @@ assert roots[0] == hashlib.sha256(b'').digest()
 for n in range(1, 21):
     for m in range(0, n + 1):
         assert verify_consistency(m, n, tree_hash(leaves[:m]), tree_hash(leaves[:n]), proof_for(m, leaves[:n]))
+# Size-confusion inputs that only the in-loop and final sn checks reject.
+for (pm, pn), (cm, cn) in (((7, 8), (6, 8)), ((7, 8), (6, 7)), ((1, 2), (1, 3)), ((1, 2), (1, 4)), ((1, 2), (1, 5))):
+    assert not verify_consistency(cm, cn, tree_hash(leaves[:pm]), tree_hash(leaves[:pn]), proof_for(pm, leaves[:pn]))
 
 origin = vector['log']['origin']
 log_spki = bytes.fromhex(vector['log']['ed25519SpkiHex'])
@@ -170,5 +173,11 @@ for case in vector['cases']:
         assert case['contentType'] == 'text/x.tlog.size' and response == f"{case['stateSize']}\n"
     else:
         assert response == '' and case['contentType'] is None
+for client in vector['clientCases']:
+    lines = bytes.fromhex(client['responseUtf8Hex']).decode('utf-8').rstrip('\n').split('\n')
+    matching = [line for line in lines if (m := LINE.match(line)) and m.group(1).encode() == witness_name
+                and base64.b64decode(m.group(2))[:4] == hint]
+    assert client['expected'] == 'VALID' and len(matching) == 1 and len(lines) == 2 and not LINE.match(lines[0])
+
 print(f"independent add-checkpoint replay: {len(vector['cases'])} request wires, RFC 6962 proofs for all sizes up to 20, "
-      'Ed25519 log signatures and four ML-DSA-87 checkpoint cosignatures verified')
+      f"Ed25519 log signatures and {sum(c['status'] == 200 for c in vector['cases'])} ML-DSA-87 checkpoint cosignatures verified")

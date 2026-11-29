@@ -43,6 +43,6 @@
     "vectors/raw-utf8-request.json": "1d86f8cf2f614b153441acb85c1d0ba512d11f1e53ac8a25992d86a93afc73b5",
     "vectors/checkpoint-signature-count.json": "6d3962fe96b44769b5906577949988894420785d125eb6d45618b1ef7ae61015",
     "vectors/mixed-parameter-set-checkpoint.json": "715796c17132561fca233124e6a8d22657c992e5d364a6c40135d69ebd5bd228",
-    "vectors/add-checkpoint.json": "57e7b2aaf7c4502c7cf1569990d2004055a3a395db44c70cf9409ff171111300"
+    "vectors/add-checkpoint.json": "30dfd766e69ae620c82e6f5c26c6c64ddb9255d7392928a77fe4ccb2ce82d0eb"
   }
 }

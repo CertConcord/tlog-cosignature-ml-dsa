@@ -41,6 +41,10 @@ const cases = [
   { id: 'add-extend-7-to-13', state: 7, wire: wire(7, consistencyProof(7, leaves.slice(0, 13)), note({ size: 13 })), status: 200 },
   { id: 'add-equal-size-13', state: 13, wire: wire(13, [], note({ size: 13 })), status: 200 },
   { id: 'add-extend-13-to-20', state: 13, wire: wire(13, consistencyProof(13, leaves), note({ size: 20 })), status: 200 },
+  { id: 'add-extend-8-to-20', state: 8, wire: wire(8, consistencyProof(8, leaves), note({ size: 20 })), status: 200 },
+  { id: 'add-proof-for-other-old-size', state: 8, wire: wire(8, consistencyProof(7, leaves), note({ size: 20 })), status: 422 },
+  { id: 'add-checkpoint-size-root-mismatch', state: 1,
+    wire: wire(1, consistencyProof(1, leaves.slice(0, 2)), note({ size: 3, rootHash: root(2) })), status: 422 },
   { id: 'add-stale-old-size', state: 7, wire: wire(0, [], note({ size: 9 })), status: 409 },
   { id: 'add-old-greater-than-size', state: 13, wire: wire(14, [], note({ size: 13 })), status: 400 },
   { id: 'add-bad-proof-byte', state: 13, wire: wire(13, flipFirst(consistencyProof(13, leaves)), note({ size: 20 })), status: 422 },
@@ -80,10 +84,12 @@ const vector = {
   witness: { name: witnessName, spkiHex: source.witness.spkiHex, at },
   log: { origin, ed25519SpkiHex: log.publicKey.export({ format: 'der', type: 'spki' }).toString('hex'), keyIDHex: logKeyID.toString('hex') },
   leafPrefixAscii: 'certconcord-add-checkpoint-leaf-', leafCount: leaves.length, otherRootHex: otherRoot.toString('hex'),
-  roots: Object.fromEntries([0, 7, 9, 13, 20].map(n => [n, root(n).toString('hex')])),
+  roots: Object.fromEntries([0, 1, 2, 3, 7, 8, 9, 13, 20].map(n => [n, root(n).toString('hex')])),
   cases: cases.map(item => ({ id: item.id, stateSize: item.state, status: item.status, expected: `HTTP_${item.status}`,
     wireUtf8Hex: Buffer.from(item.wire).toString('hex'), wireBytes: Buffer.byteLength(item.wire), wireSha256: hash(Buffer.from(item.wire)),
     responseUtf8Hex: Buffer.from(item.body).toString('hex'), contentType: item.contentType })),
+  clientCases: [{ id: 'client-ignores-malformed-unknown-key-line', requestCase: 'add-extend-7-to-13', expected: 'VALID',
+    responseUtf8Hex: Buffer.from('\u2014 other.example/witness not-base64!\n' + cases.find(item => item.id === 'add-extend-7-to-13').body).toString('hex') }],
 };
 writeFileSync(new URL('../vectors/add-checkpoint.json', import.meta.url), JSON.stringify(vector, null, 2) + '\n');
 console.log('add-checkpoint vectors', cases.map(item => `${item.id}:${item.status}`).join(' '));

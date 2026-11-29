@@ -58,13 +58,16 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
   }
   const body = await boundedText(response);
   if (!body.endsWith('\n') || body.includes('\r')) throw failure('ADD_CHECKPOINT_RESPONSE');
+  // Signatures from other keys are ignored, so only a line whose name and key ID
+  // match the admitted witness is validated.
   let selected;
   for (const line of body.slice(0, -1).split('\n')) {
-    const match = /^— (\S+) ([A-Za-z0-9+/]+={0,2})$/u.exec(line);
-    if (!match) throw failure('ADD_CHECKPOINT_RESPONSE');
+    const match = /^— (\S+) (\S+)$/u.exec(line);
+    if (!match || match[1] !== name || !/^[A-Za-z0-9+/]{8}/.test(match[2])) continue;
+    if (!Buffer.from(match[2].slice(0, 8), 'base64').subarray(0, 4).equals(hint)) continue;
     const payload = Buffer.from(match[2], 'base64');
-    if (payload.toString('base64') !== match[2] || payload.length <= 12) throw failure('ADD_CHECKPOINT_RESPONSE');
-    if (match[1] !== name || !payload.subarray(0, 4).equals(hint)) continue;
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(match[2]) || payload.toString('base64') !== match[2] || payload.length <= 12)
+      throw failure('ADD_CHECKPOINT_RESPONSE');
     if (selected) throw failure('ADD_CHECKPOINT_RESPONSE');
     selected = { line: line + '\n', payload };
   }

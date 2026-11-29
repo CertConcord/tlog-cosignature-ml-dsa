@@ -67,7 +67,8 @@ function logSignatureStatus(checkpoint, logKeys) {
 export function processAddCheckpoint(requestText, settings) {
   const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
   requireValue(typeof logKeys === 'function' && typeof latest === 'function' && typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
-  requireValue(Number.isSafeInteger(at) && at >= 0, 'ADD_CHECKPOINT_POLICY');
+  // A checkpoint cosignature carries the current time; zero denotes an arbitrary subtree.
+  requireValue(Number.isSafeInteger(at) && at > 0, 'ADD_CHECKPOINT_POLICY');
   let request;
   try {
     request = parseAddCheckpointRequest(requestText);
@@ -95,5 +96,6 @@ export function processAddCheckpoint(requestText, settings) {
   const stamp = Buffer.alloc(8);
   stamp.writeBigUInt64BE(timestamp);
   const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, Buffer.from(signature)]).toString('base64')}\n`;
-  return { status: 200, body: line, record: { origin: checkpoint.origin, size: checkpoint.size, root: Buffer.from(checkpoint.root) } };
+  return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: state.size, size: checkpoint.size,
+    root: Buffer.from(checkpoint.root) } };
 }

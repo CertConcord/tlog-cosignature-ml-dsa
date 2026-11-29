@@ -63,6 +63,7 @@ for (const item of vector.cases) {
       checkResponseLine(frozen, size);
       assert.equal(result.record.origin, origin);
       assert.equal(result.record.size, BigInt(size));
+      assert.equal(result.record.previousSize, BigInt(item.stateSize));
       assert.deepEqual(result.record.root, root(size));
       assert.equal(calls.sign, 1);
     } else {
@@ -94,6 +95,8 @@ test('frozen consistency proofs bind the old and new roots', () => {
 test('policy and caller errors stay separate from client statuses', () => {
   const text = wire(vector.cases[0]);
   assert.throws(() => processAddCheckpoint(text, { ...settingsFor(0), sign: undefined }), { code: 'ADD_CHECKPOINT_POLICY' });
+  // A checkpoint cosignature carries the current time; zero is reserved for arbitrary subtrees.
+  assert.throws(() => processAddCheckpoint(text, { ...settingsFor(0), at: 0 }), { code: 'ADD_CHECKPOINT_POLICY' });
   assert.throws(() => processAddCheckpoint(text, { ...settingsFor(0), latest: () => ({ size: 7 }) }), { code: 'ADD_CHECKPOINT_POLICY' });
   assert.throws(() => processAddCheckpoint(text, { ...settingsFor(0), sign: () => Buffer.alloc(4627) }),
     { code: 'ADD_CHECKPOINT_SIGNER_SIGNATURE' });
