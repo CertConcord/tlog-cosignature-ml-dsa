@@ -45,19 +45,19 @@ function ed25519KeyID(name, publicKey) {
 
 // Signed-note log signatures: a line whose name and Ed25519 key ID match an
 // admitted log key must verify over the note text; other lines are ignored.
-function logSignatureStatus(checkpoint, logKeys) {
+export function logSignatureStatus(checkpoint, logKeys) {
   const text = Buffer.from(checkpoint.body, 'utf8');
-  let verified = false;
+  const lines = [];
   for (const key of logKeys) {
     requireValue(key && typeof key.name === 'string' && key.publicKey?.asymmetricKeyType === 'ed25519', 'ADD_CHECKPOINT_POLICY');
     const id = ed25519KeyID(key.name, key.publicKey);
     for (const signature of checkpoint.signatures) {
       if (signature.name !== key.name || !signature.keyID.equals(id)) continue;
-      if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return 'invalid';
-      verified = true;
+      if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };
+      lines.push(`\u2014 ${signature.name} ${Buffer.concat([signature.keyID, signature.signature]).toString('base64')}\n`);
     }
   }
-  return verified ? 'verified' : 'none';
+  return { status: lines.length > 0 ? 'verified' : 'none', lines };
 }
 
 // A synchronous, stateless add-checkpoint exchange for an experimental
@@ -80,7 +80,8 @@ export function processAddCheckpoint(requestText, settings) {
   const keys = logKeys(checkpoint.origin);
   if (keys === null) return empty(404);
   requireValue(Array.isArray(keys) && keys.length > 0, 'ADD_CHECKPOINT_POLICY');
-  if (logSignatureStatus(checkpoint, keys) !== 'verified') return empty(403);
+  const logStatus = logSignatureStatus(checkpoint, keys);
+  if (logStatus.status !== 'verified') return empty(403);
   if (oldSize > checkpoint.size) return empty(400);
   const state = latest(checkpoint.origin);
   requireValue(state && typeof state.size === 'bigint' && (state.size === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
@@ -96,6 +97,27 @@ export function processAddCheckpoint(requestText, settings) {
   const stamp = Buffer.alloc(8);
   stamp.writeBigUInt64BE(timestamp);
   const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, Buffer.from(signature)]).toString('base64')}\n`;
+  // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
+  const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
   return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: state.size, size: checkpoint.size,
-    root: Buffer.from(checkpoint.root) } };
+    root: Buffer.from(checkpoint.root), monitorNote } };
+}
+
+// Path of the tlog-witness monitor checkpoint for an origin, relative to the monitoring prefix.
+export function monitorPath(origin) {
+  requireValue(typeof origin === 'string' && origin.length > 0, 'MONITOR_ORIGIN');
+  return `${createHash('sha256').update(origin, 'utf8').digest('hex')}/checkpoint`;
+}
+
+// A stateless GET <monitoring prefix>/<origin hash>/checkpoint exchange. `lookup`
+// returns the stored `record.monitorNote` for a lowercase hex origin hash, or null
+// when the witness never cosigned that log.
+export function processMonitorCheckpoint(path, lookup) {
+  requireValue(typeof lookup === 'function', 'MONITOR_POLICY');
+  const match = typeof path === 'string' ? /^([0-9a-f]{64})\/checkpoint$/.exec(path) : null;
+  if (!match) return empty(404);
+  const note = lookup(match[1]);
+  if (note === null) return empty(404);
+  requireValue(typeof note === 'string' && note.endsWith('\n'), 'MONITOR_POLICY');
+  return { status: 200, body: note };
 }

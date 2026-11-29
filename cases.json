@@ -1866,6 +1866,31 @@
       "id": "add-checkpoint-size-root-mismatch",
       "expected": "HTTP_422",
       "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "monitor-latest",
+      "expected": "HTTP_200",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-never-cosigned",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-uppercase-hash",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-short-hash",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-extra-segment",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
     }
   ]
 }

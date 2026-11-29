@@ -6,6 +6,7 @@ import test from 'node:test';
 import { parseAddCheckpointRequest, processAddCheckpoint } from './add-checkpoint.mjs';
 import { emptyTreeHash, verifyConsistency } from './consistency.mjs';
 import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
+import { parseCheckpointEnvelope } from './transport.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/add-checkpoint.json', import.meta.url)));
 const sourceBytes = readFileSync(new URL('../vectors/subtree-live-sign.json', import.meta.url));
@@ -64,6 +65,10 @@ for (const item of vector.cases) {
       assert.equal(result.record.origin, origin);
       assert.equal(result.record.size, BigInt(size));
       assert.equal(result.record.previousSize, BigInt(item.stateSize));
+      const parsed = parseAddCheckpointRequest(text).checkpoint;
+      assert.equal(result.record.monitorNote.startsWith(parsed.body + '\n'), true);
+      assert.equal(result.record.monitorNote.endsWith(result.body), true);
+      assert.equal(parseCheckpointEnvelope(result.record.monitorNote).signatures.length, 2);
       assert.deepEqual(result.record.root, root(size));
       assert.equal(calls.sign, 1);
     } else {
