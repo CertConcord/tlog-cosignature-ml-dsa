@@ -6,6 +6,8 @@ Status: experimental extension and proposed C2SP amendment. No C2SP algorithm co
 
 The pinned C2SP cosignature editor text defines the selected ML-DSA-44 subtree construction. An issuer or witness policy selecting ML-DSA-87 needs an unambiguous key identifier and explicit negotiation instead of treating another parameter set as that algorithm. ML-DSA-87 is an existing standardized algorithm; this proposal adds no new cryptographic primitive.
 
+The pinned C2SP `mtc-tlog` v0.1.0 profile requires that an MTC cosigner MUST generate cosignatures with ML-DSA-44, and says only that this MAY be extended to future MTC-compatible, subtree-capable cosigners. An ML-DSA-87 cosigner defined here is therefore outside that profile. This draft is an experimental extension beyond `mtc-tlog`; it does not claim to satisfy that profile or to be one of its permitted extensions. Separately, Section 5.3.1 of the pinned MTC draft-07 states that its `CosignedSubtree` signature format supports signature algorithms other than ML-DSA-44. That statement describes the MTC signature format, not the `mtc-tlog` profile, and does not assign or admit ML-DSA-87.
+
 The technical change is limited to parameter-set selection, key discovery, interoperable encoding and reference subtree consistency proof verification. Issuer admission, quorum, operator independence, retention and document authorization remain external policy.
 
 ## 2. Experimental selection

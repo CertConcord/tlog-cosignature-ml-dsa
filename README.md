@@ -6,6 +6,8 @@ An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
+Content is identified by commit. The `edition` label in `draft.json` names a draft series and does not identify bytes; `draft-02` has covered several commits with different accepted inputs. From this commit on, the label advances with every change that alters a verification result or the wire format.
+
 This repository can be reviewed and used independently of the CertConcord framework. It does not require the framework's authority hierarchy, operation objects or deployment. The framework selects this work through a pinned dependency and adds its own integration policy.
 
 Run with Node.js 24.15 or later:
