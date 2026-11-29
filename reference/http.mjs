@@ -1,8 +1,29 @@
+import { types as utilTypes } from 'node:util';
 import { subtreeInput, verifyCosignature } from './extension.mjs';
 import { encodeSubtreeResponse, parseSubtreeRequest, parseSubtreeResponse, verifySubtreeRequest } from './transport.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
 const empty = status => ({ status, body: '' });
+const nativeByteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength').get;
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+const maxRequestBytes = 1048576;
+
+// The same exchange for a raw HTTP request body, decoded as strict UTF-8.
+// Malformed UTF-8, including surrogate and overlong encodings, and a leading
+// byte order mark are client errors.
+export function processSignSubtreeBytes(requestBytes, settings) {
+  if (typeof settings?.originKnown !== 'function' || typeof settings?.sign !== 'function') throw failure('SUBTREE_POLICY');
+  if (utilTypes.isProxy(requestBytes) || !utilTypes.isUint8Array(requestBytes)) throw failure('SUBTREE_REQUEST_BYTES');
+  if (Reflect.apply(nativeByteLength, requestBytes, []) > maxRequestBytes) return empty(400);
+  let requestText;
+  try {
+    requestText = strictUtf8.decode(requestBytes);
+  } catch (error) {
+    if (error instanceof TypeError) return empty(400);
+    throw error;
+  }
+  return processSignSubtree(requestText, settings);
+}
 
 // A synchronous, stateless /sign-subtree exchange. The caller owns origin
 // admission, witness key custody, durable state and the actual HTTP server.

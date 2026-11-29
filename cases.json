@@ -1706,6 +1706,36 @@
       "id": "utf8-name-overlong",
       "expected": "CHECKPOINT_SIGNATURE",
       "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "raw-utf8-valid",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-invalid-byte",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-surrogate",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-overlong",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-truncated",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-bom",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
     }
   ]
 }
