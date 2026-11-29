@@ -1736,6 +1736,26 @@
       "id": "raw-utf8-bom",
       "expected": "HTTP_400",
       "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "envelope-16-mldsa87-cosignatures",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "envelope-64-signature-lines",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "envelope-65-signature-lines",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "envelope-10000-signature-lines",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/checkpoint-signature-count.json"
     }
   ]
 }
