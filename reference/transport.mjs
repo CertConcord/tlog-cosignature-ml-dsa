@@ -13,6 +13,12 @@ const requireValue = (condition, code) => {
 };
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const nameOK = value => c2spNameBytes(value) !== null;
+const maxCheckpointSignatures = 64;
+function signatureLineCount(text) {
+  let count = 1;
+  for (let at = text.indexOf('\n'); at >= 0 && count <= maxCheckpointSignatures; at = text.indexOf('\n', at + 1)) count++;
+  return count;
+}
 function unbase64(text) {
   requireValue(typeof text === 'string' && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text), 'SUBTREE_BASE64');
   const value = Buffer.from(text, 'base64');
@@ -97,6 +103,7 @@ function parseCheckpoint(note, oneSignature) {
   const seen = new Set();
   const signatureLines = note.slice(cut + 2, -1);
   if (oneSignature) requireValue(!signatureLines.includes('\n'), 'SUBTREE_ONE_WITNESS');
+  else requireValue(signatureLineCount(signatureLines) <= maxCheckpointSignatures, 'CHECKPOINT_SIGNATURE_LIMIT');
   const signatures = signatureLines.split('\n').map(line => {
     const match = /^— (.+) ([A-Za-z0-9+/=]+)$/u.exec(line);
     requireValue(match && nameOK(match[1]), 'CHECKPOINT_SIGNATURE');

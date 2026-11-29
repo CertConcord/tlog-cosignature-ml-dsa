@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 04
+# ML-DSA-87 Transparency Cosignatures — draft 05
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -93,7 +93,7 @@ The maximum-carriage vector combines a 49-character canonical range line, 63 val
 
 The large-u64 HTTP vector composes the 8,563-byte final-leaf request with the real Node `postSignSubtree` client and a Python loopback peer. The peer independently parses and authenticates the selected key hint, checkpoint signature, virtual-tree root and 48 ordered proof hashes before signing the zero-timestamp response. It serves one frozen valid 6,173-byte signature line and one frozen signature for a one-byte-different input; Node accepts the first and rejects the second with `SUBTREE_SIGNATURE`. A fresh Python signature is accepted under the same admitted public key. A bad proof causes no client POST, while a raw POST of the identical bad bytes receives 422 with an empty body. Python independently reconstructs the request bytes, verifies both stored signatures against their own inputs, and checks the canonical response carriage and byte hashes. The peer is test-only: its 10,000-byte fixture bound, origin and key are not production policy, deployment or an upstream ML-DSA-87 type assignment.
 
-The standalone `verifySubtreeCheckpoint` gate rejects a second signature line before decoding any signature payload, even if that extra line is malformed. It still scans the bounded input and validates the checkpoint body and root, but does not decode each invalid extra signature. The generic `parseCheckpointEnvelope` remains able to parse structurally valid multi-signature checkpoints; it does not grant witness authority or replace cryptographic verification.
+The standalone `verifySubtreeCheckpoint` gate rejects a second signature line before decoding any signature payload, even if that extra line is malformed. It still scans the bounded input and validates the checkpoint body and root, but does not decode each invalid extra signature. The generic `parseCheckpointEnvelope` parses structurally valid checkpoints with up to 64 signature lines. It counts the lines before decoding any signature and rejects a 65th line with `CHECKPOINT_SIGNATURE_LIMIT`, applying the signature limit of the pinned signed-note text, which requires verifiers to accept at least 16 signatures. Parsing grants no witness authority; applications verify each signature under its admitted key.
 
 A successful response is canonical padded base64 of exactly 4,627 raw ML-DSA-87 signature bytes followed by one LF. A signed-note response line, zero timestamp prefix, key-hint prefix, extra line or omitted padding is rejected. Neither a parser nor a length check authenticates a response: the client MUST verify the raw signature over the expected origin, range, root and witness name under its selected public key.
 
