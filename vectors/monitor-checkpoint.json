@@ -66,5 +66,25 @@
       "status": 404,
       "expected": "HTTP_404"
     }
+  ],
+  "maxAgeCases": [
+    {
+      "id": "monitor-max-age-within",
+      "at": 1700007200,
+      "maxAge": 3600,
+      "expected": "VALID"
+    },
+    {
+      "id": "monitor-max-age-stale",
+      "at": 1700007201,
+      "maxAge": 3600,
+      "expected": "MONITOR_STALE"
+    },
+    {
+      "id": "monitor-max-age-unset",
+      "at": 1700090000,
+      "maxAge": null,
+      "expected": "VALID"
+    }
   ]
 }

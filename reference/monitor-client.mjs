@@ -42,9 +42,10 @@ async function boundedText(response) {
 // verify. A 404 means the witness never cosigned that log.
 export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { signal } = {}) {
   const target = endpoint(prefix, origin);
-  const { name, publicKey, at, maxFutureSkew = 30 } = witness ?? {};
+  const { name, publicKey, at, maxFutureSkew = 30, maxAge } = witness ?? {};
   if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
     throw failure('MONITOR_TIME');
+  if (maxAge !== undefined && (!Number.isSafeInteger(maxAge) || maxAge < 0)) throw failure('MONITOR_TIME');
   if (!Array.isArray(logKeys) || logKeys.length === 0) throw failure('MONITOR_POLICY');
   const hint = mlDsa87KeyID(name, publicKey);
   const response = await fetch(target, { method: 'GET', redirect: 'manual', signal });
@@ -66,6 +67,8 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   if (own.length !== 1 || own[0].signature.length <= 8) throw failure('MONITOR_WITNESS_SIGNATURE');
   const timestamp = own[0].signature.readBigUInt64BE(0);
   if (timestamp === 0n || timestamp > BigInt(at + maxFutureSkew)) throw failure('MONITOR_WITNESS_TIME');
+  // A witness should not delay updating its monitor checkpoint by more than an hour.
+  if (maxAge !== undefined && BigInt(at) - timestamp > BigInt(maxAge)) throw failure('MONITOR_STALE');
   const context = { name, origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
   if (!verifyCosignature(context, own[0].signature.subarray(8), publicKey)) throw failure('MONITOR_WITNESS_SIGNATURE');
   return { status: 200, size: checkpoint.size, root: Buffer.from(checkpoint.root), timestamp, note: checkpoint.note };

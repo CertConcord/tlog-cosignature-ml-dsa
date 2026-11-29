@@ -69,5 +69,11 @@ for case in vector['cases']:
     match = re.fullmatch(r'([0-9a-f]{64})/checkpoint', case['path'])
     status = 200 if match and match.group(1) in known else 404
     assert status == case['status'] and case['expected'] == f'HTTP_{status}', case['id']
+latest_at = vector['exchanges'][-1]['at']
+for case in vector['maxAgeCases']:
+    stale = case['maxAge'] is not None and case['at'] - latest_at > case['maxAge']
+    assert case['expected'] == ('MONITOR_STALE' if stale else 'VALID'), case['id']
+assert [c['expected'] for c in vector['maxAgeCases']] == ['VALID', 'MONITOR_STALE', 'VALID']
+
 print(f"independent monitor replay: {len(vector['exchanges'])} monitor checkpoints with Ed25519 log and ML-DSA-87 witness "
       f"signatures verified, {len(vector['cases'])} paths")

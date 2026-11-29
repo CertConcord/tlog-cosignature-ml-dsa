@@ -1916,6 +1916,21 @@
       "id": "add-checkpoint-response-timestamp-zero",
       "expected": "CHECKPOINT_TIMESTAMP_ZERO",
       "vector": "vectors/checkpoint-timestamp-zero.json"
+    },
+    {
+      "id": "monitor-max-age-within",
+      "expected": "VALID",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-max-age-stale",
+      "expected": "MONITOR_STALE",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-max-age-unset",
+      "expected": "VALID",
+      "vector": "vectors/monitor-checkpoint.json"
     }
   ]
 }

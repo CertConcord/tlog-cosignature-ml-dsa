@@ -61,6 +61,11 @@ const vector = {
   leafPrefixAscii: 'certconcord-monitor-leaf-', roots: { 7: treeHash(leaves.slice(0, 7)).toString('hex'), 13: treeHash(leaves).toString('hex') },
   exchanges,
   cases: paths.map(item => ({ id: item.id, path: item.path, status: item.status, expected: `HTTP_${item.status}` })),
+  maxAgeCases: [
+    { id: 'monitor-max-age-within', at: exchanges.at(-1).at + 3600, maxAge: 3600, expected: 'VALID' },
+    { id: 'monitor-max-age-stale', at: exchanges.at(-1).at + 3601, maxAge: 3600, expected: 'MONITOR_STALE' },
+    { id: 'monitor-max-age-unset', at: exchanges.at(-1).at + 86400, maxAge: null, expected: 'VALID' },
+  ],
 };
 writeFileSync(new URL('../vectors/monitor-checkpoint.json', import.meta.url), JSON.stringify(vector, null, 2) + '\n');
 console.log('monitor vectors', exchanges.map(item => `${item.size}:${Buffer.from(item.monitorNoteUtf8Hex, 'hex').length}`).join(' '),
