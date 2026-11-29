@@ -2,11 +2,13 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 02. No stable release or upstream adoption is claimed.**
+**Draft 03.**
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
-Content is identified by commit. The `edition` label in `draft.json` names a draft series and does not identify bytes; `draft-02` has covered several commits with different accepted inputs. From this commit on, the label advances with every change that alters a verification result or the wire format.
+Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
+
+Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Draft 03 labels the content after `fae98db0560a0676a0a7781ef56cb116643919e1`: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0.
 
 This repository can be reviewed and used independently of the CertConcord framework. It does not require the framework's authority hierarchy, operation objects or deployment. The framework selects this work through a pinned dependency and adds its own integration policy.
 
@@ -56,7 +58,7 @@ The proof-limit vectors freeze original signed first-leaf requests at tree sizes
 
 The maximum-carriage vector combines a 49-character range line, 63 valid proof hashes, 255-byte origin and witness names, and one authenticated ML-DSA-87 checkpoint. Its 9,703-byte request reaches the exact 2,929-character pre-checkpoint parser bound and yields a 6,173-byte signature line. A Node loopback client and witness preserve the request bytes, reject a changed proof before sending, and return 400 or 422 for corresponding raw invalid POSTs. Node generates the frozen signatures; Python independently reconstructs the tree, proof, signed inputs and full positive and negative wires, then verifies the stored signatures under the public key. The bound applies to this selected one-signature profile, not to deployment memory or network limits.
 
-The UTF-8 name vectors extend the experimental profile to C2SP's 1–255-byte cosigner-name and log-origin grammar while preserving every previously accepted ASCII byte. They freeze 6,339- and 6,811-byte signed requests, six complete negative request wires, a 6,173-byte authenticated response and a wrong-message response. The larger positive uses 255-byte multibyte names; negatives cover a changed origin, distinct composed and decomposed names, a Unicode space, `+`, a changed experimental key hint and a 256-byte name. Node carries the bytes through a real loopback client and witness; Python independently rebuilds the signed inputs and wires and verifies the stored ML-DSA-87 signatures. Unicode 18.0 `White_Space` is pinned for the space exclusion. This does not allocate an upstream ML-DSA-87 type or change the published ML-DSA-44 scheme.
+The UTF-8 name vectors extend the experimental profile to C2SP's 1–255-byte cosigner-name and log-origin grammar. They freeze 6,339- and 6,811-byte signed requests, six complete negative request wires, a 6,173-byte authenticated response and a wrong-message response. The larger positive uses 255-byte multibyte names; negatives cover a changed origin, distinct composed and decomposed names, a Unicode space, `+`, a changed experimental key hint and a 256-byte name. Node carries the bytes through a real loopback client and witness; Python independently rebuilds the signed inputs and wires and verifies the stored ML-DSA-87 signatures. Unicode 18.0 `White_Space` is pinned for the space exclusion.
 
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 
