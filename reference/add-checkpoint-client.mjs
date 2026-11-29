@@ -1,0 +1,78 @@
+import { parseAddCheckpointRequest } from './add-checkpoint.mjs';
+import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
+
+const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
+const maxResponseBytes = 65536;
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+function endpoint(prefix) {
+  if (typeof prefix !== 'string') throw failure('ADD_CHECKPOINT_HTTP_URL');
+  let url;
+  try { url = new URL(prefix); } catch { throw failure('ADD_CHECKPOINT_HTTP_URL'); }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
+      url.href.includes('?') || url.href.includes('#'))
+    throw failure('ADD_CHECKPOINT_HTTP_URL');
+  url.pathname += (url.pathname.endsWith('/') ? '' : '/') + 'add-checkpoint';
+  return url.href;
+}
+
+async function boundedText(response) {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxResponseBytes) {
+      try { await reader.cancel(); } catch { /* retain the size error */ }
+      throw failure('ADD_CHECKPOINT_HTTP_BODY_LIMIT');
+    }
+    chunks.push(Buffer.from(value));
+  }
+  try { return strictUtf8.decode(Buffer.concat(chunks, total)); } catch { throw failure('ADD_CHECKPOINT_RESPONSE'); }
+}
+
+// Sends one add-checkpoint request to an admitted experimental ML-DSA-87
+// witness. Returns the verified cosignature line on 200 and the witness's
+// recorded size on 409; any other status is an error.
+export async function postAddCheckpoint(prefix, requestText, witness, { signal } = {}) {
+  const target = endpoint(prefix);
+  const { name, publicKey, at, maxFutureSkew = 30 } = witness ?? {};
+  if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
+    throw failure('ADD_CHECKPOINT_TIME');
+  const { checkpoint } = parseAddCheckpointRequest(requestText);
+  const hint = mlDsa87KeyID(name, publicKey);
+  const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'), redirect: 'manual', signal });
+  if (response.status === 409) {
+    const type = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
+    const body = await boundedText(response);
+    const match = /^(0|[1-9][0-9]{0,19})\n$/.exec(body);
+    if (type !== 'text/x.tlog.size' || !match || BigInt(match[1]) > 0xffffffffffffffffn) throw failure('ADD_CHECKPOINT_CONFLICT_BODY');
+    return { status: 409, latestSize: BigInt(match[1]) };
+  }
+  if (response.status !== 200) {
+    try { await response.body?.cancel(); } catch { /* retain the status error */ }
+    throw failure('ADD_CHECKPOINT_HTTP_STATUS', { status: response.status });
+  }
+  const body = await boundedText(response);
+  if (!body.endsWith('\n') || body.includes('\r')) throw failure('ADD_CHECKPOINT_RESPONSE');
+  let selected;
+  for (const line of body.slice(0, -1).split('\n')) {
+    const match = /^— (\S+) ([A-Za-z0-9+/]+={0,2})$/u.exec(line);
+    if (!match) throw failure('ADD_CHECKPOINT_RESPONSE');
+    const payload = Buffer.from(match[2], 'base64');
+    if (payload.toString('base64') !== match[2] || payload.length <= 12) throw failure('ADD_CHECKPOINT_RESPONSE');
+    if (match[1] !== name || !payload.subarray(0, 4).equals(hint)) continue;
+    if (selected) throw failure('ADD_CHECKPOINT_RESPONSE');
+    selected = { line: line + '\n', payload };
+  }
+  if (!selected) throw failure('ADD_CHECKPOINT_RESPONSE');
+  const timestamp = selected.payload.readBigUInt64BE(4);
+  if (timestamp > BigInt(at + maxFutureSkew)) throw failure('ADD_CHECKPOINT_RESPONSE_TIME');
+  const signature = Buffer.from(selected.payload.subarray(12));
+  const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
+  if (!verifyCosignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNATURE');
+  return { status: 200, line: selected.line, timestamp, signature };
+}

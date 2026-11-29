@@ -2,13 +2,13 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 05.**
+**Draft 06.**
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
 Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
 
-Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Relative to `fae98db0560a0676a0a7781ef56cb116643919e1`, draft 03 adds: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0. Draft 04 adds `processSignSubtreeBytes`, which returns 400 for raw request bodies that are not strict UTF-8. Draft 05 limits generic checkpoint envelopes to 64 signature lines.
+Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Relative to `fae98db0560a0676a0a7781ef56cb116643919e1`, draft 03 adds: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0. Draft 04 adds `processSignSubtreeBytes`, which returns 400 for raw request bodies that are not strict UTF-8. Draft 05 limits generic checkpoint envelopes to 64 signature lines. Draft 06 adds the `add-checkpoint` witness exchange with RFC 6962 consistency proofs.
 
 This repository can be reviewed and used independently of the CertConcord framework. It does not require the framework's authority hierarchy, operation objects or deployment. The framework selects this work through a pinned dependency and adds its own integration policy.
 
@@ -47,8 +47,10 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-utf8-name-vectors.py
     python3 tools/verify-raw-utf8-request-vectors.py
     python3 tools/verify-checkpoint-signature-count-vectors.py
+    python3 tools/verify-mixed-parameter-set-vectors.py
+    python3 tools/verify-add-checkpoint-vectors.py
 
-The last eleven verifiers use the test-only `pqcrypto` 1.0.0 package. Install it in a virtual environment with the wheel hashes in `tools/requirements-cross-runtime.txt` before running them. The Python HTTP verifier starts a loopback witness peer and invokes the Node HTTP client for 25 cases. Seven cases compose admitted-key discovery with a fixed Python-signed checkpoint request: two send the exact request and five reject before any POST, including an ML-DSA-44-only registry. CI uses a separate virtual environment for these checks.
+The last thirteen verifiers use the test-only `pqcrypto` 1.0.0 package. Install it in a virtual environment with the wheel hashes in `tools/requirements-cross-runtime.txt` before running them. The Python HTTP verifier starts a loopback witness peer and invokes the Node HTTP client for 25 cases. Seven cases compose admitted-key discovery with a fixed Python-signed checkpoint request: two send the exact request and five reject before any POST, including an ML-DSA-44-only registry. CI uses a separate virtual environment for these checks.
 
 The boundary-matrix verifier also uses that test-only package. It checks a frozen 257-leaf ML-DSA-87 checkpoint and six complete positive and six negative request wires. The Node suite checks every aligned interval in 24 synthetic tree sizes on both sides of power-of-two boundaries, with one changed-byte rejection per interval. These are verification fixtures, not a deployed witness or a new C2SP type assignment.
 
@@ -65,6 +67,10 @@ The UTF-8 name vectors extend the experimental profile to C2SP's 1–255-byte co
 `processSignSubtreeBytes` accepts a raw HTTP request body, decodes it as strict UTF-8 and passes the text to `processSignSubtree`. Malformed UTF-8, surrogate and overlong encodings, truncated sequences, a leading byte order mark and bodies over 1 MiB return 400; a non-byte argument throws `SUBTREE_REQUEST_BYTES`. The raw vectors freeze a 6,335-byte signed request whose witness name ends in U+FFFD and five 400 bodies derived from it, including the FF byte that a lossy decoder maps to the same text. Node runs them through the API and a loopback HTTP server; Python independently rebuilds the request, checks each mutation and decoding result and verifies the stored ML-DSA-87 signatures.
 
 The checkpoint signature-count vectors freeze a 99,468-byte checkpoint with 16 independent ML-DSA-87 cosignatures, the minimum count the pinned signed-note text requires verifiers to accept. `parseCheckpointEnvelope` accepts it and a 64-line envelope, and rejects 65 and 10,000 lines with `CHECKPOINT_SIGNATURE_LIMIT` after decoding only the root. Node checks every parsed cosignature under its key; Python independently rebuilds each envelope and verifies the 16 stored signatures.
+
+The mixed parameter-set vector freezes one checkpoint in which the same cosigner name carries a C2SP ML-DSA-44 cosignature, with the `0x06` key ID, and an experimental ML-DSA-87 cosignature over identical `CosignedSubtree` bytes. `parseCheckpointEnvelope` returns both lines; `selectMlDsa87Key` selects only the ML-DSA-87 key, fails with `NOTE_KEY_UNKNOWN` for the ML-DSA-44 key ID, and the ML-DSA-44 signature fails verification under the selected key. Python independently recomputes both key IDs and verifies each signature with its own parameter set.
+
+The add-checkpoint vectors freeze fifteen complete request wires against recorded witness states: four 200 exchanges with their ML-DSA-87 checkpoint cosignature lines, a 409 with `text/x.tlog.size`, and 400, 403, 404 and 422 rejections for each rule of the pinned tlog-witness call. Node replays every wire, checks the Ed25519 log signatures and runs the exchanges in order through a loopback HTTP server, and `postAddCheckpoint` verifies the witness cosignature or returns the recorded size from a 409. Python independently rebuilds the RFC 6962 trees and consistency proofs, verifies the Ed25519 log signatures with the RFC 8032 reference algorithm, re-derives every status and verifies the stored cosignatures.
 
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 

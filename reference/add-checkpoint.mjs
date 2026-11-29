@@ -1,0 +1,99 @@
+import { createHash, verify } from 'node:crypto';
+import { emptyTreeHash, maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
+import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
+import { parseCheckpointEnvelope } from './transport.mjs';
+
+const failure = code => Object.assign(new Error(code), { code });
+const requireValue = (condition, code) => { if (!condition) throw failure(code); };
+const empty = status => ({ status, body: '' });
+const maxRequestBytes = 1048576;
+
+function decimal(text) {
+  requireValue(typeof text === 'string' && text.length <= 20 && /^(0|[1-9][0-9]*)$/.test(text), 'ADD_CHECKPOINT_OLD_SIZE');
+  const value = BigInt(text);
+  requireValue(value <= 0xffffffffffffffffn, 'ADD_CHECKPOINT_OLD_SIZE');
+  return value;
+}
+
+function hashLine(line) {
+  requireValue(/^[A-Za-z0-9+/]{43}=$/.test(line), 'ADD_CHECKPOINT_PROOF');
+  const bytes = Buffer.from(line, 'base64');
+  requireValue(bytes.length === 32 && bytes.toString('base64') === line, 'ADD_CHECKPOINT_PROOF');
+  return bytes;
+}
+
+// Parses a tlog-witness add-checkpoint request body: an old size line, at most
+// 63 consistency proof lines, an empty line and a checkpoint.
+export function parseAddCheckpointRequest(text) {
+  requireValue(typeof text === 'string' && Buffer.byteLength(text) <= maxRequestBytes && !text.includes('\r'), 'ADD_CHECKPOINT_REQUEST');
+  const cut = text.indexOf('\n\n');
+  requireValue(cut > 0 && cut <= 21 + 4 + maxConsistencyProofHashes * 45, 'ADD_CHECKPOINT_REQUEST');
+  const lines = text.slice(0, cut).split('\n');
+  requireValue(lines.length <= 1 + maxConsistencyProofHashes, 'ADD_CHECKPOINT_PROOF');
+  const first = /^old (.+)$/.exec(lines.shift());
+  requireValue(first, 'ADD_CHECKPOINT_OLD_SIZE');
+  const oldSize = decimal(first[1]);
+  const proof = lines.map(hashLine);
+  const checkpoint = parseCheckpointEnvelope(text.slice(cut + 2));
+  return { oldSize, proof, checkpoint };
+}
+
+function ed25519KeyID(name, publicKey) {
+  const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+  return createHash('sha256').update(Buffer.concat([Buffer.from(name + '\n', 'utf8'), Buffer.from([0x01]), raw])).digest().subarray(0, 4);
+}
+
+// Signed-note log signatures: a line whose name and Ed25519 key ID match an
+// admitted log key must verify over the note text; other lines are ignored.
+function logSignatureStatus(checkpoint, logKeys) {
+  const text = Buffer.from(checkpoint.body, 'utf8');
+  let verified = false;
+  for (const key of logKeys) {
+    requireValue(key && typeof key.name === 'string' && key.publicKey?.asymmetricKeyType === 'ed25519', 'ADD_CHECKPOINT_POLICY');
+    const id = ed25519KeyID(key.name, key.publicKey);
+    for (const signature of checkpoint.signatures) {
+      if (signature.name !== key.name || !signature.keyID.equals(id)) continue;
+      if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return 'invalid';
+      verified = true;
+    }
+  }
+  return verified ? 'verified' : 'none';
+}
+
+// A synchronous, stateless add-checkpoint exchange for an experimental
+// ML-DSA-87 witness. The caller owns origin admission, the latest cosigned
+// state, witness key custody and the HTTP server, and persists `record` only
+// after a 200 response.
+export function processAddCheckpoint(requestText, settings) {
+  const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
+  requireValue(typeof logKeys === 'function' && typeof latest === 'function' && typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
+  requireValue(Number.isSafeInteger(at) && at >= 0, 'ADD_CHECKPOINT_POLICY');
+  let request;
+  try {
+    request = parseAddCheckpointRequest(requestText);
+  } catch (error) {
+    if (typeof error?.code === 'string') return empty(400);
+    throw error;
+  }
+  const { oldSize, proof, checkpoint } = request;
+  const keys = logKeys(checkpoint.origin);
+  if (keys === null) return empty(404);
+  requireValue(Array.isArray(keys) && keys.length > 0, 'ADD_CHECKPOINT_POLICY');
+  if (logSignatureStatus(checkpoint, keys) !== 'verified') return empty(403);
+  if (oldSize > checkpoint.size) return empty(400);
+  const state = latest(checkpoint.origin);
+  requireValue(state && typeof state.size === 'bigint' && (state.size === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
+  if (oldSize !== state.size) return { status: 409, body: `${state.size}\n`, contentType: 'text/x.tlog.size' };
+  if (checkpoint.size === 0n && !checkpoint.root.equals(emptyTreeHash)) return empty(422);
+  const oldRoot = oldSize === 0n ? emptyTreeHash : state.root;
+  if (!verifyConsistency(oldSize, checkpoint.size, oldRoot, checkpoint.root, proof)) return empty(422);
+
+  const timestamp = BigInt(at);
+  const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
+  const signature = sign(subtreeInput(context));
+  if (!verifyCosignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
+  const stamp = Buffer.alloc(8);
+  stamp.writeBigUInt64BE(timestamp);
+  const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, Buffer.from(signature)]).toString('base64')}\n`;
+  return { status: 200, body: line, record: { origin: checkpoint.origin, size: checkpoint.size, root: Buffer.from(checkpoint.root) } };
+}
