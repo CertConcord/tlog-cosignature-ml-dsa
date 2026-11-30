@@ -76,6 +76,20 @@ test('monitor client verifies the latest checkpoint and reports a never-cosigned
   });
 });
 
+test('monitor client applies the caller maxAge to the witness timestamp', async () => {
+  assert.equal(vector.maxAgeCases.length, 3);
+  await serve(latest, async prefix => {
+    for (const item of vector.maxAgeCases) {
+      const options = { ...witness, at: item.at, ...(item.maxAge === null ? {} : { maxAge: item.maxAge }) };
+      if (item.expected === 'VALID') assert.equal((await getMonitorCheckpoint(prefix, origin, options, logKeys)).status, 200, item.id);
+      else await assert.rejects(getMonitorCheckpoint(prefix, origin, options, logKeys), { code: item.expected }, item.id);
+    }
+    for (const maxAge of [-1, 1.5, '3600']) {
+      await assert.rejects(getMonitorCheckpoint(prefix, origin, { ...witness, maxAge }, logKeys), { code: 'MONITOR_TIME' });
+    }
+  });
+});
+
 test('monitor client rejects tampered, incomplete and mismatched checkpoints', async () => {
   const lines = latest.split('\n');
   const witnessLine = lines.findIndex(line => line.startsWith(`— ${vector.witness.name} `));
