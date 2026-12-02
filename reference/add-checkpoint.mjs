@@ -3,7 +3,7 @@ import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
 import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
-import { parseCheckpointEnvelope } from './transport.mjs';
+import { maxMonitorCheckpointBytes, parseCheckpointEnvelope } from './transport.mjs';
 import { snapshotLogKeys } from './log-keys.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
@@ -173,6 +173,7 @@ export function processMonitorCheckpoint(path, lookup) {
   if (!match) return empty(404);
   const note = lookup(match[1]);
   if (note === null) return empty(404);
-  requireValue(typeof note === 'string' && note.endsWith('\n'), 'MONITOR_POLICY');
+  requireValue(typeof note === 'string' && note.endsWith('\n') &&
+    Buffer.byteLength(note) <= maxMonitorCheckpointBytes, 'MONITOR_POLICY');
   return { status: 200, body: note };
 }
