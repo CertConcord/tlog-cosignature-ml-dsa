@@ -75,7 +75,7 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
   const timestamp = selected.payload.readBigUInt64BE(4);
   // A zero timestamp makes the signed bytes those of a [0, size) subtree cosignature.
   if (timestamp === 0n) throw failure('CHECKPOINT_TIMESTAMP_ZERO');
-  if (timestamp > BigInt(at + maxFutureSkew)) throw failure('ADD_CHECKPOINT_RESPONSE_TIME');
+  if (timestamp > BigInt(at) + BigInt(maxFutureSkew)) throw failure('ADD_CHECKPOINT_RESPONSE_TIME');
   const signature = Buffer.from(selected.payload.subarray(12));
   const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
   if (!verifyCosignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNATURE');
