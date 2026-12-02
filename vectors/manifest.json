@@ -48,6 +48,7 @@
     "vectors/checkpoint-timestamp-zero.json": "03e354e9a665eda1a2796ddb30007db99646ba6c5b2e3f9d5b8d9f45793911d8",
     "vectors/future-skew-boundaries.json": "e08d5848573df2b61b5362efc668b429bfaa5d0898843148a91eb2ac78856997",
     "vectors/monitor-origin-bounds.json": "90b6ce03e8ac65bfd4a314c7afbe9324fbfaa071a201722afc364de3ccb1f193",
-    "vectors/duplicate-log-key.json": "88121804290180eafb740c85dfe25036892bad21ee0ccd29bfa1170c1eaff4c5"
+    "vectors/duplicate-log-key.json": "88121804290180eafb740c85dfe25036892bad21ee0ccd29bfa1170c1eaff4c5",
+    "vectors/monitor-65-signatures.json": "7ebf241b3d67a19483f4c92d5d928507f486dfc21acdb2932b99b5d39c7e1511"
   }
 }

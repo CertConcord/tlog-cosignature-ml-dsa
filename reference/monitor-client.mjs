@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { logSignatureStatus } from './add-checkpoint.mjs';
 import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
-import { parseCheckpointEnvelope } from './transport.mjs';
+import { parseMonitorCheckpointEnvelope } from './transport.mjs';
 import { c2spNameBytes } from './name.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
@@ -61,7 +61,7 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
     throw failure('MONITOR_HTTP_STATUS', { status: response.status });
   }
   let checkpoint;
-  try { checkpoint = parseCheckpointEnvelope(await boundedText(response)); } catch (error) {
+  try { checkpoint = parseMonitorCheckpointEnvelope(await boundedText(response)); } catch (error) {
     throw failure('MONITOR_RESPONSE', { cause: error.code });
   }
   if (checkpoint.origin !== origin) throw failure('MONITOR_ORIGIN');

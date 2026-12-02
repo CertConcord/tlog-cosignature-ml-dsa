@@ -14,9 +14,9 @@ const requireValue = (condition, code) => {
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const nameOK = value => c2spNameBytes(value) !== null;
 const maxCheckpointSignatures = 64;
-function signatureLineCount(text) {
+function signatureLineCount(text, limit) {
   let count = 1;
-  for (let at = text.indexOf('\n'); at >= 0 && count <= maxCheckpointSignatures; at = text.indexOf('\n', at + 1)) count++;
+  for (let at = text.indexOf('\n'); at >= 0 && count <= limit; at = text.indexOf('\n', at + 1)) count++;
   return count;
 }
 function unbase64(text) {
@@ -91,7 +91,7 @@ function validSubtreeProof(request, checkpoint) {
   return tn === 0n && same(fr, nodeHash) && same(sr, rootHash);
 }
 
-function parseCheckpoint(note, oneSignature) {
+function parseCheckpoint(note, oneSignature, maxSignatures = maxCheckpointSignatures) {
   requireValue(typeof note === 'string' && Buffer.byteLength(note) <= 1048576 && !note.includes('\r') && note.endsWith('\n'), 'CHECKPOINT_ENCODING');
   const cut = note.indexOf('\n\n');
   requireValue(cut > 0, 'CHECKPOINT_ENCODING');
@@ -103,7 +103,7 @@ function parseCheckpoint(note, oneSignature) {
   const seen = new Set();
   const signatureLines = note.slice(cut + 2, -1);
   if (oneSignature) requireValue(!signatureLines.includes('\n'), 'SUBTREE_ONE_WITNESS');
-  else requireValue(signatureLineCount(signatureLines) <= maxCheckpointSignatures, 'CHECKPOINT_SIGNATURE_LIMIT');
+  else requireValue(signatureLineCount(signatureLines, maxSignatures) <= maxSignatures, 'CHECKPOINT_SIGNATURE_LIMIT');
   const signatures = signatureLines.split('\n').map(line => {
     const match = /^— (.+) ([A-Za-z0-9+/=]+)$/u.exec(line);
     requireValue(match && nameOK(match[1]), 'CHECKPOINT_SIGNATURE');
@@ -118,6 +118,12 @@ function parseCheckpoint(note, oneSignature) {
 }
 export function parseCheckpointEnvelope(note) {
   return parseCheckpoint(note, false);
+}
+
+// A monitor record can add one witness signature to an admitted 64-line log
+// checkpoint. Keep the generic checkpoint and request limit unchanged.
+export function parseMonitorCheckpointEnvelope(note) {
+  return parseCheckpoint(note, false, maxCheckpointSignatures + 1);
 }
 
 // This is a structural gate. Applications MUST also verify the log signature
