@@ -2631,6 +2631,101 @@
       "id": "native-span-response-signature-shrink",
       "expected": "SUBTREE_SIGNATURE_LENGTH",
       "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "add-witness-key-text-valid",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-private",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-missing",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-der-bytes",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-valid",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-private",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-missing",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-der-bytes",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-log-key-id-collision-single",
+      "expected": "VALID",
+      "vector": "vectors/log-key-collision.json"
+    },
+    {
+      "id": "add-log-key-id-collision-both",
+      "expected": "HTTP_403",
+      "vector": "vectors/log-key-collision.json"
+    },
+    {
+      "id": "add-log-key-id-collision-reversed",
+      "expected": "HTTP_403",
+      "vector": "vectors/log-key-collision.json"
     }
   ]
 }
