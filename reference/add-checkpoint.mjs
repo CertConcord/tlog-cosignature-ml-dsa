@@ -80,8 +80,9 @@ export function logSignatureStatus(checkpoint, logKeys) {
 
 // A synchronous, stateless add-checkpoint exchange for an experimental
 // ML-DSA-87 witness. The caller owns origin admission, the latest cosigned
-// state, witness key custody and the HTTP server, and persists `record` only
-// after a 200 response.
+// state, witness key custody and the HTTP server. A 200 result is a candidate:
+// the caller atomically compares origin, previousSize and previousRoot, persists
+// the new record, then releases the response. A failed compare discards both.
 export function processAddCheckpoint(requestText, settings) {
   const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
   requireValue(typeof logKeys === 'function' && typeof latest === 'function' && typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
@@ -119,7 +120,8 @@ export function processAddCheckpoint(requestText, settings) {
   const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, Buffer.from(signature)]).toString('base64')}\n`;
   // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
   const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
-  return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize, size: checkpoint.size,
+  return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize,
+    previousRoot: Buffer.from(oldRoot), size: checkpoint.size,
     root: Buffer.from(checkpoint.root), monitorNote } };
 }
 
