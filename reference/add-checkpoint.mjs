@@ -12,7 +12,11 @@ const empty = status => ({ status, body: '' });
 const maxRequestBytes = 1048576;
 const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;
+const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
+const NativeUint8Array = Uint8Array;
 const nativeSet = Uint8Array.prototype.set;
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 // Keep the canonical empty root outside the publicly mutable consistency export.
 const canonicalEmptyRoot = createHash('sha256').digest();
 
@@ -89,6 +93,28 @@ export function logSignatureStatus(checkpoint, logKeys) {
 // state, witness key custody and the HTTP server. A 200 result is a candidate:
 // the caller atomically compares origin, previousSize and previousRoot, persists
 // the new record, then releases the response. A failed compare discards both.
+export function processAddCheckpointBytes(requestBytes, settings) {
+  const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
+  if (typeof logKeys !== 'function' || typeof latest !== 'function' ||
+      typeof sign !== 'function' || !Number.isSafeInteger(at) || at <= 0)
+    throw failure('ADD_CHECKPOINT_POLICY');
+  if (utilTypes.isProxy(requestBytes) || !utilTypes.isUint8Array(requestBytes))
+    throw failure('ADD_CHECKPOINT_REQUEST_BYTES');
+  const length = Reflect.apply(nativeByteLength, requestBytes, []);
+  if (length > maxRequestBytes) return empty(400);
+  let requestText;
+  try {
+    const backing = Reflect.apply(nativeBuffer, requestBytes, []);
+    const offset = Reflect.apply(nativeByteOffset, requestBytes, []);
+    requestText = strictUtf8.decode(new NativeUint8Array(backing, offset, length));
+  }
+  catch (error) {
+    if (error instanceof TypeError || error instanceof RangeError) return empty(400);
+    throw error;
+  }
+  return processAddCheckpoint(requestText, { name, publicKey, at, logKeys, latest, sign });
+}
+
 export function processAddCheckpoint(requestText, settings) {
   const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
   requireValue(typeof logKeys === 'function' && typeof latest === 'function' && typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
