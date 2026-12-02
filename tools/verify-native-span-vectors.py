@@ -80,4 +80,4 @@ for entry in vector['entries']:
         assert case['sourceBytesAfter'] == entry['sourceBytes'] + {'stable': 0, 'grow': 1, 'shrink': -1}[case['change']]
         assert case['expected'] == (entry['error'] if case['change'] == 'shrink' else 'VALID')
         assert case['output'] == ('NONE' if case['change'] == 'shrink' else entry['output'])
-print('Native spans: 7 source byte strings, 3 original wires, ML-DSA-87 verification and 21 adjacent cases independently replayed')
+print('Verified 7 source byte strings, 3 wire fixtures, the stored ML-DSA-87 signature, and expectations for 21 Node cases')
