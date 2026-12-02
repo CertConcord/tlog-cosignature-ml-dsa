@@ -59,6 +59,7 @@
     "vectors/add-zero-root-storage.json": "7de75dc87f44db775797a138da79a77ab2594bba74642b8f20065efeb79b7eea",
     "vectors/add-raw-utf8.json": "49d4dc9ae9457e469e3a91c1143eafa1e40c91c7414bb3f797003c08d39c79d2",
     "vectors/raw-subtree-adapter.json": "0e86e794793b083a3b250e461fe000fb9c6d7a40363add015f9c2aa5f12a5898",
-    "vectors/zero-checkpoint-root.json": "2fb989f1cefa7f5f0ff115a230f3364e5510d7a2f9db4ed62a883d0c42b057bd"
+    "vectors/zero-checkpoint-root.json": "2fb989f1cefa7f5f0ff115a230f3364e5510d7a2f9db4ed62a883d0c42b057bd",
+    "vectors/checkpoint-extensions.json": "bdb05a34a7adab8f2ebe62b3eb24509a939a928740093c87e64459d605f1ba99"
   }
 }

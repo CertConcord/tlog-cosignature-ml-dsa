@@ -2406,6 +2406,46 @@
       "id": "nonzero-tree-empty-range",
       "expected": "HTTP_200",
       "vector": "vectors/zero-checkpoint-root.json"
+    },
+    {
+      "id": "extension-none",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-one",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-multiple",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-tampered-log-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-maximum-post",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-maximum-monitor-get",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-post-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-monitor-over-limit",
+      "expected": "MONITOR_RESPONSE",
+      "vector": "vectors/checkpoint-extensions.json"
     }
   ]
 }

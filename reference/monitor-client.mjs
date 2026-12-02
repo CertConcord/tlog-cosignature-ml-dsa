@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
 import { logSignatureStatus } from './add-checkpoint.mjs';
 import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
-import { parseMonitorCheckpointEnvelope } from './transport.mjs';
+import { maxMonitorCheckpointBytes, parseMonitorCheckpointEnvelope } from './transport.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { snapshotLogKeys } from './log-keys.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
-const maxResponseBytes = 1048576;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 function endpoint(prefix, origin) {
@@ -32,7 +31,7 @@ async function boundedText(response) {
     const { value, done } = await reader.read();
     if (done) break;
     total += value.byteLength;
-    if (total > maxResponseBytes) {
+    if (total > maxMonitorCheckpointBytes) {
       try { await reader.cancel(); } catch { /* retain the size error */ }
       throw failure('MONITOR_HTTP_BODY_LIMIT');
     }
