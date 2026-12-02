@@ -2391,6 +2391,21 @@
       "id": "subtree-raw-over-limit",
       "expected": "HTTP_400",
       "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "canonical-zero-checkpoint",
+      "expected": "HTTP_200",
+      "vector": "vectors/zero-checkpoint-root.json"
+    },
+    {
+      "id": "noncanonical-zero-checkpoint",
+      "expected": "HTTP_422",
+      "vector": "vectors/zero-checkpoint-root.json"
+    },
+    {
+      "id": "nonzero-tree-empty-range",
+      "expected": "HTTP_200",
+      "vector": "vectors/zero-checkpoint-root.json"
     }
   ]
 }
