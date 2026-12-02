@@ -92,5 +92,7 @@ The monitor-65 vectors freeze 64 distinct Ed25519 log signatures and one ML-DSA-
 
 The monitor-key snapshot vectors freeze a 6,408-byte signed monitor note, the admitted and nonmatching Ed25519 public keys, and 12 trust decisions. Before GET, the client copies every admitted log-key name and native public key; replacing list entries or entry fields while the response is held cannot change that request's authentication result. A later GET uses the updated list. Empty, revoked or invalid key policies fail without a request; a valid policy preserves 200 and 404 handling. Node replays real held GETs, and Python independently verifies the signed bytes and initial trust decisions.
 
+The add-log-key policy vectors freeze a 206-byte signed request, a 207-byte malformed request, a tampered signature, the 6,218-byte witness response and the 6,417-byte monitor note. For a known origin, the witness copies each admitted log-key name and native Ed25519 public key before verification. Eleven cases fix invalid policy errors, 400, 403, 404 and unchanged 200 bytes with multiple or duplicate keys. Node replays actual 200 and 403 POSTs; Python independently verifies both signature algorithms and the exact wires.
+
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 

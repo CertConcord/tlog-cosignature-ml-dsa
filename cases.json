@@ -2101,6 +2101,61 @@
       "id": "monitor-key-revoked-list",
       "expected": "MONITOR_POLICY",
       "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "add-log-native-valid",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-native-duplicate",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-multiple-keys-old-first",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-multiple-keys-new-first",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-shaped-object",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-revoked-list",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-empty-list",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-wrong-native-key",
+      "expected": "HTTP_403",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-tampered-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-malformed-old-size",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/add-log-key-policy.json"
     }
   ]
 }
