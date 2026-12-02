@@ -1,4 +1,4 @@
-import { createHash, verify } from 'node:crypto';
+import { createHash, KeyObject, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
 import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
@@ -152,7 +152,11 @@ export function processAddCheckpoint(requestText, settings) {
 
   const timestamp = BigInt(at);
   const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
-  const signed = sign(subtreeInput(context));
+  const input = subtreeInput(context);
+  requireValue(!utilTypes.isProxy(publicKey) && publicKey instanceof KeyObject, 'NOTE_KEY_SCHEME');
+  const admittedWitnessKey = structuredClone(publicKey);
+  const witnessKeyID = mlDsa87KeyID(name, admittedWitnessKey);
+  const signed = sign(input);
   let signature;
   try {
     requireValue(!utilTypes.isProxy(signed) && Buffer.isBuffer(signed) && utilTypes.isUint8Array(signed) &&
@@ -165,10 +169,10 @@ export function processAddCheckpoint(requestText, settings) {
   } catch {
     throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
   }
-  if (!verifyCosignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
+  if (!verifyCosignature(context, signature, admittedWitnessKey)) throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
   const stamp = Buffer.alloc(8);
   stamp.writeBigUInt64BE(timestamp);
-  const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, signature]).toString('base64')}\n`;
+  const line = `— ${name} ${Buffer.concat([witnessKeyID, stamp, signature]).toString('base64')}\n`;
   // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
   const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
   return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize,
