@@ -95,6 +95,16 @@ function largeRequest() {
   return bytes;
 }
 
+function overLimitMonitor(note) {
+  const offset = vector.large.baseBodyAscii.length + vector.large.extensionBytes;
+  assert.equal(note[offset], '\n');
+  const oversized = note.slice(0, offset) + 'x' + note.slice(offset);
+  assert.equal(oversized.endsWith('\n'), true);
+  assert.equal(Buffer.byteLength(oversized), vector.large.overLimit.bytes);
+  assert.equal(sha(Buffer.from(oversized)), vector.large.overLimit.sha256);
+  return oversized;
+}
+
 test('one MiB POST yields the exact maximum monitor note and preserves old request limits', () => {
   const spec = vector.large;
   const { settings, calls } = signedSettings(spec, spec.witnessName);
@@ -107,8 +117,9 @@ test('one MiB POST yields the exact maximum monitor note and preserves old reque
   assert.equal(note.length, vector.bounds.postBytes - vector.bounds.minimalPostPrefixBytes + vector.bounds.witnessLineBytes);
   assert.equal(sha(note), spec.monitor.sha256);
   assert.equal(processMonitorCheckpoint(monitorPath(origin), () => result.record.monitorNote).body, result.record.monitorNote);
-  assert.throws(() => processMonitorCheckpoint(monitorPath(origin), () => result.record.monitorNote + 'x'), { code: 'MONITOR_POLICY' });
-  assert.throws(() => parseMonitorCheckpointEnvelope(result.record.monitorNote + 'x'), { code: 'CHECKPOINT_ENCODING' });
+  const oversized = overLimitMonitor(result.record.monitorNote);
+  assert.throws(() => processMonitorCheckpoint(monitorPath(origin), () => oversized), { code: 'MONITOR_POLICY' });
+  assert.throws(() => parseMonitorCheckpointEnvelope(oversized), { code: 'CHECKPOINT_ENCODING' });
   assert.throws(() => parseCheckpointEnvelope(result.record.monitorNote), { code: 'CHECKPOINT_ENCODING' });
   assert.equal(processAddCheckpointBytes(Buffer.concat([largeRequest(), Buffer.from('x')]), settings).status, 400);
 });

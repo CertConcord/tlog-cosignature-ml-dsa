@@ -91,19 +91,24 @@ const largeSettings = { name: witnessMaxName, publicKey: witnessPublic, at,
 const largeResult = processAddCheckpointBytes(largeMade.request, largeSettings);
 assert.equal(largeResult.status, 200);
 const largeMonitor = Buffer.from(largeResult.record.monitorNote);
+const extensionEnd = Buffer.byteLength(base) + extensionBytes;
+assert.equal(largeMonitor[extensionEnd], 0x0a);
+const overLimitMonitor = Buffer.concat([largeMonitor.subarray(0, extensionEnd),
+  Buffer.from('x'), largeMonitor.subarray(extensionEnd)]);
+assert.equal(overLimitMonitor.at(-1), 0x0a);
 assert.equal(largeMonitor.length, maxMonitorCheckpointBytes);
 assert.equal(parseMonitorCheckpointEnvelope(largeResult.record.monitorNote).signatures.length, 2);
 assert.throws(() => parseCheckpointEnvelope(largeResult.record.monitorNote), { code: 'CHECKPOINT_ENCODING' });
 assert.equal(processMonitorCheckpoint(monitorPath(origin), () => largeResult.record.monitorNote).status, 200);
-assert.throws(() => processMonitorCheckpoint(monitorPath(origin), () => largeResult.record.monitorNote + 'x'), { code: 'MONITOR_POLICY' });
-assert.throws(() => parseMonitorCheckpointEnvelope(largeResult.record.monitorNote + 'x'), { code: 'CHECKPOINT_ENCODING' });
+assert.throws(() => processMonitorCheckpoint(monitorPath(origin), () => overLimitMonitor.toString()), { code: 'MONITOR_POLICY' });
+assert.throws(() => parseMonitorCheckpointEnvelope(overLimitMonitor.toString()), { code: 'CHECKPOINT_ENCODING' });
 const large = { prefixAscii: prefix, baseBodyAscii: base, extensionAscii: 'x', extensionBytes,
   request: { bytes: largeMade.request.length, sha256: sha(largeMade.request) },
   logSignatureHex: largeMade.logSignature.toString('hex'),
   witnessName: witnessMaxName, signingInput: raw(largeInput), response: raw(Buffer.from(largeResult.body)),
   monitor: { bytes: largeMonitor.length, sha256: sha(largeMonitor) },
-  overLimit: { suffixAscii: 'x', bytes: largeMonitor.length + 1,
-    sha256: sha(Buffer.concat([largeMonitor, Buffer.from('x')])) } };
+  overLimit: { insertionAscii: 'x', insertionOffset: extensionEnd,
+    bytes: overLimitMonitor.length, sha256: sha(overLimitMonitor) } };
 
 const vector = { schemaVersion: 1, wireProfile: 'C2SP-20261007-MLDSA87-v2',
   sourceLiveVectorSha256: sha(witnessSource),

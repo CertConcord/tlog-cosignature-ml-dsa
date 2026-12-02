@@ -123,8 +123,12 @@ monitor = body + b'\n' + log_line + response
 assert len(monitor) == large['monitor']['bytes'] and sha(monitor) == large['monitor']['sha256']
 assert len(monitor) == vector['bounds']['postBytes'] - vector['bounds']['minimalPostPrefixBytes'] + vector['bounds']['witnessLineBytes'] == vector['bounds']['maxMonitorBytes'] == 1055018
 assert len(response) == vector['bounds']['witnessLineBytes'] == 4 + 255 + 1 + 6188 + 1
-over = monitor + large['overLimit']['suffixAscii'].encode()
+insert_at = len(base) + large['extensionBytes']
+assert insert_at == large['overLimit']['insertionOffset']
+assert monitor[insert_at:insert_at + 1] == b'\n'
+over = monitor[:insert_at] + large['overLimit']['insertionAscii'].encode() + monitor[insert_at:]
 assert len(over) == large['overLimit']['bytes'] and sha(over) == large['overLimit']['sha256']
+assert over.endswith(b'\n') and over[len(base):insert_at + 1] == extension + b'x'
 assert vector['boundaryCases'] == [
     {'id': 'extension-maximum-post', 'expected': 'HTTP_200'},
     {'id': 'extension-maximum-monitor-get', 'expected': 'VALID'},
