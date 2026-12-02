@@ -26,12 +26,19 @@ function stateRoot(state, size) {
     Reflect.apply(nativeSet, root, [canonicalEmptyRoot]);
     return root;
   }
-  const value = state.root;
-  requireValue(!utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) &&
-    Reflect.apply(nativeByteLength, value, []) === 32, 'ADD_CHECKPOINT_POLICY');
-  const root = Buffer.alloc(32);
-  Reflect.apply(nativeSet, root, [value]);
-  return root;
+  try {
+    const value = state.root;
+    requireValue(!utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) &&
+      Reflect.apply(nativeByteLength, value, []) === 32, 'ADD_CHECKPOINT_POLICY');
+    const backing = Reflect.apply(nativeBuffer, value, []);
+    const offset = Reflect.apply(nativeByteOffset, value, []);
+    const admitted = new NativeUint8Array(backing, offset, 32);
+    const root = Buffer.alloc(32);
+    Reflect.apply(nativeSet, root, [admitted]);
+    return root;
+  } catch {
+    throw failure('ADD_CHECKPOINT_POLICY');
+  }
 }
 
 function decimal(text) {
