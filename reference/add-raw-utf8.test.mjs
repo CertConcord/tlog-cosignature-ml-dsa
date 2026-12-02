@@ -86,6 +86,33 @@ test('raw byte entry captures local settings once before delegation', () => {
   assert.deepEqual([reads, calls.sign], [1, 1]);
 });
 
+test('raw byte entry decodes only the admitted extent of a growing shared view', () => {
+  const growth = vector.growth;
+  assert.equal(growth.source, 'valid');
+  assert.equal(growth.admittedBytes, wires.valid.length);
+  assert.equal(growth.initialBackingBytes, wires.valid.length + growth.viewOffset);
+  const offset = growth.viewOffset;
+  const backing = new SharedArrayBuffer(growth.initialBackingBytes,
+    { maxByteLength: growth.maxBackingBytes });
+  const view = new Uint8Array(backing, offset);
+  view.set(wires.valid);
+  const originalDecode = TextDecoder.prototype.decode;
+  let decodedExtent;
+  const calls = { sign: 0 };
+  TextDecoder.prototype.decode = function (input, options) {
+    backing.grow(growth.maxBackingBytes);
+    new Uint8Array(backing)[offset + wires.valid.length] = Number.parseInt(growth.appendedHex, 16);
+    decodedExtent = input.byteLength;
+    return originalDecode.call(this, input, options);
+  };
+  try {
+    const result = processAddCheckpointBytes(view, settings(calls));
+    assert.equal(result.status, 200);
+    assert.deepEqual(Buffer.from(result.body), successfulResponse);
+  } finally { TextDecoder.prototype.decode = originalDecode; }
+  assert.deepEqual([decodedExtent, view.byteLength, calls.sign], [growth.admittedBytes, growth.grownViewBytes, 1]);
+});
+
 test('real POST carries exact valid and malformed bytes into the raw entry', async () => {
   const received = [];
   const calls = { sign: 0 };

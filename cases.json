@@ -2361,6 +2361,11 @@
       "id": "add-raw-utf8-invalid-settings",
       "expected": "ADD_CHECKPOINT_POLICY",
       "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-growing-shared-view",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
     }
   ]
 }

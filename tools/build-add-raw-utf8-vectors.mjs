@@ -67,6 +67,7 @@ const cases = [
   { id: 'add-raw-utf8-revoked-proxy', wire: null, expected: 'ADD_CHECKPOINT_REQUEST_BYTES', signerCalls: 0, response: null },
   { id: 'add-raw-utf8-shadowed-length', wire: 'valid', expected: 'HTTP_200', signerCalls: 1, response: 'success' },
   { id: 'add-raw-utf8-offset-view', wire: 'valid', expected: 'HTTP_200', signerCalls: 1, response: 'success' },
+  { id: 'add-raw-utf8-growing-shared-view', wire: 'valid', expected: 'HTTP_200', signerCalls: 1, response: 'success' },
   { id: 'add-raw-utf8-invalid-settings', wire: 'valid', expected: 'ADD_CHECKPOINT_POLICY', signerCalls: 0, response: null },
 ];
 const vector = {
@@ -76,6 +77,9 @@ const vector = {
     keyIDHex: keyID.toString('hex'), signatureHex: logSignature.toString('hex') },
   checkpointRootHex: add.roots['7'], signedInput: { bytes: signedInput.length, sha256: sha(signedInput) },
   wires, oversized: { prefix: 'valid', suffixAscii: 'x', bytes: oversized.length, sha256: sha(oversized) },
+  growth: { source: 'valid', viewOffset: 5, initialBackingBytes: valid.length + 5,
+    maxBackingBytes: valid.length + 6, admittedBytes: valid.length, grownViewBytes: valid.length + 1,
+    appendedHex: 'ff' },
   responses: { success: encoded(response), empty: encoded(Buffer.alloc(0)) },
   cases,
 };

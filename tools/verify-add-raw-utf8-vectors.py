@@ -49,6 +49,18 @@ for name in ('invalidOrigin', 'invalidKeyName', 'overlong'):
 oversized = valid + b'x' * (vector['oversized']['bytes'] - len(valid))
 assert vector['oversized']['prefix'] == 'valid' and vector['oversized']['suffixAscii'] == 'x'
 assert len(oversized) == 1048577 and sha(oversized) == vector['oversized']['sha256']
+growth = vector['growth']
+assert growth == {'source': 'valid', 'viewOffset': 5, 'initialBackingBytes': 185,
+                  'maxBackingBytes': 186, 'admittedBytes': 180, 'grownViewBytes': 181,
+                  'appendedHex': 'ff'}
+grown_wire = valid + bytes.fromhex(growth['appendedHex'])
+assert len(grown_wire) == growth['grownViewBytes']
+try:
+    grown_wire.decode('utf-8', 'strict')
+except UnicodeDecodeError:
+    pass
+else:
+    raise AssertionError('grown wire must be invalid outside admitted extent')
 
 head, separator, checkpoint = valid.partition(b'\n\n')
 assert separator and head == b'old 0'
@@ -66,6 +78,11 @@ log_id = hashlib.sha256(origin + b'\n\x01' + log_spki[-32:]).digest()[:4]
 assert log_payload[:4] == log_id and log_id.hex() == vector['log']['keyIDHex']
 assert log_payload[4:] == bytes.fromhex(vector['log']['signatureHex'])
 assert ed25519.verify(log_spki[-32:], body + b'\n', log_payload[4:])
+reconstructed_body = origin + b'\n7\n' + base64.b64encode(checkpoint_root) + b'\n'
+reconstructed_line = b'\xe2\x80\x94 ' + origin + b' ' + base64.b64encode(log_id + log_payload[4:]) + b'\n'
+reconstructed_request = b'old 0\n\n' + reconstructed_body + b'\n' + reconstructed_line
+assert reconstructed_body == body + b'\n'
+assert reconstructed_request == valid
 
 response = raw(vector['responses']['success'])
 assert len(response) == 6218 and raw(vector['responses']['empty']) == b''
@@ -96,6 +113,7 @@ expected = {
     'add-raw-utf8-revoked-proxy': (None, 'ADD_CHECKPOINT_REQUEST_BYTES', 0, None),
     'add-raw-utf8-shadowed-length': ('valid', 'HTTP_200', 1, 'success'),
     'add-raw-utf8-offset-view': ('valid', 'HTTP_200', 1, 'success'),
+    'add-raw-utf8-growing-shared-view': ('valid', 'HTTP_200', 1, 'success'),
     'add-raw-utf8-invalid-settings': ('valid', 'ADD_CHECKPOINT_POLICY', 0, None),
 }
 assert {item['id'] for item in vector['cases']} == set(expected)

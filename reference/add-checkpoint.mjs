@@ -12,6 +12,9 @@ const empty = status => ({ status, body: '' });
 const maxRequestBytes = 1048576;
 const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;
+const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
+const NativeUint8Array = Uint8Array;
 const nativeSet = Uint8Array.prototype.set;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 // Keep the canonical empty root outside the publicly mutable consistency export.
@@ -97,11 +100,16 @@ export function processAddCheckpointBytes(requestBytes, settings) {
     throw failure('ADD_CHECKPOINT_POLICY');
   if (utilTypes.isProxy(requestBytes) || !utilTypes.isUint8Array(requestBytes))
     throw failure('ADD_CHECKPOINT_REQUEST_BYTES');
-  if (Reflect.apply(nativeByteLength, requestBytes, []) > maxRequestBytes) return empty(400);
+  const length = Reflect.apply(nativeByteLength, requestBytes, []);
+  if (length > maxRequestBytes) return empty(400);
   let requestText;
-  try { requestText = strictUtf8.decode(requestBytes); }
+  try {
+    const backing = Reflect.apply(nativeBuffer, requestBytes, []);
+    const offset = Reflect.apply(nativeByteOffset, requestBytes, []);
+    requestText = strictUtf8.decode(new NativeUint8Array(backing, offset, length));
+  }
   catch (error) {
-    if (error instanceof TypeError) return empty(400);
+    if (error instanceof TypeError || error instanceof RangeError) return empty(400);
     throw error;
   }
   return processAddCheckpoint(requestText, { name, publicKey, at, logKeys, latest, sign });
