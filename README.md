@@ -2,13 +2,13 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 13.**
+**Draft 16.**
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
 Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
 
-Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Relative to `fae98db0560a0676a0a7781ef56cb116643919e1`, draft 03 adds: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0. Draft 04 adds `processSignSubtreeBytes`, which returns 400 for raw request bodies that are not strict UTF-8. Draft 05 limits generic checkpoint envelopes to 64 signature lines. Draft 06 adds the `add-checkpoint` witness exchange with RFC 6962 consistency proofs. Draft 07 adds the witness monitor checkpoint retrieval. Draft 08 rejects zero-timestamp checkpoint cosignatures. Draft 09 adds an optional monitor checkpoint age limit. Draft 10 uses exact integer arithmetic for HTTP client future-skew limits. Draft 11 checks monitor origins before hashing or sending a GET. Draft 12 retains each verified log signature line once when a trusted key is configured more than once. Draft 13 admits a 65-line monitor response when 64 distinct log signatures and one witness signature are retained.
+Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Relative to `fae98db0560a0676a0a7781ef56cb116643919e1`, draft 03 adds: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0. Draft 04 adds `processSignSubtreeBytes`, which returns 400 for raw request bodies that are not strict UTF-8. Draft 05 limits generic checkpoint envelopes to 64 signature lines. Draft 06 adds the `add-checkpoint` witness exchange with RFC 6962 consistency proofs. Draft 07 adds the witness monitor checkpoint retrieval. Draft 08 rejects zero-timestamp checkpoint cosignatures. Draft 09 adds an optional monitor checkpoint age limit. Draft 10 uses exact integer arithmetic for HTTP client future-skew limits. Draft 11 checks monitor origins before hashing or sending a GET. Draft 12 retains each verified log signature line once when a trusted key is configured more than once. Draft 13 admits a 65-line monitor response when 64 distinct log signatures and one witness signature are retained. Draft 14 captures the monitor GET's complete admitted Ed25519 log-key list before fetching. Draft 15 applies the same native-key policy to a known-origin add-checkpoint request. Draft 16 reads the latest checkpoint size once for conflict handling, proof verification and the returned state record.
 
 This repository can be reviewed and used independently of the CertConcord framework. It does not require the framework's authority hierarchy, operation objects or deployment. The framework selects this work through a pinned dependency and adds its own integration policy.
 
@@ -16,6 +16,7 @@ Run with Node.js 24.15 or later:
 
     npm run check
     npm test
+    python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-key-candidate-accessor-vectors.py
     python3 tools/verify-candidate-array-vectors.py
     python3 tools/verify-candidate-record-vectors.py

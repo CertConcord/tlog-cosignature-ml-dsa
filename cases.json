@@ -2156,6 +2156,26 @@
       "id": "add-log-unknown-origin",
       "expected": "HTTP_404",
       "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-state-ordinary-size-7",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-changing-size-7-then-99",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-conflict-size-8-then-7",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-invalid-size-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-snapshot.json"
     }
   ]
 }
