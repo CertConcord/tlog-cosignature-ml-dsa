@@ -22,20 +22,27 @@ collision = json.loads((root / 'vectors/log-key-collision.json').read_bytes())
 source_bytes = (root / preflight['source']['path']).read_bytes()
 mixed_bytes = (root / preflight['mixedSource']['path']).read_bytes()
 live_bytes = (root / preflight['liveSource']['path']).read_bytes()
+policy_bytes = (root / preflight['policySource']['path']).read_bytes()
 assert sha(source_bytes).hex() == preflight['source']['sha256']
 assert sha(mixed_bytes).hex() == preflight['mixedSource']['sha256']
 assert sha(live_bytes).hex() == preflight['liveSource']['sha256']
+assert sha(policy_bytes).hex() == preflight['policySource']['sha256']
 source = json.loads(source_bytes)
 mixed = json.loads(mixed_bytes)
 case = next(item for item in source['cases'] if item['id'] == preflight['source']['caseId'])
 request = wire(preflight['requestUtf8Hex'])
 response = wire(preflight['responseUtf8Hex'])
+monitor_note = wire(preflight['monitorNoteUtf8Hex'])
 message = wire(preflight['signingInputHex'])
 assert request == wire(case['wireUtf8Hex']) and response == wire(case['responseUtf8Hex'])
 for value, length, digest in ((request, preflight['requestBytes'], preflight['requestSha256']),
                               (response, preflight['responseBytes'], preflight['responseSha256']),
                               (message, preflight['signingInputBytes'], preflight['signingInputSha256'])):
     assert len(value) == length and sha(value).hex() == digest
+assert monitor_note == request[7:] + response
+assert len(monitor_note) == preflight['monitorNoteBytes']
+assert sha(monitor_note).hex() == preflight['monitorNoteSha256']
+assert monitor_note == wire(json.loads(policy_bytes)['monitorNoteUtf8Hex'])
 assert preflight['keys']['validSpkiHex'] == source['witness']['spkiHex']
 assert preflight['keys']['ed25519SpkiHex'] == source['log']['ed25519SpkiHex']
 assert preflight['keys']['mlDsa44SpkiHex'] == mixed['mlDsa44']['spkiHex']
@@ -70,7 +77,7 @@ hint = sha(b'certconcord/tlog-ml-dsa-87/v1\n' + witness_name + b'\n' + spki)[:4]
 assert payload[:4] == hint and int.from_bytes(payload[4:12], 'big') == at
 assert len(payload[12:]) == ml_dsa_87.SIGNATURE_SIZE
 ml_dsa_87.verify(spki[-ml_dsa_87.PUBLIC_KEY_SIZE:], message, payload[12:])
-assert len(preflight['cases']) == 12
+assert len(preflight['cases']) == 16
 for item in preflight['cases']:
     assert item['entry'] in ('text', 'raw')
     assert (item['expected'], item['signerCalls']) == (('VALID', 1) if item['key'] in ('valid', 'private')
@@ -126,6 +133,6 @@ for item in collision['cases']:
     expected = 'VALID' if all(selected) and selected else 'HTTP_403'
     assert item['expected'] == expected and item['signerCalls'] == (1 if expected == 'VALID' else 0)
 
-print('Verified 3 source byte strings, the 206-byte request, 6,218-byte response, '
+print('Verified 3 source byte strings, the frozen 206-byte request, 6,218-byte response, '
       'Ed25519 and ML-DSA-87 signatures, the 196-byte collision request and signed response, '
-      'and expectations for 15 Node cases.')
+      'the 6,417-byte monitor note, and expectations for 19 Node cases.')

@@ -1,7 +1,7 @@
-import { createHash, KeyObject, verify } from 'node:crypto';
+import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
-import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
+import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { maxMonitorCheckpointBytes, parseCheckpointEnvelope } from './transport.mjs';
 import { snapshotLogKeys } from './log-keys.mjs';
@@ -153,8 +153,7 @@ export function processAddCheckpoint(requestText, settings) {
   const timestamp = BigInt(at);
   const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
   const input = subtreeInput(context);
-  requireValue(!utilTypes.isProxy(publicKey) && publicKey instanceof KeyObject, 'NOTE_KEY_SCHEME');
-  const admittedWitnessKey = structuredClone(publicKey);
+  const admittedWitnessKey = admitMlDsa87PublicKey(publicKey);
   const witnessKeyID = mlDsa87KeyID(name, admittedWitnessKey);
   const signed = sign(input);
   let signature;

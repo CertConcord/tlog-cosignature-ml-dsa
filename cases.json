@@ -2663,6 +2663,16 @@
       "vector": "vectors/add-witness-preflight.json"
     },
     {
+      "id": "add-witness-key-text-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
       "id": "add-witness-key-raw-valid",
       "expected": "VALID",
       "vector": "vectors/add-witness-preflight.json"
@@ -2689,6 +2699,16 @@
     },
     {
       "id": "add-witness-key-raw-der-bytes",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-nonstandard-public",
       "expected": "NOTE_KEY_SCHEME",
       "vector": "vectors/add-witness-preflight.json"
     },

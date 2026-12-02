@@ -48,6 +48,15 @@ export function snapshotEd25519LogKey(key) {
   requireValue(facts.algorithm==='ed25519','MONITOR_POLICY');
   return facts.canonical;
 }
+export function admitMlDsa87PublicKey(key) {
+  requireValue(!utilTypes.isProxy(key)&&key instanceof KeyObject,'NOTE_KEY_SCHEME');
+  const role=Reflect.apply(keyRoleGetter,key,[]);
+  requireValue(role==='public'||role==='private','NOTE_KEY_SCHEME');
+  const publicKey=role==='private'?createPublicKey(structuredClone(key)):key;
+  const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
+  requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
+  return facts.canonical;
+}
 const exactInteger = n => {requireValue(typeof n==='bigint'||(typeof n==='number'&&Number.isSafeInteger(n)),'SUBTREE_INTEGER');return BigInt(n);};
 const u64 = n => {n=exactInteger(n);requireValue(n>=0n&&n<=0xffffffffffffffffn,'SUBTREE_INTEGER');const b=Buffer.alloc(8);b.writeBigUInt64BE(n);return b;};
 const text = s => {const b=c2spNameBytes(s);requireValue(b!==null,'SUBTREE_NAME');return Buffer.concat([Buffer.from([b.length]),b]);};
@@ -116,13 +125,10 @@ export function subtreeInput({name,origin,start=0n,end,root,timestamp=0}) {
   return Buffer.concat([Buffer.from('subtree/v1\n\0'),text(name),u64(timestamp),text(origin),u64(start),u64(end),nativeRoot]);
 }
 export function verifyCosignature(context,signature,key) {
-  requireValue(!utilTypes.isProxy(key),'NOTE_KEY_SCHEME');
-  const publicKey=key instanceof KeyObject&&Reflect.apply(keyRoleGetter,key,[])==='private'?createPublicKey(structuredClone(key)):key;
-  const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
-  requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
+  const publicKey=admitMlDsa87PublicKey(key);
   if(utilTypes.isProxy(signature)||!Buffer.isBuffer(signature)||!utilTypes.isUint8Array(signature)||Reflect.apply(nativeByteLength,signature,[])!==4627)return false;
   let nativeSignature;
   try {nativeSignature=copyNativeSpan(signature,4627,'NOTE_SIGNATURE_SPAN');}
   catch {return false;}
-  return verify(null,subtreeInput(context),{key:facts.canonical,context:Buffer.alloc(0)},nativeSignature);
+  return verify(null,subtreeInput(context),{key:publicKey,context:Buffer.alloc(0)},nativeSignature);
 }
