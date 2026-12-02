@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 16
+# ML-DSA-87 Transparency Cosignatures — draft 17
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -144,6 +144,8 @@ Before issuing a monitor GET, `getMonitorCheckpoint` copies the caller's complet
 For a known origin, `processAddCheckpoint` captures the complete caller-supplied log-key list as native Ed25519 public material before comparing signed-note key IDs or verifying signatures. An empty, revoked, unreadable or nonnative list fails with `ADD_CHECKPOINT_POLICY` before signing. An unknown origin still returns 404; a malformed request returns 400; a valid but nonmatching key or invalid matching signature returns 403. Multiple admitted keys and duplicate registrations retain their successful behavior and exact monitor note bytes. The add-log-key policy vectors fix a 206-byte signed request, a 207-byte malformed request, a signature-tampered request, the 6,218-byte witness response and the 6,417-byte monitor note. Node checks all 11 policies and actual 200 and 403 HTTP exchanges; Python independently verifies the Ed25519 log signature, its tampered counterpart, the ML-DSA-87 witness signature and the exact wires.
 
 `processAddCheckpoint` reads the size returned by `latest(origin)` once after authenticating the log signature. That captured bigint controls the 409 size response, the consistency proof's old-size comparison and `record.previousSize` on 200. A caller-owned getter that changes its later value cannot make the verified old size differ from the returned record. The state-snapshot vectors freeze a 432-byte signed request, the unchanged 6,218-byte successful cosignature response and the exact `8\n` conflict body. Node checks ordinary and changing sizes, an invalid size, signer calls and real 200/409 POSTs; Python independently reconstructs the request proof and verifies both Ed25519 and ML-DSA-87 signatures.
+
+The captured `latest(origin)` size must be a bigint in the unsigned 64-bit range. A negative or larger value fails as `ADD_CHECKPOINT_POLICY` before a response or signer call, rather than producing a 409 body that the matching client rejects. Zero and 2^64−1 are admitted boundaries; a stale request receives their canonical decimal size followed by LF. The state-domain vectors fix both historical malformed conflict bodies, the valid 0, 8 and maximum-size conflict bodies, and the unchanged signed 200 response for size 7. Node checks the local policy failures and the four valid outcomes over real POST; Python independently checks the exact bodies and the signed request and response bytes.
 
 ## 5. Downgrade and transition
 
