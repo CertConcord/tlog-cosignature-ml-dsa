@@ -61,6 +61,7 @@ const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([B
 function validSubtreeProof(request, checkpoint) {
   const { start, end, root: nodeHash, proof } = request;
   const { size: n, root: rootHash } = checkpoint;
+  if (n === 0n && !same(rootHash, emptyHash)) return false;
   if (start === end) return proof.length === 0 && same(nodeHash, emptyHash);
 
   let fn = start, sn = end - 1n, tn = n - 1n;
