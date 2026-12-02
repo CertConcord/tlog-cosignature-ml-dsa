@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 11
+# ML-DSA-87 Transparency Cosignatures — draft 12
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -134,6 +134,8 @@ The selected reference rejects checkpoint extension lines, duplicate name/key-hi
 Both `postAddCheckpoint` and `getMonitorCheckpoint` compare signed timestamps with the exact sum `BigInt(at) + BigInt(maxFutureSkew)`. Their caller-supplied inputs remain nonnegative safe JavaScript integers, while the sum can exceed the safe-integer range. The frozen future-skew vectors bind valid ML-DSA-87 signatures to complete monitor and add-checkpoint responses at `at = 9007199254740991`: timestamp `9007199254740993` equals the bound for skew 2 and is accepted; timestamp `9007199254740996` is one second beyond the bound for skew 4 and is rejected. Separate conversion avoids floating-point rounding in either direction. This caller time policy does not change C2SP signature bytes or the published ML-DSA-44 algorithm.
 
 The monitor path helper and HTTP retrieval client admit a log origin only when it is a 1–255-byte C2SP UTF-8 name under Section 3. They hash exactly those admitted UTF-8 bytes for the lowercase origin path, before any GET is sent. Invalid origin strings fail locally, including unpaired UTF-16 surrogates, 256-byte names, Unicode spaces, plus and controls. The monitor-origin vectors pin four admitted paths and six zero-send rejections; composed and decomposed strings remain distinct. The client retains its `MONITOR_HTTP_URL` error class for invalid direct URL inputs, while the path helper uses `MONITOR_ORIGIN`.
+
+When the same admitted Ed25519 log key appears more than once in a caller's trusted-key list, `logSignatureStatus` verifies each matching occurrence and retains its authenticated note line once. This keeps `record.monitorNote` parseable after a successful `add-checkpoint` exchange without changing the returned witness signature or accepting an invalid matching log signature. The duplicate-key vectors fix the 6,417-byte valid monitor note and the 6,541-byte historical duplicate-line note; the latter fails `CHECKPOINT_DUPLICATE_SIGNATURE`. Node replays the signed request with one, two and three copies of the same admitted key and checks monitor retrieval over HTTP. Python independently reconstructs the note bytes and verifies the Ed25519 and ML-DSA-87 signatures.
 
 ## 5. Downgrade and transition
 

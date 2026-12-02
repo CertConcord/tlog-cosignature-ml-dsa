@@ -2,13 +2,13 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 11.**
+**Draft 12.**
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
 Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
 
-Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Relative to `fae98db0560a0676a0a7781ef56cb116643919e1`, draft 03 adds: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0. Draft 04 adds `processSignSubtreeBytes`, which returns 400 for raw request bodies that are not strict UTF-8. Draft 05 limits generic checkpoint envelopes to 64 signature lines. Draft 06 adds the `add-checkpoint` witness exchange with RFC 6962 consistency proofs. Draft 07 adds the witness monitor checkpoint retrieval. Draft 08 rejects zero-timestamp checkpoint cosignatures. Draft 09 adds an optional monitor checkpoint age limit. Draft 10 uses exact integer arithmetic for HTTP client future-skew limits. Draft 11 checks monitor origins before hashing or sending a GET.
+Draft 02 labelled commits `c5266dfe267e028b36b0e5aec14cf91193651ffa`, `fae98db0560a0676a0a7781ef56cb116643919e1` and their successors through `a6657ec6965b0446d3552a0f37b336339956f0d8`. Relative to `fae98db0560a0676a0a7781ef56cb116643919e1`, draft 03 adds: decimal range and size fields are limited to 20 digits and coerced or oversized inputs fail; admitted keys, proofs, roots, hints and signatures are read from native buffers and `KeyObject` values once; witnesses verify SHA-256 subtree consistency before signing and clients authenticate responses; a stateless `/sign-subtree` status adapter and HTTP client are added; Node and Python vectors cover cross-runtime signing, the 63-line proof bound and maximum carriage; and cosigner names and log origins accept 1–255-byte UTF-8 strings. Draft 03 also pins C2SP `mtc-tlog` v0.1.0. Draft 04 adds `processSignSubtreeBytes`, which returns 400 for raw request bodies that are not strict UTF-8. Draft 05 limits generic checkpoint envelopes to 64 signature lines. Draft 06 adds the `add-checkpoint` witness exchange with RFC 6962 consistency proofs. Draft 07 adds the witness monitor checkpoint retrieval. Draft 08 rejects zero-timestamp checkpoint cosignatures. Draft 09 adds an optional monitor checkpoint age limit. Draft 10 uses exact integer arithmetic for HTTP client future-skew limits. Draft 11 checks monitor origins before hashing or sending a GET. Draft 12 retains each verified log signature line once when a trusted key is configured more than once.
 
 This repository can be reviewed and used independently of the CertConcord framework. It does not require the framework's authority hierarchy, operation objects or deployment. The framework selects this work through a pinned dependency and adds its own integration policy.
 
@@ -53,6 +53,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-checkpoint-timestamp-zero-vectors.py
     python3 tools/verify-future-skew-boundaries-vectors.py
     python3 tools/verify-monitor-origin-vectors.py
+    python3 tools/verify-duplicate-log-key-vectors.py
 
 The test-only Python verifiers use the `pqcrypto` 1.0.0 package. Install it in a virtual environment with the wheel hashes in `tools/requirements-cross-runtime.txt` before running them. The Python HTTP verifier starts a loopback witness peer and invokes the Node HTTP client for 25 cases. Seven cases compose admitted-key discovery with a fixed Python-signed checkpoint request: two send the exact request and five reject before any POST, including an ML-DSA-44-only registry. CI uses a separate virtual environment for these checks.
 
@@ -83,6 +84,8 @@ The checkpoint timestamp-zero vector freezes a mathematically valid ML-DSA-87 ch
 The future-skew vectors freeze two complete monitor checkpoints and two add-checkpoint response lines, each carrying a valid ML-DSA-87 signature. At the JavaScript safe-integer maximum, one timestamp equals the exact `at + maxFutureSkew` limit and is accepted; another is one second beyond that limit and is rejected. Node sends the frozen bytes through both HTTP clients, and Python independently verifies the Ed25519 log signatures, the ML-DSA-87 signatures, all four raw responses and the exact decimal bounds.
 
 The monitor-origin vectors freeze ten JavaScript UTF-16 inputs, the exact UTF-8 bytes and monitoring paths of four valid origins, and zero-send outcomes for six invalid origins. A 255-byte multibyte origin is accepted; 256-byte ASCII and multibyte origins, an unpaired surrogate, plus, Unicode space and a control character are rejected before hashing or HTTP. Composed and decomposed valid origins have different path bytes. Node checks a real loopback GET count and Python independently re-derives every origin byte and path.
+
+The duplicate-log-key vectors freeze one signed `add-checkpoint` request and response, a 6,417-byte monitor note retaining one verified log signature, and the 6,541-byte historical note with that line repeated. One, two or three registrations of the same admitted log key now produce the same parseable monitor note; the repeated-line note fails duplicate-signature parsing and monitor retrieval. Node checks both notes over HTTP. Python independently rebuilds both exact notes and verifies their Ed25519 log and ML-DSA-87 witness signatures.
 
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 
