@@ -1,31 +1,13 @@
 import { createHash } from 'node:crypto';
 import { logSignatureStatus } from './add-checkpoint.mjs';
-import { mlDsa87KeyID, snapshotEd25519LogKey, verifyCosignature } from './extension.mjs';
+import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
 import { parseMonitorCheckpointEnvelope } from './transport.mjs';
 import { c2spNameBytes } from './name.mjs';
-import { types as utilTypes } from 'node:util';
+import { snapshotLogKeys } from './log-keys.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const maxResponseBytes = 1048576;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
-
-function snapshotLogKeys(logKeys) {
-  try {
-    if (!Array.isArray(logKeys) || utilTypes.isProxy(logKeys)) throw failure('MONITOR_POLICY');
-    const count = logKeys.length;
-    if (count === 0) throw failure('MONITOR_POLICY');
-    const keys = [];
-    for (let index = 0; index < count; index++) {
-      const entry = logKeys[index];
-      if (!entry || typeof entry !== 'object' || utilTypes.isProxy(entry)) throw failure('MONITOR_POLICY');
-      const name = entry.name;
-      const publicKey = entry.publicKey;
-      if (typeof name !== 'string') throw failure('MONITOR_POLICY');
-      keys.push(Object.freeze({ name, publicKey: snapshotEd25519LogKey(publicKey) }));
-    }
-    return Object.freeze(keys);
-  } catch { throw failure('MONITOR_POLICY'); }
-}
 
 function endpoint(prefix, origin) {
   if (typeof prefix !== 'string') throw failure('MONITOR_HTTP_URL');
@@ -68,7 +50,7 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
     throw failure('MONITOR_TIME');
   if (maxAge !== undefined && (!Number.isSafeInteger(maxAge) || maxAge < 0)) throw failure('MONITOR_TIME');
-  const admittedLogKeys = snapshotLogKeys(logKeys);
+  const admittedLogKeys = snapshotLogKeys(logKeys, 'MONITOR_POLICY');
   const hint = mlDsa87KeyID(name, publicKey);
   const response = await fetch(target, { method: 'GET', redirect: 'manual', signal });
   if (response.status === 404) {

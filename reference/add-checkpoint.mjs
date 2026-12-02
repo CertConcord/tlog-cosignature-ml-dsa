@@ -3,6 +3,7 @@ import { emptyTreeHash, maxConsistencyProofHashes, verifyConsistency } from './c
 import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { parseCheckpointEnvelope } from './transport.mjs';
+import { snapshotLogKeys } from './log-keys.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
@@ -82,8 +83,8 @@ export function processAddCheckpoint(requestText, settings) {
   const { oldSize, proof, checkpoint } = request;
   const keys = logKeys(checkpoint.origin);
   if (keys === null) return empty(404);
-  requireValue(Array.isArray(keys) && keys.length > 0, 'ADD_CHECKPOINT_POLICY');
-  const logStatus = logSignatureStatus(checkpoint, keys);
+  const admittedLogKeys = snapshotLogKeys(keys, 'ADD_CHECKPOINT_POLICY');
+  const logStatus = logSignatureStatus(checkpoint, admittedLogKeys);
   if (logStatus.status !== 'verified') return empty(403);
   if (oldSize > checkpoint.size) return empty(400);
   const state = latest(checkpoint.origin);
