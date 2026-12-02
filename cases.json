@@ -2496,6 +2496,36 @@
       "id": "add-signature-shrinking-offset",
       "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
       "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-root-extent-ordinary-success",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-offset-stable",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-growing-success",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-shrinking-success",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-growing-conflict",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-shrinking-conflict",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-root-extent.json"
     }
   ]
 }

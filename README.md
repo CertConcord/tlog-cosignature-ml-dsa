@@ -2,9 +2,9 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 25.**
+**Draft 26.**
 
-Draft 25 verifies and emits the same private copy of an add-checkpoint witness signature. A signer Buffer with a shadowed `valueOf` cannot change the 200 response or monitor note after verification. Draft 24 freezes a combined 1 MiB POST with an opaque extension and 64 distinct Ed25519 log signatures; its 65-line monitor note reaches the derived 1,055,018-byte limit and passes a real GET. Draft 23 admits nonempty opaque checkpoint extension lines and authenticates their original bytes with the Ed25519 log signature. It gives monitor GET a derived 1,055,018-byte limit so a successful maximum-size add-checkpoint POST remains retrievable. Draft 22 requires the canonical SHA-256 empty-tree root in an authenticated zero-size subtree checkpoint before accepting an empty-range proof. Draft 21 fixes each raw `/sign-subtree` request to its admitted byte span and captures the admission and signing callbacks once before decoding. HTTP listeners pass the original request body to these entries before text conversion.
+Draft 26 fixes the admitted 32-byte native extent of a nonzero latest state root before copying it. Growth after admission preserves the original 200 or 409 bytes; losing the full extent is a policy error. Draft 25 verifies and emits the same private copy of an add-checkpoint witness signature. A signer Buffer with a shadowed `valueOf` cannot change the 200 response or monitor note after verification. Draft 24 freezes a combined 1 MiB POST with an opaque extension and 64 distinct Ed25519 log signatures; its 65-line monitor note reaches the derived 1,055,018-byte limit and passes a real GET. Draft 23 admits nonempty opaque checkpoint extension lines and authenticates their original bytes with the Ed25519 log signature. It gives monitor GET a derived 1,055,018-byte limit so a successful maximum-size add-checkpoint POST remains retrievable. Draft 22 requires the canonical SHA-256 empty-tree root in an authenticated zero-size subtree checkpoint before accepting an empty-range proof. Draft 21 fixes each raw `/sign-subtree` request to its admitted byte span and captures the admission and signing callbacks once before decoding. HTTP listeners pass the original request body to these entries before text conversion.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -55,6 +55,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-mixed-parameter-set-vectors.py
     python3 tools/verify-add-checkpoint-vectors.py
     python3 tools/verify-add-signature-snapshot-vectors.py
+    python3 tools/verify-add-root-extent-vectors.py
     python3 tools/verify-monitor-checkpoint-vectors.py
     python3 tools/verify-checkpoint-timestamp-zero-vectors.py
     python3 tools/verify-future-skew-boundaries-vectors.py

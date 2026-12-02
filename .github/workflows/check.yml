@@ -57,6 +57,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-add-state-snapshot-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-state-domain-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-state-root-vectors.py
+      - run: .venv-cross/bin/python tools/verify-add-root-extent-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-state-root-cas-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-zero-root-storage-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-raw-utf8-vectors.py
