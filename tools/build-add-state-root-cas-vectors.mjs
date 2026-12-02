@@ -32,6 +32,8 @@ const vector = {
   log: source.log,
   roots: { emptyHex: emptyRoot, old7Hex: oldRoot, wrongHex: wrongRoot,
     firstNew7Hex: firstRecordRoot, extendNew13Hex: extendedRecordRoot },
+  storage: { previousRootBytes: 32, underlyingBytes: 32, byteOffset: 0,
+    distinctFromNewRoot: true, canonicalZeroStableAcrossSigner: true },
   wires: {
     first: { request: encoded(zeroRequest), candidateResponse: encoded(zeroSuccess) },
     extend: { request: encoded(extendRequest), candidateResponse: encoded(extendSuccess) },

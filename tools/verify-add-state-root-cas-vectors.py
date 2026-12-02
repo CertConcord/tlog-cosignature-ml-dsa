@@ -50,6 +50,8 @@ assert roots['old7Hex'] == checked['roots'][7]
 assert roots['firstNew7Hex'] == checked['roots'][7]
 assert roots['extendNew13Hex'] == checked['roots'][13]
 assert roots['wrongHex'] != roots['old7Hex'] and len(roots['wrongHex']) == 32
+assert vector['storage'] == {'previousRootBytes': 32, 'underlyingBytes': 32, 'byteOffset': 0,
+                             'distinctFromNewRoot': True, 'canonicalZeroStableAcrossSigner': True}
 
 
 def verify_response(request, response, expected_size, expected_root):

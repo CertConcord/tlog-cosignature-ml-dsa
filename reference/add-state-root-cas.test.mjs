@@ -21,33 +21,48 @@ const roots = {
   extendNew13: vector.roots.extendNew13Hex,
 };
 const root = label => Buffer.from(roots[label], 'hex');
+assert.deepEqual(vector.storage, { previousRootBytes: 32, underlyingBytes: 32, byteOffset: 0,
+  distinctFromNewRoot: true, canonicalZeroStableAcrossSigner: true });
 const witness = createPublicKey({ key: Buffer.from(vector.witness.spkiHex, 'hex'), format: 'der', type: 'spki' });
 const log = createPublicKey({ key: Buffer.from(vector.log.ed25519SpkiHex, 'hex'), format: 'der', type: 'spki' });
 
-function attempt(item) {
+function attempt(item, { mutateEmptyOnSign = false } = {}) {
   const wire = vector.wires[item.wire];
   const request = raw(wire.request);
   const response = raw(wire.candidateResponse);
   const signature = Buffer.from(response.toString('utf8').trimEnd().split(' ').at(-1), 'base64').subarray(12);
   const sourceRoot = item.stateRoot === null ? null : root(item.stateRoot);
+  const savedEmpty = Buffer.from(emptyTreeHash);
   let signerCalls = 0;
-  const result = processAddCheckpoint(request.toString('utf8'), {
+  let result;
+  try { result = processAddCheckpoint(request.toString('utf8'), {
     name: vector.witness.name, publicKey: witness, at: vector.witness.at,
     logKeys: origin => origin === vector.log.origin ? [{ name: origin, publicKey: log }] : null,
     latest: () => sourceRoot === null ? { size: BigInt(item.stateSize) }
       : { size: BigInt(item.stateSize), root: sourceRoot },
-    sign() { signerCalls++; return Buffer.from(signature); },
-  });
+    sign() {
+      signerCalls++;
+      if (mutateEmptyOnSign) emptyTreeHash.fill(0);
+      return Buffer.from(signature);
+    },
+  }); } finally { if (mutateEmptyOnSign) savedEmpty.copy(emptyTreeHash); }
   assert.equal(result.status, 200);
   assert.deepEqual(Buffer.from(result.body), response);
   assert.equal(signerCalls, item.signerCalls);
   assert.equal(result.record.previousSize, BigInt(item.stateSize));
   assert.equal(result.record.origin, vector.log.origin);
   assert.equal(Buffer.isBuffer(result.record.previousRoot), true);
-  assert.equal(result.record.previousRoot.length, 32);
+  assert.equal(result.record.previousRoot.length, vector.storage.previousRootBytes);
+  assert.equal(result.record.previousRoot.byteOffset, vector.storage.byteOffset);
+  assert.equal(result.record.previousRoot.buffer.byteLength, vector.storage.underlyingBytes);
+  if (vector.storage.distinctFromNewRoot) assert.notEqual(result.record.previousRoot.buffer, result.record.root.buffer);
+  assert.notEqual(result.record.previousRoot.buffer, emptyTreeHash.buffer);
   assert.deepEqual(result.record.previousRoot, root(item.expectedPreviousRoot));
   assert.deepEqual(result.record.root, root(item.wire === 'first' ? 'firstNew7' : 'extendNew13'));
-  if (sourceRoot !== null) assert.notEqual(result.record.previousRoot, sourceRoot);
+  if (sourceRoot !== null) {
+    assert.notEqual(result.record.previousRoot, sourceRoot);
+    assert.notEqual(result.record.previousRoot.buffer, sourceRoot.buffer);
+  }
   if (item.mutateCallerRootAfterCandidate) {
     sourceRoot.fill(0);
     assert.deepEqual(result.record.previousRoot, root(item.expectedPreviousRoot));
@@ -95,4 +110,12 @@ test('zero-size previousRoot is private from the canonical empty hash', () => {
   assert.deepEqual(emptyTreeHash, expected);
   const second = attempt(item);
   assert.deepEqual(second.record.previousRoot, expected);
+});
+
+test('zero-size previousRoot stays canonical when the signer mutates the public empty hash', () => {
+  const item = vector.cases.find(entry => entry.id === 'add-root-cas-zero-empty-root');
+  const expected = root('empty');
+  const candidate = attempt(item, { mutateEmptyOnSign: true });
+  assert.deepEqual(candidate.record.previousRoot, expected);
+  assert.deepEqual(emptyTreeHash, expected);
 });

@@ -20,6 +20,13 @@
     "firstNew7Hex": "329d4572acd938c9101e25e3b0fe0afa97875c2d2d0af89ae2a56be6092b69f5",
     "extendNew13Hex": "83b90c2b347a55448500e3d10041c79b599456157132571bdb118bce6824ddcf"
   },
+  "storage": {
+    "previousRootBytes": 32,
+    "underlyingBytes": 32,
+    "byteOffset": 0,
+    "distinctFromNewRoot": true,
+    "canonicalZeroStableAcrossSigner": true
+  },
   "wires": {
     "first": {
       "request": {

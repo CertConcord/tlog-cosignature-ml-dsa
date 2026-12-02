@@ -101,5 +101,7 @@ The add-log-key policy vectors freeze a 206-byte signed request, a 207-byte malf
 
 The root-CAS vectors freeze 206- and 432-byte signed requests and two unchanged 6,218-byte candidate replies. Seven cases check same-size root replacement, size change, origin mismatch, zero-size state and independent root storage. A caller compares origin, previous size and previous root atomically and publishes success only after persistence. Node checks all candidate and release decisions; Python independently rebuilds proofs and signing inputs, verifies the stored signatures and checks the raw bytes and state comparisons.
 
+The zero-root storage vectors add two authenticated 206-byte requests: a canonical empty-tree checkpoint returning the unchanged 6,218-byte witness line and a different root returning 422 without signing. The previous root occupies an independent 32-byte backing store with zero offset. The adapter computes a private canonical empty root before invoking the signer, so mutation of the publicly exported empty hash during a callback cannot change the returned old root or the empty-checkpoint comparison. Node checks backing stores and callback timing; Python independently verifies both log signatures and the stored witness signature.
+
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 

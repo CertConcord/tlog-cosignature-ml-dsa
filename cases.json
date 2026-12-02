@@ -2291,6 +2291,16 @@
       "id": "add-root-cas-private-root-copy",
       "expected": "COMMITTED",
       "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-zero-root-canonical",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-zero-root-storage.json"
+    },
+    {
+      "id": "add-zero-root-wrong",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-zero-root-storage.json"
     }
   ]
 }

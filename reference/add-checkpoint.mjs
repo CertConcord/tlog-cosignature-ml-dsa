@@ -1,6 +1,6 @@
 import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
-import { emptyTreeHash, maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
+import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
 import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { parseCheckpointEnvelope } from './transport.mjs';
@@ -13,9 +13,15 @@ const maxRequestBytes = 1048576;
 const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
 const nativeSet = Uint8Array.prototype.set;
+// Keep the canonical empty root outside the publicly mutable consistency export.
+const canonicalEmptyRoot = createHash('sha256').digest();
 
 function stateRoot(state, size) {
-  if (size === 0n) return emptyTreeHash;
+  if (size === 0n) {
+    const root = Buffer.alloc(32);
+    Reflect.apply(nativeSet, root, [canonicalEmptyRoot]);
+    return root;
+  }
   const value = state.root;
   requireValue(!utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) &&
     Reflect.apply(nativeByteLength, value, []) === 32, 'ADD_CHECKPOINT_POLICY');
@@ -108,7 +114,7 @@ export function processAddCheckpoint(requestText, settings) {
     'ADD_CHECKPOINT_POLICY');
   const oldRoot = stateRoot(state, stateSize);
   if (oldSize !== stateSize) return { status: 409, body: `${stateSize}\n`, contentType: 'text/x.tlog.size' };
-  if (checkpoint.size === 0n && !checkpoint.root.equals(emptyTreeHash)) return empty(422);
+  if (checkpoint.size === 0n && !checkpoint.root.equals(canonicalEmptyRoot)) return empty(422);
   if (!verifyConsistency(oldSize, checkpoint.size, oldRoot, checkpoint.root, proof)) return empty(422);
 
   const timestamp = BigInt(at);
@@ -121,7 +127,7 @@ export function processAddCheckpoint(requestText, settings) {
   // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
   const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
   return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize,
-    previousRoot: Buffer.from(oldRoot), size: checkpoint.size,
+    previousRoot: oldRoot, size: checkpoint.size,
     root: Buffer.from(checkpoint.root), monitorNote } };
 }
 
