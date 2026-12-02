@@ -2256,6 +2256,51 @@
       "id": "add-state-root-zero",
       "expected": "HTTP_409",
       "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-root-cas-same-size-and-root",
+      "expected": "COMMITTED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-same-size-different-root",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-size-changed",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-origin-changed",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-zero-empty-root",
+      "expected": "COMMITTED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-zero-changed-root",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-private-root-copy",
+      "expected": "COMMITTED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-zero-root-canonical",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-zero-root-storage.json"
+    },
+    {
+      "id": "add-zero-root-wrong",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-zero-root-storage.json"
     }
   ]
 }

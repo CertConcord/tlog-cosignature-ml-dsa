@@ -54,6 +54,8 @@
     "vectors/add-log-key-policy.json": "51d5e170d36e313c0759d552fc9cd1b0d11c4fc80b2fbfda6b8a048977a9b769",
     "vectors/add-state-snapshot.json": "1b9c65f3e2e7ed3f41cf432fe08550c5a46b40855bca6d9f1b070d9d8f52e8d1",
     "vectors/add-state-domain.json": "729392a4d1160a275d705b40eb378b461eeb5baf6f476fa1a0d8f313aae7feb6",
-    "vectors/add-state-root.json": "36f5e71c249f78f44ea0133fb90c41da2fd994d9bf7c0dd294b9fee2d21dcc1f"
+    "vectors/add-state-root.json": "36f5e71c249f78f44ea0133fb90c41da2fd994d9bf7c0dd294b9fee2d21dcc1f",
+    "vectors/add-state-root-cas.json": "dfd57ca8ff502de6ac755c8d99102bb348c582a876e1489ee25cf74682b2f9dc",
+    "vectors/add-zero-root-storage.json": "7de75dc87f44db775797a138da79a77ab2594bba74642b8f20065efeb79b7eea"
   }
 }
