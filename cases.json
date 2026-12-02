@@ -2021,6 +2021,26 @@
       "id": "duplicate-log-key-historical-note",
       "expected": "CHECKPOINT_DUPLICATE_SIGNATURE",
       "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "monitor-65-64-log-request",
+      "expected": "VALID",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-65-65-log-request",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-65-64-log-plus-witness",
+      "expected": "VALID",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-65-65-log-plus-witness",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/monitor-65-signatures.json"
     }
   ]
 }
