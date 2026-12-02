@@ -35,6 +35,7 @@ const cases = [
   ['ml-dsa-44', 'ml-dsa-44', 'NOTE_KEY_SCHEME', 0],
   ['nonstandard-public', 'nonstandard-public', 'NOTE_KEY_SCHEME', 0],
   ['shaped', 'shaped', 'NOTE_KEY_SCHEME', 0],
+  ['prototype-only-public', 'prototype-only-public', 'NOTE_KEY_SCHEME', 0],
   ['bad-origin', 'symmetric', 'MONITOR_HTTP_URL', 0],
   ['bad-time', 'symmetric', 'MONITOR_TIME', 0],
   ['bad-log-policy', 'symmetric', 'MONITOR_POLICY', 0],

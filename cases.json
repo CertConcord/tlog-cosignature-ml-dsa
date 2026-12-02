@@ -2783,6 +2783,11 @@
       "vector": "vectors/monitor-witness-preflight.json"
     },
     {
+      "id": "monitor-witness-preflight-prototype-only-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
       "id": "monitor-witness-preflight-bad-origin",
       "expected": "MONITOR_HTTP_URL",
       "vector": "vectors/monitor-witness-preflight.json"

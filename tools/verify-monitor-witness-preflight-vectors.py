@@ -71,12 +71,12 @@ assert len(witness_payload[12:]) == ml_dsa_87.SIGNATURE_SIZE
 ml_dsa_87.verify(witness_spki[-ml_dsa_87.PUBLIC_KEY_SIZE:], message, witness_payload[12:])
 
 cases = vector['cases']
-assert len(cases) == len({item['id'] for item in cases}) == 16
+assert len(cases) == len({item['id'] for item in cases}) == 17
 assert sum(item['expected'] == 'VALID' for item in cases) == 3
 assert sum(item['expected'] == 'HTTP_404' for item in cases) == 2
-assert sum(item['expected'] == 'NOTE_KEY_SCHEME' for item in cases) == 7
+assert sum(item['expected'] == 'NOTE_KEY_SCHEME' for item in cases) == 8
 assert sum(item['requests'] for item in cases) == 5
 assert all(item['requests'] == 1 for item in cases if item['expected'] in ('VALID', 'HTTP_404'))
 assert all(item['requests'] == 0 for item in cases if item['expected'] not in ('VALID', 'HTTP_404'))
 print(f"Verified {len(note)} original monitor bytes, Ed25519 and ML-DSA-87 signatures, "
-      f"the reconstructed {len(message)}-byte signing input, and expectations for 16 Node cases.")
+      f"the reconstructed {len(message)}-byte signing input, and expectations for 17 Node cases.")

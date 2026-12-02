@@ -36,6 +36,8 @@ function witnessKey(kind) {
   if (kind === 'ed25519') return publicKey(vector.ed25519SpkiHex);
   if (kind === 'ml-dsa-44') return publicKey(vector.mlDsa44SpkiHex);
   if (kind === 'shaped') return { asymmetricKeyType: 'ml-dsa-87' };
+  if (kind === 'prototype-only-public')
+    return Object.create(Object.getPrototypeOf(publicKey(vector.witnessSpkiHex)));
   if (kind === 'nonstandard-public') {
     const key = publicKey(vector.witnessSpkiHex);
     Object.setPrototypeOf(key, Object.create(Object.getPrototypeOf(key)));

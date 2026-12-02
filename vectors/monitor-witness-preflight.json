@@ -96,6 +96,12 @@
       "requests": 0
     },
     {
+      "id": "monitor-witness-preflight-prototype-only-public",
+      "key": "prototype-only-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "requests": 0
+    },
+    {
       "id": "monitor-witness-preflight-bad-origin",
       "key": "symmetric",
       "expected": "MONITOR_HTTP_URL",

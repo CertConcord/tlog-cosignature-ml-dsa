@@ -67,6 +67,6 @@
     "vectors/native-span.json": "47badb8d73baa23619a98d5e0e2c59e5aaee9c5c475906478536b667b1f9e434",
     "vectors/add-witness-preflight.json": "34d06a89b7f2c0ca5740194cc1f0e303e21ef2e622334e5ee7bcd321ef02876c",
     "vectors/log-key-collision.json": "34a131eb65df59eb1ada26610ad05e50726b58544b63aacc04e1d6d88468f0c4",
-    "vectors/monitor-witness-preflight.json": "340e8edc670a31b983cd097908fb2a16ad7eb0e72bf3dad407055546efb95016"
+    "vectors/monitor-witness-preflight.json": "5b00a279ad1684a6b10b05ced08847bb1e8a4febf671cc7445695510cb0bbb18"
   }
 }
