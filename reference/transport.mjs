@@ -7,10 +7,23 @@ import { types as utilTypes } from 'node:util';
 export const SUBTREE_WIRE_PROFILE = 'C2SP-20261007-MLDSA87-v2';
 const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;
+const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
+const NativeUint8Array = Uint8Array;
 const nativeSet = Uint8Array.prototype.set;
 const requireValue = (condition, code) => {
   if (!condition) { const error = new Error(code); error.code = code; throw error; }
 };
+function copyNativeSpan(value, length, code) {
+  try {
+    const backing = Reflect.apply(nativeBuffer, value, []);
+    const offset = Reflect.apply(nativeByteOffset, value, []);
+    const admitted = new NativeUint8Array(backing, offset, length);
+    const copy = Buffer.alloc(length);
+    Reflect.apply(nativeSet, copy, [admitted]);
+    return copy;
+  } catch { requireValue(false, code); }
+}
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const nameOK = value => c2spNameBytes(value) !== null;
 const maxCheckpointSignatures = 64;
@@ -42,9 +55,7 @@ function requestDecimal(value) {
 }
 function copiedHash(value) {
   requireValue(!utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) && Reflect.apply(nativeByteLength, value, []) === 32, 'SUBTREE_REQUEST');
-  const hash = Buffer.alloc(32);
-  Reflect.apply(nativeSet, hash, [value]);
-  return hash;
+  return copyNativeSpan(value, 32, 'SUBTREE_REQUEST');
 }
 function checkedProof(proof) {
   requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof), 'SUBTREE_REQUEST');
@@ -140,8 +151,7 @@ export function parseMonitorCheckpointEnvelope(note) {
 export function assertCheckpointLogSignature(checkpoint, { name, keyID }) {
   const cp = parseCheckpointEnvelope(checkpoint);
   requireValue(nameOK(name) && !utilTypes.isProxy(keyID) && Buffer.isBuffer(keyID) && utilTypes.isUint8Array(keyID) && Reflect.apply(nativeByteLength, keyID, []) === 4, 'CHECKPOINT_LOG_KEY');
-  const admittedID = Buffer.alloc(4);
-  Reflect.apply(nativeSet, admittedID, [keyID]);
+  const admittedID = copyNativeSpan(keyID, 4, 'CHECKPOINT_LOG_KEY');
   requireValue(cp.signatures.some(signature => signature.name === name && same(signature.keyID, admittedID)), 'CHECKPOINT_LOG_SIGNATURE_REQUIRED');
   return cp;
 }
@@ -212,8 +222,7 @@ export function verifySubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFu
 }
 export function encodeSubtreeResponse(signature) {
   requireValue(!utilTypes.isProxy(signature) && Buffer.isBuffer(signature) && utilTypes.isUint8Array(signature) && Reflect.apply(nativeByteLength, signature, []) === 4627, 'SUBTREE_SIGNATURE_LENGTH');
-  const bytes = Buffer.alloc(4627);
-  Reflect.apply(nativeSet, bytes, [signature]);
+  const bytes = copyNativeSpan(signature, 4627, 'SUBTREE_SIGNATURE_LENGTH');
   return bytes.toString('base64') + '\n';
 }
 export function parseSubtreeResponse(text) {
