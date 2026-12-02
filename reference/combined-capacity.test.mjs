@@ -22,9 +22,11 @@ const witness = { name: vector.witnessName,
   at: vector.at };
 const response = Buffer.from(vector.response.utf8Hex, 'hex');
 const payload = Buffer.from(/^— \S+ (\S+)\n$/u.exec(response.toString())[1], 'base64');
-let calls = 0;
-const settings = { ...witness, logKeys: () => logKeys, latest: () => ({ size: 0n }),
-  sign() { calls++; return payload.subarray(12); } };
+function signedSettings() {
+  let calls = 0;
+  return { settings: { ...witness, logKeys: () => logKeys, latest: () => ({ size: 0n }),
+    sign() { calls++; return payload.subarray(12); } }, calls: () => calls };
+}
 
 function reconstructed() {
   const body = vector.baseBodyAscii + vector.extensionAscii.repeat(vector.extensionBytes) + '\n';
@@ -46,6 +48,7 @@ function reconstructed() {
 }
 
 test('64 verified log lines, an opaque extension and one witness fit both exact limits', () => {
+  const { settings, calls } = signedSettings();
   const { request, note, tooLargePost, tooLargeNote } = reconstructed();
   match(request, vector.request);
   match(response, vector.response);
@@ -60,16 +63,17 @@ test('64 verified log lines, an opaque extension and one witness fit both exact 
   assert.equal(signed.status, 200);
   match(Buffer.from(signed.body), vector.response);
   match(Buffer.from(signed.record.monitorNote), vector.monitor);
-  assert.equal(calls, 1);
+  assert.equal(calls(), 1);
   assert.equal(processMonitorCheckpoint(monitorPath(vector.origin), () => signed.record.monitorNote).status, 200);
   assert.equal(processAddCheckpointBytes(tooLargePost, settings).status, 400);
-  assert.equal(calls, 1);
+  assert.equal(calls(), 1);
   assert.equal(tooLargeNote.at(-1), 0x0a);
   assert.throws(() => processMonitorCheckpoint(monitorPath(vector.origin), () => tooLargeNote.toString()), { code: 'MONITOR_POLICY' });
   assert.throws(() => parseMonitorCheckpointEnvelope(tooLargeNote.toString()), { code: 'CHECKPOINT_ENCODING' });
 });
 
 test('real POST and GET preserve the complete 64-log maximum note and reject an extra byte', async () => {
+  const { settings, calls } = signedSettings();
   const { request, note, tooLargeNote } = reconstructed();
   const route = monitorPath(vector.origin);
   const received = [];
@@ -108,5 +112,5 @@ test('real POST and GET preserve the complete 64-log maximum note and reject an 
     await assert.rejects(getMonitorCheckpoint(host + '/oversized', vector.origin, witness, logKeys),
       { code: 'MONITOR_RESPONSE', cause: 'MONITOR_HTTP_BODY_LIMIT' });
   } finally { await new Promise(resolve => server.close(resolve)); }
-  assert.equal(calls, 2);
+  assert.equal(calls(), 1);
 });
