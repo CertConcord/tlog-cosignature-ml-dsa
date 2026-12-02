@@ -1931,6 +1931,26 @@
       "id": "monitor-max-age-unset",
       "expected": "VALID",
       "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "future-skew-monitor-exact-sum-accept",
+      "expected": "VALID",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "future-skew-add-exact-sum-accept",
+      "expected": "VALID",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "future-skew-monitor-rounded-sum-reject",
+      "expected": "MONITOR_WITNESS_TIME",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "future-skew-add-rounded-sum-reject",
+      "expected": "ADD_CHECKPOINT_RESPONSE_TIME",
+      "vector": "vectors/future-skew-boundaries.json"
     }
   ]
 }

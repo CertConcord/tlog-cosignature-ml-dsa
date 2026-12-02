@@ -66,7 +66,7 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   const own = checkpoint.signatures.filter(item => item.name === name && item.keyID.equals(hint));
   if (own.length !== 1 || own[0].signature.length <= 8) throw failure('MONITOR_WITNESS_SIGNATURE');
   const timestamp = own[0].signature.readBigUInt64BE(0);
-  if (timestamp === 0n || timestamp > BigInt(at + maxFutureSkew)) throw failure('MONITOR_WITNESS_TIME');
+  if (timestamp === 0n || timestamp > BigInt(at) + BigInt(maxFutureSkew)) throw failure('MONITOR_WITNESS_TIME');
   // A witness should not delay updating its monitor checkpoint by more than an hour.
   if (maxAge !== undefined && BigInt(at) - timestamp > BigInt(maxAge)) throw failure('MONITOR_STALE');
   const context = { name, origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
