@@ -30,6 +30,11 @@ const publicKeyFacts=(key,code) => {
   requireValue(algorithm===Reflect.apply(nativeAlgorithmGetter,canonical,[]),code);
   return {algorithm,spki,canonical};
 };
+export function snapshotEd25519LogKey(key) {
+  const facts=publicKeyFacts(key,'MONITOR_POLICY');
+  requireValue(facts.algorithm==='ed25519','MONITOR_POLICY');
+  return facts.canonical;
+}
 const exactInteger = n => {requireValue(typeof n==='bigint'||(typeof n==='number'&&Number.isSafeInteger(n)),'SUBTREE_INTEGER');return BigInt(n);};
 const u64 = n => {n=exactInteger(n);requireValue(n>=0n&&n<=0xffffffffffffffffn,'SUBTREE_INTEGER');const b=Buffer.alloc(8);b.writeBigUInt64BE(n);return b;};
 const text = s => {const b=c2spNameBytes(s);requireValue(b!==null,'SUBTREE_NAME');return Buffer.concat([Buffer.from([b.length]),b]);};

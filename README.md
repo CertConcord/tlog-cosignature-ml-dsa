@@ -90,5 +90,7 @@ The duplicate-log-key vectors freeze one signed `add-checkpoint` request and res
 
 The monitor-65 vectors freeze 64 distinct Ed25519 log signatures and one ML-DSA-87 witness signature. The 8,018-byte add-checkpoint POST yields a 14,229-byte monitor checkpoint that preserves every verified log line and authenticates through the GET client. A 65-log-signature POST and a 66-line monitor response are rejected at their respective request and monitor bounds. Node checks real POST/GET bytes and status; Python independently derives all 64 keys and signatures and verifies the witness signature.
 
+The monitor-key snapshot vectors freeze a 6,408-byte signed monitor note, the admitted and nonmatching Ed25519 public keys, and 12 trust decisions. Before GET, the client copies every admitted log-key name and native public key; replacing list entries or entry fields while the response is held cannot change that request's authentication result. A later GET uses the updated list. Empty, revoked or invalid key policies fail without a request; a valid policy preserves 200 and 404 handling. Node replays real held GETs, and Python independently verifies the signed bytes and initial trust decisions.
+
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 

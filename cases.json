@@ -2041,6 +2041,66 @@
       "id": "monitor-65-65-log-plus-witness",
       "expected": "CHECKPOINT_SIGNATURE_LIMIT",
       "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-key-correct-then-wrong",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-wrong-then-correct",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-correct-then-empty",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-wrong-then-empty",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-multiple-admitted",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-duplicate-admitted",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-correct-entry-replaced",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-wrong-entry-replaced",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-valid-404",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-empty-policy",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-invalid-material",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-revoked-list",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
     }
   ]
 }
