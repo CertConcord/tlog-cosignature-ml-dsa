@@ -50,6 +50,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-add-checkpoint-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-log-key-policy-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-state-snapshot-vectors.py
+      - run: .venv-cross/bin/python tools/verify-add-state-domain-vectors.py
       - run: .venv-cross/bin/python tools/verify-monitor-checkpoint-vectors.py
       - run: .venv-cross/bin/python tools/verify-duplicate-log-key-vectors.py
       - run: .venv-cross/bin/python tools/verify-monitor-65-vectors.py

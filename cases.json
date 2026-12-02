@@ -2176,6 +2176,36 @@
       "id": "add-state-invalid-size-string",
       "expected": "ADD_CHECKPOINT_POLICY",
       "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-size-negative",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-over-u64",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-zero",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-eight",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-max-u64",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-seven",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-domain.json"
     }
   ]
 }

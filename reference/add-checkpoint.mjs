@@ -89,7 +89,8 @@ export function processAddCheckpoint(requestText, settings) {
   if (oldSize > checkpoint.size) return empty(400);
   const state = latest(checkpoint.origin);
   const stateSize = state?.size;
-  requireValue(state && typeof stateSize === 'bigint' && (stateSize === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
+  requireValue(state && typeof stateSize === 'bigint' && stateSize >= 0n && stateSize <= 0xffffffffffffffffn &&
+    (stateSize === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
   if (oldSize !== stateSize) return { status: 409, body: `${stateSize}\n`, contentType: 'text/x.tlog.size' };
   if (checkpoint.size === 0n && !checkpoint.root.equals(emptyTreeHash)) return empty(422);
   const oldRoot = oldSize === 0n ? emptyTreeHash : state.root;
