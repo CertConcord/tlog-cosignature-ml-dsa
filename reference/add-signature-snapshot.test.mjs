@@ -56,20 +56,53 @@ function settings(kind, calls) {
     latest: () => ({ size: 0n }), sign() { calls.sign++; return signed(kind); } };
 }
 
+function changingExtent(kind, calls) {
+  const grows = kind === 'growing-offset';
+  const backing = grows ? new SharedArrayBuffer(4628, { maxByteLength: 4629 }) :
+    new ArrayBuffer(4628, { maxByteLength: 4629 });
+  const view = Buffer.from(backing, 1);
+  view.set(validSignature);
+  assert.equal(view.byteOffset, 1);
+  assert.equal(view.byteLength, 4627);
+  const options = settings('ordinary', calls);
+  const original = Buffer.alloc;
+  let armed = false;
+  let changes = 0;
+  options.sign = () => { calls.sign++; armed = true; return view; };
+  Buffer.alloc = function(size, ...args) {
+    const result = Reflect.apply(original, Buffer, [size, ...args]);
+    if (armed && size === 4627) {
+      armed = false;
+      if (grows) backing.grow(4629);
+      else backing.resize(4627);
+      changes++;
+    }
+    return result;
+  };
+  try { return processAddCheckpointBytes(request, options); }
+  finally {
+    Buffer.alloc = original;
+    assert.equal(changes, 1);
+    assert.equal(view.byteLength, grows ? 4628 : 4626);
+    if (grows) assert.throws(() => Reflect.apply(Uint8Array.prototype.set, Buffer.alloc(4627), [view]), RangeError);
+  }
+}
+
 test('the frozen response binds the same native signature bytes that verified', () => {
   assert(verifyCosignature(context, validSignature, witnessKey));
   assert(!verifyCosignature(context, invalidPayload.subarray(12), witnessKey));
   assert.deepEqual(invalidPayload.subarray(0, 12), validPayload.subarray(0, 12));
   for (const item of vector.cases) {
     const calls = { sign: 0 };
+    const run = () => item.kind.endsWith('-offset') ? changingExtent(item.kind, calls) :
+      processAddCheckpointBytes(request, settings(item.kind, calls));
     if (item.expected === 'HTTP_200') {
-      const result = processAddCheckpointBytes(request, settings(item.kind, calls));
+      const result = run();
       assert.equal(result.status, 200, item.id);
       assert.deepEqual(Buffer.from(result.body), response, item.id);
       assert.deepEqual(Buffer.from(result.record.monitorNote), monitor, item.id);
     } else {
-      assert.throws(() => processAddCheckpointBytes(request, settings(item.kind, calls)),
-        { code: item.expected }, item.id);
+      assert.throws(run, { code: item.expected }, item.id);
     }
     assert.equal(calls.sign, item.signerCalls, item.id);
   }

@@ -79,6 +79,8 @@ except ValueError:
 else:
     raise AssertionError('the altered signature verified')
 assert [case['expected'] for case in vector['cases']] == [
-    'HTTP_200', 'HTTP_200', 'ADD_CHECKPOINT_SIGNER_SIGNATURE', 'ADD_CHECKPOINT_SIGNER_SIGNATURE']
+    'HTTP_200', 'HTTP_200', 'ADD_CHECKPOINT_SIGNER_SIGNATURE', 'ADD_CHECKPOINT_SIGNER_SIGNATURE',
+    'HTTP_200', 'ADD_CHECKPOINT_SIGNER_SIGNATURE']
+assert [case['kind'] for case in vector['cases']][-2:] == ['growing-offset', 'shrinking-offset']
 assert all(case['signerCalls'] == 1 for case in vector['cases'])
 print('add-checkpoint signature snapshots: request, response, monitor and negative signature verified')

@@ -48,25 +48,51 @@ function signingResult(kind) {
   throw new Error('unknown signing result');
 }
 
+function withChangingExtent(kind, invoke) {
+  const grows = kind === 'growing-offset';
+  const backing = grows ? new SharedArrayBuffer(4628, { maxByteLength: 4629 }) :
+    new ArrayBuffer(4628, { maxByteLength: 4629 });
+  const view = Buffer.from(backing, 1);
+  view.set(validSignature);
+  const original = Buffer.alloc;
+  let armed = false;
+  let changes = 0;
+  Buffer.alloc = function(size, ...args) {
+    const result = Reflect.apply(original, Buffer, [size, ...args]);
+    if (armed && size === 4627) {
+      armed = false;
+      if (grows) backing.grow(4629);
+      else backing.resize(4627);
+      changes++;
+    }
+    return result;
+  };
+  try { return invoke(() => { armed = true; return view; }); }
+  finally { Buffer.alloc = original; assert.equal(changes, 1); }
+}
+
 const cases = [
   { id: 'add-signature-ordinary', kind: 'ordinary', expected: 'HTTP_200', signerCalls: 1 },
   { id: 'add-signature-valueof-shadow', kind: 'valueOf-shadow', expected: 'HTTP_200', signerCalls: 1 },
   { id: 'add-signature-invalid-native', kind: 'invalid-native', expected: 'ADD_CHECKPOINT_SIGNER_SIGNATURE', signerCalls: 1 },
   { id: 'add-signature-short-native', kind: 'short-native', expected: 'ADD_CHECKPOINT_SIGNER_SIGNATURE', signerCalls: 1 },
+  { id: 'add-signature-growing-offset', kind: 'growing-offset', expected: 'HTTP_200', signerCalls: 1 },
+  { id: 'add-signature-shrinking-offset', kind: 'shrinking-offset', expected: 'ADD_CHECKPOINT_SIGNER_SIGNATURE', signerCalls: 1 },
 ];
 let monitor;
 for (const item of cases) {
   let calls = 0;
-  const settings = { name: source.witness.name, publicKey: witness, at: source.witness.at,
-    logKeys: origin => origin === source.log.origin ? [{ name: origin, publicKey: log }] : null,
-    latest: () => ({ size: 0n }), sign() { calls++; return signingResult(item.kind); } };
+  const execute = signer => processAddCheckpointBytes(request, { name: source.witness.name, publicKey: witness,
+    at: source.witness.at, logKeys: origin => origin === source.log.origin ? [{ name: origin, publicKey: log }] : null,
+    latest: () => ({ size: 0n }), sign() { calls++; return signer ? signer() : signingResult(item.kind); } });
+  const run = () => item.kind.endsWith('-offset') ? withChangingExtent(item.kind, execute) : execute();
   if (item.expected === 'HTTP_200') {
-    const result = processAddCheckpointBytes(request, settings);
+    const result = run();
     assert.equal(result.status, 200);
     assert.deepEqual(Buffer.from(result.body), response);
     if (monitor === undefined) monitor = Buffer.from(result.record.monitorNote);
     else assert.deepEqual(Buffer.from(result.record.monitorNote), monitor);
-  } else assert.throws(() => processAddCheckpointBytes(request, settings), { code: item.expected });
+  } else assert.throws(run, { code: item.expected });
   assert.equal(calls, item.signerCalls);
 }
 

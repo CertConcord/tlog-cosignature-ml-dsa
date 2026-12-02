@@ -51,6 +51,18 @@
       "kind": "short-native",
       "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
       "signerCalls": 1
+    },
+    {
+      "id": "add-signature-growing-offset",
+      "kind": "growing-offset",
+      "expected": "HTTP_200",
+      "signerCalls": 1
+    },
+    {
+      "id": "add-signature-shrinking-offset",
+      "kind": "shrinking-offset",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "signerCalls": 1
     }
   ]
 }
