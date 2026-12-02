@@ -10,8 +10,8 @@ const maxResponseBytes = 1048576;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 function snapshotLogKeys(logKeys) {
-  if (!Array.isArray(logKeys) || utilTypes.isProxy(logKeys)) throw failure('MONITOR_POLICY');
   try {
+    if (!Array.isArray(logKeys) || utilTypes.isProxy(logKeys)) throw failure('MONITOR_POLICY');
     const count = logKeys.length;
     if (count === 0) throw failure('MONITOR_POLICY');
     const keys = [];

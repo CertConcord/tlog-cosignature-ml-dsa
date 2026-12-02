@@ -130,6 +130,15 @@
       "after": [],
       "expected": "MONITOR_POLICY",
       "requests": 0
+    },
+    {
+      "id": "monitor-key-revoked-list",
+      "initial": [
+        "revoked"
+      ],
+      "after": [],
+      "expected": "MONITOR_POLICY",
+      "requests": 0
     }
   ]
 }

@@ -57,7 +57,7 @@ ml_dsa_87.verify(witness_spki[-ml_dsa_87.PUBLIC_KEY_SIZE:], message, witness_sig
 
 for case in vector['cases']:
     initial = case['initial']
-    if not initial or 'invalid' in initial:
+    if not initial or 'invalid' in initial or 'revoked' in initial:
         expected = 'MONITOR_POLICY'
         requests = 0
     else:
@@ -65,5 +65,5 @@ for case in vector['cases']:
         expected = ('HTTP_404' if case['expected'] == 'HTTP_404' else
                     'VALID' if 'correct' in initial else 'MONITOR_LOG_SIGNATURE')
     assert (expected, requests) == (case['expected'], case['requests']), case['id']
-assert len({case['id'] for case in vector['cases']}) == len(vector['cases']) == 11
-print(f"independent monitor trust snapshot: {len(note)} signed note bytes, 11 policy cases")
+assert len({case['id'] for case in vector['cases']}) == len(vector['cases']) == 12
+print(f"independent monitor trust snapshot: {len(note)} signed note bytes, 12 policy cases")

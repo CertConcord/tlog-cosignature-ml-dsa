@@ -39,7 +39,12 @@ for (const item of vector.cases) {
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     try {
-      const keys = item.initial.map(key);
+      let keys = item.initial.map(key);
+      if (item.initial[0] === 'revoked') {
+        const value = Proxy.revocable([], {});
+        value.revoke();
+        keys = value.proxy;
+      }
       const prefix = `http://127.0.0.1:${server.address().port}/monitor`;
       const pending = getMonitorCheckpoint(prefix, vector.origin, witness, keys);
       if (item.requests) {

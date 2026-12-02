@@ -2096,6 +2096,11 @@
       "id": "monitor-key-invalid-material",
       "expected": "MONITOR_POLICY",
       "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-revoked-list",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
     }
   ]
 }

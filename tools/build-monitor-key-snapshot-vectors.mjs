@@ -35,6 +35,7 @@ const cases = [
   { id: 'monitor-key-valid-404', initial: ['correct'], after: ['wrong'], expected: 'HTTP_404', requests: 1 },
   { id: 'monitor-key-empty-policy', initial: [], after: [], expected: 'MONITOR_POLICY', requests: 0 },
   { id: 'monitor-key-invalid-material', initial: ['invalid'], after: [], expected: 'MONITOR_POLICY', requests: 0 },
+  { id: 'monitor-key-revoked-list', initial: ['revoked'], after: [], expected: 'MONITOR_POLICY', requests: 0 },
 ];
 const vector = { source: { path: 'vectors/monitor-checkpoint.json', sha256: sha(readFileSync(new URL('../vectors/monitor-checkpoint.json', import.meta.url))) },
   origin: source.log.origin, witness: { name: source.witness.name, spkiHex: source.witness.spkiHex, at: exchange.at },
