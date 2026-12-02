@@ -49,13 +49,15 @@ function ed25519KeyID(name, publicKey) {
 export function logSignatureStatus(checkpoint, logKeys) {
   const text = Buffer.from(checkpoint.body, 'utf8');
   const lines = [];
+  const retained = new Set();
   for (const key of logKeys) {
     requireValue(key && typeof key.name === 'string' && key.publicKey?.asymmetricKeyType === 'ed25519', 'ADD_CHECKPOINT_POLICY');
     const id = ed25519KeyID(key.name, key.publicKey);
     for (const signature of checkpoint.signatures) {
       if (signature.name !== key.name || !signature.keyID.equals(id)) continue;
       if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };
-      lines.push(`\u2014 ${signature.name} ${Buffer.concat([signature.keyID, signature.signature]).toString('base64')}\n`);
+      const line = `\u2014 ${signature.name} ${Buffer.concat([signature.keyID, signature.signature]).toString('base64')}\n`;
+      if (!retained.has(line)) { retained.add(line); lines.push(line); }
     }
   }
   return { status: lines.length > 0 ? 'verified' : 'none', lines };

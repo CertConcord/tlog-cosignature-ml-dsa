@@ -2001,6 +2001,26 @@
       "id": "monitor-origin-256-multibyte-bytes",
       "expected": "MONITOR_ORIGIN",
       "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "duplicate-log-key-single",
+      "expected": "VALID",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "duplicate-log-key-pair",
+      "expected": "VALID",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "duplicate-log-key-triplet",
+      "expected": "VALID",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "duplicate-log-key-historical-note",
+      "expected": "CHECKPOINT_DUPLICATE_SIGNATURE",
+      "vector": "vectors/duplicate-log-key.json"
     }
   ]
 }

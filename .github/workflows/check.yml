@@ -49,5 +49,6 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-mixed-parameter-set-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-checkpoint-vectors.py
       - run: .venv-cross/bin/python tools/verify-monitor-checkpoint-vectors.py
+      - run: .venv-cross/bin/python tools/verify-duplicate-log-key-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-timestamp-zero-vectors.py
       - run: .venv-cross/bin/python tools/verify-future-skew-boundaries-vectors.py
