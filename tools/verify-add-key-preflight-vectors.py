@@ -133,6 +133,6 @@ for item in collision['cases']:
     expected = 'VALID' if all(selected) and selected else 'HTTP_403'
     assert item['expected'] == expected and item['signerCalls'] == (1 if expected == 'VALID' else 0)
 
-print('Verified 3 source byte strings, the frozen 206-byte request, 6,218-byte response, '
+print('Verified 4 source byte strings, the frozen 206-byte request, 6,218-byte response, '
       'Ed25519 and ML-DSA-87 signatures, the 196-byte collision request and signed response, '
       'the 6,417-byte monitor note, and expectations for 19 Node cases.')
