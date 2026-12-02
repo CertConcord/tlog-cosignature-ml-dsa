@@ -3,8 +3,21 @@ import {types as utilTypes} from 'node:util';
 import {c2spNameBytes} from './name.mjs';
 const typedArrayProto=Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength=Object.getOwnPropertyDescriptor(typedArrayProto,'byteLength').get;
+const nativeByteOffset=Object.getOwnPropertyDescriptor(typedArrayProto,'byteOffset').get;
+const nativeBuffer=Object.getOwnPropertyDescriptor(typedArrayProto,'buffer').get;
+const NativeUint8Array=Uint8Array;
 const nativeSet=Uint8Array.prototype.set;
 const requireValue = (condition,code) => {if(!condition){const e=new Error(code);e.code=code;throw e;}};
+const copyNativeSpan=(value,length,code) => {
+  try {
+    const backing=Reflect.apply(nativeBuffer,value,[]);
+    const offset=Reflect.apply(nativeByteOffset,value,[]);
+    const admitted=new NativeUint8Array(backing,offset,length);
+    const copy=Buffer.alloc(length);
+    Reflect.apply(nativeSet,copy,[admitted]);
+    return copy;
+  } catch {requireValue(false,code);}
+};
 const keyRoleGetter=Object.getOwnPropertyDescriptor(KeyObject.prototype,'type').get;
 // A fixed public SPKI (RFC 8032 Section 7.1 test 1) yields the native public KeyObject
 // prototype without generating a key at module load.
@@ -52,8 +65,7 @@ export function selectMlDsa87Key(name,keyHint,candidates) {
   text(name);
   requireValue(!utilTypes.isProxy(keyHint)&&Buffer.isBuffer(keyHint)&&utilTypes.isUint8Array(keyHint)&&Reflect.apply(nativeByteLength,keyHint,[])===4,'NOTE_KEY_ID');
   requireValue(Array.isArray(candidates)&&!utilTypes.isProxy(candidates),'NOTE_KEY_CANDIDATES');
-  const admittedHint=Buffer.alloc(4);
-  Reflect.apply(nativeSet,admittedHint,[keyHint]);
+  const admittedHint=copyNativeSpan(keyHint,4,'NOTE_KEY_ID');
   const count=candidates.length;
   requireValue(count<=64,'NOTE_KEY_CANDIDATES');
   const entries=[];
@@ -100,8 +112,7 @@ export function subtreeInput({name,origin,start=0n,end,root,timestamp=0}) {
   requireValue(start>=0n&&end>=start&&end<=0xffffffffffffffffn&&(!timestamp||start===0n),'SUBTREE_CONTEXT');
   let width=1n;while(width<end-start)width<<=1n;
   requireValue(start%width===0n&&!utilTypes.isProxy(root)&&Buffer.isBuffer(root)&&utilTypes.isUint8Array(root)&&Reflect.apply(nativeByteLength,root,[])===32,'SUBTREE_CONTEXT');
-  const nativeRoot=Buffer.alloc(32);
-  Reflect.apply(nativeSet,nativeRoot,[root]);
+  const nativeRoot=copyNativeSpan(root,32,'SUBTREE_CONTEXT');
   return Buffer.concat([Buffer.from('subtree/v1\n\0'),text(name),u64(timestamp),text(origin),u64(start),u64(end),nativeRoot]);
 }
 export function verifyCosignature(context,signature,key) {
@@ -110,7 +121,8 @@ export function verifyCosignature(context,signature,key) {
   const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
   requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
   if(utilTypes.isProxy(signature)||!Buffer.isBuffer(signature)||!utilTypes.isUint8Array(signature)||Reflect.apply(nativeByteLength,signature,[])!==4627)return false;
-  const nativeSignature=Buffer.alloc(4627);
-  Reflect.apply(nativeSet,nativeSignature,[signature]);
+  let nativeSignature;
+  try {nativeSignature=copyNativeSpan(signature,4627,'NOTE_SIGNATURE_SPAN');}
+  catch {return false;}
   return verify(null,subtreeInput(context),{key:facts.canonical,context:Buffer.alloc(0)},nativeSignature);
 }

@@ -2526,6 +2526,111 @@
       "id": "add-root-extent-shrinking-conflict",
       "expected": "ADD_CHECKPOINT_POLICY",
       "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "native-span-key-hint-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-key-hint-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-key-hint-shrink",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-context-root-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-context-root-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-context-root-shrink",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-signature-verify-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-signature-verify-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-signature-verify-shrink",
+      "expected": "INVALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-root-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-root-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-root-shrink",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-proof-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-proof-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-proof-shrink",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-checkpoint-key-id-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-checkpoint-key-id-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-checkpoint-key-id-shrink",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-response-signature-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-response-signature-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-response-signature-shrink",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/native-span.json"
     }
   ]
 }
