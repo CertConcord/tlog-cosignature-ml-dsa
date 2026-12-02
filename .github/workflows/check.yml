@@ -45,6 +45,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-subtree-max-carriage-vectors.py
       - run: .venv-cross/bin/python tools/verify-utf8-name-vectors.py
       - run: .venv-cross/bin/python tools/verify-raw-utf8-request-vectors.py
+      - run: .venv-cross/bin/python tools/verify-raw-subtree-adapter-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-signature-count-vectors.py
       - run: .venv-cross/bin/python tools/verify-mixed-parameter-set-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-checkpoint-vectors.py

@@ -4,7 +4,11 @@ import { encodeSubtreeResponse, parseSubtreeRequest, parseSubtreeResponse, verif
 
 const failure = code => Object.assign(new Error(code), { code });
 const empty = status => ({ status, body: '' });
-const nativeByteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength').get;
+const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
+const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;
+const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
+const NativeUint8Array = Uint8Array;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const maxRequestBytes = 1048576;
 
@@ -12,17 +16,24 @@ const maxRequestBytes = 1048576;
 // Malformed UTF-8, including surrogate and overlong encodings, and a leading
 // byte order mark are client errors.
 export function processSignSubtreeBytes(requestBytes, settings) {
-  if (typeof settings?.originKnown !== 'function' || typeof settings?.sign !== 'function') throw failure('SUBTREE_POLICY');
+  const originKnown = settings?.originKnown;
+  if (typeof originKnown !== 'function') throw failure('SUBTREE_POLICY');
+  const sign = settings?.sign;
+  if (typeof sign !== 'function') throw failure('SUBTREE_POLICY');
   if (utilTypes.isProxy(requestBytes) || !utilTypes.isUint8Array(requestBytes)) throw failure('SUBTREE_REQUEST_BYTES');
-  if (Reflect.apply(nativeByteLength, requestBytes, []) > maxRequestBytes) return empty(400);
+  const length = Reflect.apply(nativeByteLength, requestBytes, []);
+  if (length > maxRequestBytes) return empty(400);
   let requestText;
   try {
-    requestText = strictUtf8.decode(requestBytes);
+    const backing = Reflect.apply(nativeBuffer, requestBytes, []);
+    const offset = Reflect.apply(nativeByteOffset, requestBytes, []);
+    requestText = strictUtf8.decode(new NativeUint8Array(backing, offset, length));
   } catch (error) {
-    if (error instanceof TypeError) return empty(400);
+    if (error instanceof TypeError || error instanceof RangeError) return empty(400);
     throw error;
   }
-  return processSignSubtree(requestText, settings);
+  const { name, publicKey, at, maxFutureSkew } = settings;
+  return processSignSubtree(requestText, { name, publicKey, at, maxFutureSkew, originKnown, sign });
 }
 
 // A synchronous, stateless /sign-subtree exchange. The caller owns origin

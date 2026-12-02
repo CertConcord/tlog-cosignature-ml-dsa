@@ -57,6 +57,7 @@
     "vectors/add-state-root.json": "36f5e71c249f78f44ea0133fb90c41da2fd994d9bf7c0dd294b9fee2d21dcc1f",
     "vectors/add-state-root-cas.json": "dfd57ca8ff502de6ac755c8d99102bb348c582a876e1489ee25cf74682b2f9dc",
     "vectors/add-zero-root-storage.json": "7de75dc87f44db775797a138da79a77ab2594bba74642b8f20065efeb79b7eea",
-    "vectors/add-raw-utf8.json": "49d4dc9ae9457e469e3a91c1143eafa1e40c91c7414bb3f797003c08d39c79d2"
+    "vectors/add-raw-utf8.json": "49d4dc9ae9457e469e3a91c1143eafa1e40c91c7414bb3f797003c08d39c79d2",
+    "vectors/raw-subtree-adapter.json": "0e86e794793b083a3b250e461fe000fb9c6d7a40363add015f9c2aa5f12a5898"
   }
 }

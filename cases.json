@@ -2366,6 +2366,31 @@
       "id": "add-raw-utf8-growing-shared-view",
       "expected": "HTTP_200",
       "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "subtree-raw-callback-single-read",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-sign-getter-substitution",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-growing-shared-view",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-invalid-utf8",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-subtree-adapter.json"
     }
   ]
 }
