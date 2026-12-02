@@ -2,9 +2,9 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 23.**
+**Draft 24.**
 
-Draft 23 admits nonempty opaque checkpoint extension lines and authenticates their original bytes with the Ed25519 log signature. It gives monitor GET a derived 1,055,018-byte limit so a successful maximum-size add-checkpoint POST remains retrievable. Draft 22 requires the canonical SHA-256 empty-tree root in an authenticated zero-size subtree checkpoint before accepting an empty-range proof. Draft 21 fixes each raw `/sign-subtree` request to its admitted byte span and captures the admission and signing callbacks once before decoding. HTTP listeners pass the original request body to these entries before text conversion.
+Draft 24 freezes a combined 1 MiB POST with an opaque extension and 64 distinct Ed25519 log signatures; its 65-line monitor note reaches the derived 1,055,018-byte limit and passes a real GET. Draft 23 admits nonempty opaque checkpoint extension lines and authenticates their original bytes with the Ed25519 log signature. It gives monitor GET a derived 1,055,018-byte limit so a successful maximum-size add-checkpoint POST remains retrievable. Draft 22 requires the canonical SHA-256 empty-tree root in an authenticated zero-size subtree checkpoint before accepting an empty-range proof. Draft 21 fixes each raw `/sign-subtree` request to its admitted byte span and captures the admission and signing callbacks once before decoding. HTTP listeners pass the original request body to these entries before text conversion.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -110,6 +110,8 @@ The raw add-checkpoint vectors freeze a 180-byte request with a signed U+FFFD or
 The zero-root storage vectors add two authenticated 206-byte requests: a canonical empty-tree checkpoint returning the unchanged 6,218-byte witness line and a different root returning 422 without signing. The previous root occupies an independent 32-byte backing store with zero offset. The adapter computes a private canonical empty root before invoking the signer, so mutation of the publicly exported empty hash during a callback cannot change the returned old root or the empty-checkpoint comparison. Node checks backing stores and callback timing; Python independently verifies both log signatures and the stored witness signature.
 
 The checkpoint-extension vectors freeze four small original requests, their success or rejection bytes, two subtree requests and a 1,048,576-byte POST whose signed monitor note is exactly 1,055,018 bytes. Node replays a real POST and GET at that boundary and rejects an oversized GET; Python independently reconstructs every byte and verifies the stored Ed25519 and ML-DSA-87 signatures. The witness cosignature binds the structured subtree or checkpoint fields; the log signature covers the full note text, including extensions.
+
+The combined-capacity vectors reconstruct a 1,048,576-byte POST from one 1,040,557-byte opaque extension line and 64 distinct Ed25519 signatures. The returned 65-line monitor note is 1,055,018 bytes; Node replays the actual POST and GET, then rejects adjacent oversized POST and GET bodies. Python independently rebuilds the request and monitor bytes and verifies all 64 log signatures and the stored ML-DSA-87 witness signature. The adjacent oversized samples preserve the final LF and reuse the original signatures to test the byte limits before signature verification.
 
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).
 

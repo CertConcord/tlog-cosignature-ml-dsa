@@ -2446,6 +2446,26 @@
       "id": "extension-monitor-over-limit",
       "expected": "MONITOR_RESPONSE",
       "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "combined-maximum-post",
+      "expected": "HTTP_200",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "combined-maximum-monitor-get",
+      "expected": "VALID",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "combined-post-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "combined-monitor-over-limit",
+      "expected": "MONITOR_RESPONSE",
+      "vector": "vectors/combined-capacity.json"
     }
   ]
 }
