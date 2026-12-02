@@ -1,4 +1,5 @@
 import { createHash, verify } from 'node:crypto';
+import { types as utilTypes } from 'node:util';
 import { emptyTreeHash, maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
 import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
@@ -9,6 +10,19 @@ const failure = code => Object.assign(new Error(code), { code });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
 const empty = status => ({ status, body: '' });
 const maxRequestBytes = 1048576;
+const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
+const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeSet = Uint8Array.prototype.set;
+
+function stateRoot(state, size) {
+  if (size === 0n) return emptyTreeHash;
+  const value = state.root;
+  requireValue(!utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) &&
+    Reflect.apply(nativeByteLength, value, []) === 32, 'ADD_CHECKPOINT_POLICY');
+  const root = Buffer.alloc(32);
+  Reflect.apply(nativeSet, root, [value]);
+  return root;
+}
 
 function decimal(text) {
   requireValue(typeof text === 'string' && text.length <= 20 && /^(0|[1-9][0-9]*)$/.test(text), 'ADD_CHECKPOINT_OLD_SIZE');
@@ -89,11 +103,11 @@ export function processAddCheckpoint(requestText, settings) {
   if (oldSize > checkpoint.size) return empty(400);
   const state = latest(checkpoint.origin);
   const stateSize = state?.size;
-  requireValue(state && typeof stateSize === 'bigint' && stateSize >= 0n && stateSize <= 0xffffffffffffffffn &&
-    (stateSize === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
+  requireValue(state && typeof stateSize === 'bigint' && stateSize >= 0n && stateSize <= 0xffffffffffffffffn,
+    'ADD_CHECKPOINT_POLICY');
+  const oldRoot = stateRoot(state, stateSize);
   if (oldSize !== stateSize) return { status: 409, body: `${stateSize}\n`, contentType: 'text/x.tlog.size' };
   if (checkpoint.size === 0n && !checkpoint.root.equals(emptyTreeHash)) return empty(422);
-  const oldRoot = oldSize === 0n ? emptyTreeHash : state.root;
   if (!verifyConsistency(oldSize, checkpoint.size, oldRoot, checkpoint.root, proof)) return empty(422);
 
   const timestamp = BigInt(at);

@@ -2206,6 +2206,56 @@
       "id": "add-state-size-seven",
       "expected": "HTTP_200",
       "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-root-stable",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-valid-then-wrong",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-wrong-then-valid",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-short",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-spoofed-buffer",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-proxy",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-offset-buffer",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-conflict",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-invalid-conflict",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-zero",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-root.json"
     }
   ]
 }
