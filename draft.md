@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 17
+# ML-DSA-87 Transparency Cosignatures — draft 18
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -146,6 +146,8 @@ For a known origin, `processAddCheckpoint` captures the complete caller-supplied
 `processAddCheckpoint` reads the size returned by `latest(origin)` once after authenticating the log signature. That captured bigint controls the 409 size response, the consistency proof's old-size comparison and `record.previousSize` on 200. A caller-owned getter that changes its later value cannot make the verified old size differ from the returned record. The state-snapshot vectors freeze a 432-byte signed request, the unchanged 6,218-byte successful cosignature response and the exact `8\n` conflict body. Node checks ordinary and changing sizes, an invalid size, signer calls and real 200/409 POSTs; Python independently reconstructs the request proof and verifies both Ed25519 and ML-DSA-87 signatures.
 
 The captured `latest(origin)` size must be a bigint in the unsigned 64-bit range. A negative or larger value fails as `ADD_CHECKPOINT_POLICY` before a response or signer call, rather than producing a 409 body that the matching client rejects. Zero and 2^64−1 are admitted boundaries; a stale request receives their canonical decimal size followed by LF. The state-domain vectors fix both historical malformed conflict bodies, the valid 0, 8 and maximum-size conflict bodies, and the unchanged signed 200 response for size 7. Node checks the local policy failures and the four valid outcomes over real POST; Python independently checks the exact bodies and the signed request and response bytes.
+
+For a nonzero captured state size, `processAddCheckpoint` reads `latest(origin).root` once, requires native 32-byte Buffer material, and copies the root into private storage before returning a conflict or checking the RFC 6962 proof. At size zero it uses the canonical empty-tree root without reading a caller root. Invalid local root material fails as `ADD_CHECKPOINT_POLICY`; a valid but nonmatching 32-byte root leaves the proof result at 422. Ten state-root vectors fix getter read counts, rejected Buffer shapes, nonzero-offset input, unchanged 200/409 bytes and an empty 422 body. Node replays 200, 409 and 422 over HTTP; Python independently rebuilds the signed request and verifies the existing Ed25519 and ML-DSA-87 signatures and response bytes.
 
 ## 5. Downgrade and transition
 

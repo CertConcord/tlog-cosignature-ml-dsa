@@ -2,7 +2,9 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 17.**
+**Draft 18.**
+
+Draft 18 copies a native 32-byte latest state root once before conflict handling or consistency verification.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -18,6 +20,7 @@ Run with Node.js 24.15 or later:
     npm test
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
+    python3 tools/verify-add-state-root-vectors.py
     python3 tools/verify-key-candidate-accessor-vectors.py
     python3 tools/verify-candidate-array-vectors.py
     python3 tools/verify-candidate-record-vectors.py
