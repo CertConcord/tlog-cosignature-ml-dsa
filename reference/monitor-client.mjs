@@ -2,19 +2,22 @@ import { createHash } from 'node:crypto';
 import { logSignatureStatus } from './add-checkpoint.mjs';
 import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
 import { parseCheckpointEnvelope } from './transport.mjs';
+import { c2spNameBytes } from './name.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const maxResponseBytes = 1048576;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 function endpoint(prefix, origin) {
-  if (typeof prefix !== 'string' || typeof origin !== 'string' || origin.length === 0) throw failure('MONITOR_HTTP_URL');
+  if (typeof prefix !== 'string') throw failure('MONITOR_HTTP_URL');
+  const originBytes = c2spNameBytes(origin);
+  if (originBytes === null) throw failure('MONITOR_HTTP_URL');
   let url;
   try { url = new URL(prefix); } catch { throw failure('MONITOR_HTTP_URL'); }
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password ||
       url.href.includes('?') || url.href.includes('#'))
     throw failure('MONITOR_HTTP_URL');
-  const hash = createHash('sha256').update(origin, 'utf8').digest('hex');
+  const hash = createHash('sha256').update(originBytes).digest('hex');
   url.pathname += (url.pathname.endsWith('/') ? '' : '/') + `${hash}/checkpoint`;
   return url.href;
 }

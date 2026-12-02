@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "wireProfile": "C2SP-20261007-MLDSA87-v2",
+  "sources": {
+    "monitorVectorSha256": "0a734d201bb846dec4c36776e6bedf47d13ca1c04090532f0fdd59ad671971de"
+  },
+  "cases": [
+    {
+      "id": "monitor-origin-ascii",
+      "originUtf16beHex": "006c006f0067002e006500780061006d0070006c0065002f006d006f006e00690074006f007200650064",
+      "originUtf8Hex": "6c6f672e6578616d706c652f6d6f6e69746f726564",
+      "utf8Bytes": 21,
+      "pathAscii": "cdc676bc2ccac8dc92ed0f259077883706d0f3e3097309e4c036b3fc993dc962/checkpoint",
+      "pathAsciiHex": "636463363736626332636361633864633932656430663235393037373838333730366430663365333039373330396534633033366233666339393364633936322f636865636b706f696e74",
+      "expected": "VALID",
+      "clientExpected": "HTTP_404",
+      "sendCount": 1
+    },
+    {
+      "id": "monitor-origin-255-byte-multibyte",
+      "originUtf16beHex": "00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc0078",
+      "originUtf8Hex": "c3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bcc3bc78",
+      "utf8Bytes": 255,
+      "pathAscii": "b1c788db784b3183cba02bb11db044af10b83a2b1472358f04e971f607e46fa8/checkpoint",
+      "pathAsciiHex": "623163373838646237383462333138336362613032626231316462303434616631306238336132623134373233353866303465393731663630376534366661382f636865636b706f696e74",
+      "expected": "VALID",
+      "clientExpected": "HTTP_404",
+      "sendCount": 1
+    },
+    {
+      "id": "monitor-origin-composed",
+      "originUtf16beHex": "006c006f0067002e006500780061006d0070006c0065002f00e4",
+      "originUtf8Hex": "6c6f672e6578616d706c652fc3a4",
+      "utf8Bytes": 14,
+      "pathAscii": "8792c474644f83110939af91765481a142da09b6e91ed220bdb8b5fb3efb24eb/checkpoint",
+      "pathAsciiHex": "383739326334373436343466383331313039333961663931373635343831613134326461303962366539316564323230626462386235666233656662323465622f636865636b706f696e74",
+      "expected": "VALID",
+      "clientExpected": "HTTP_404",
+      "sendCount": 1
+    },
+    {
+      "id": "monitor-origin-decomposed",
+      "originUtf16beHex": "006c006f0067002e006500780061006d0070006c0065002f00610308",
+      "originUtf8Hex": "6c6f672e6578616d706c652f61cc88",
+      "utf8Bytes": 15,
+      "pathAscii": "5aebba7d9ebe4c0740f73e8eb6d1bfe477ea97e223f76c38d5e4f70343179de6/checkpoint",
+      "pathAsciiHex": "356165626261376439656265346330373430663733653865623664316266653437376561393765323233663736633338643565346637303334333137396465362f636865636b706f696e74",
+      "expected": "VALID",
+      "clientExpected": "HTTP_404",
+      "sendCount": 1
+    },
+    {
+      "id": "monitor-origin-unpaired-surrogate",
+      "originUtf16beHex": "006c006f0067002ed800",
+      "originUtf8Hex": null,
+      "utf8Bytes": null,
+      "pathAscii": null,
+      "pathAsciiHex": null,
+      "expected": "MONITOR_ORIGIN",
+      "clientExpected": "MONITOR_HTTP_URL",
+      "sendCount": 0
+    },
+    {
+      "id": "monitor-origin-plus",
+      "originUtf16beHex": "006c006f0067002b006200610064",
+      "originUtf8Hex": null,
+      "utf8Bytes": null,
+      "pathAscii": null,
+      "pathAsciiHex": null,
+      "expected": "MONITOR_ORIGIN",
+      "clientExpected": "MONITOR_HTTP_URL",
+      "sendCount": 0
+    },
+    {
+      "id": "monitor-origin-unicode-space",
+      "originUtf16beHex": "006c006f006700a0006200610064",
+      "originUtf8Hex": null,
+      "utf8Bytes": null,
+      "pathAscii": null,
+      "pathAsciiHex": null,
+      "expected": "MONITOR_ORIGIN",
+      "clientExpected": "MONITOR_HTTP_URL",
+      "sendCount": 0
+    },
+    {
+      "id": "monitor-origin-control",
+      "originUtf16beHex": "006c006f0067000a0069006e0073006900640065",
+      "originUtf8Hex": null,
+      "utf8Bytes": null,
+      "pathAscii": null,
+      "pathAsciiHex": null,
+      "expected": "MONITOR_ORIGIN",
+      "clientExpected": "MONITOR_HTTP_URL",
+      "sendCount": 0
+    },
+    {
+      "id": "monitor-origin-256-ascii-bytes",
+      "originUtf16beHex": "0061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061006100610061",
+      "originUtf8Hex": null,
+      "utf8Bytes": null,
+      "pathAscii": null,
+      "pathAsciiHex": null,
+      "expected": "MONITOR_ORIGIN",
+      "clientExpected": "MONITOR_HTTP_URL",
+      "sendCount": 0
+    },
+    {
+      "id": "monitor-origin-256-multibyte-bytes",
+      "originUtf16beHex": "00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc00fc",
+      "originUtf8Hex": null,
+      "utf8Bytes": null,
+      "pathAscii": null,
+      "pathAsciiHex": null,
+      "expected": "MONITOR_ORIGIN",
+      "clientExpected": "MONITOR_HTTP_URL",
+      "sendCount": 0
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { createHash, verify } from 'node:crypto';
 import { emptyTreeHash, maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
 import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
+import { c2spNameBytes } from './name.mjs';
 import { parseCheckpointEnvelope } from './transport.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
@@ -105,8 +106,9 @@ export function processAddCheckpoint(requestText, settings) {
 
 // Path of the tlog-witness monitor checkpoint for an origin, relative to the monitoring prefix.
 export function monitorPath(origin) {
-  requireValue(typeof origin === 'string' && origin.length > 0, 'MONITOR_ORIGIN');
-  return `${createHash('sha256').update(origin, 'utf8').digest('hex')}/checkpoint`;
+  const bytes = c2spNameBytes(origin);
+  requireValue(bytes !== null, 'MONITOR_ORIGIN');
+  return `${createHash('sha256').update(bytes).digest('hex')}/checkpoint`;
 }
 
 // A stateless GET <monitoring prefix>/<origin hash>/checkpoint exchange. `lookup`

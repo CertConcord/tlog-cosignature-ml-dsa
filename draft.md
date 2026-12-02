@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 10
+# ML-DSA-87 Transparency Cosignatures — draft 11
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -132,6 +132,8 @@ The structural log-signature presence gate accepts the external key hint only as
 The selected reference rejects checkpoint extension lines, duplicate name/key-hint pairs and names outside the pinned UTF-8 name grammar. It provides bounded encoding, witness-checkpoint authentication, SHA-256 subtree proof verification, response signature verification, a stateless status/body adapter and an authenticated HTTP client helper under an admitted witness key. Applications using this transport supply the log's durable consistency state, origin authorization, application trust policy and HTTP server.
 
 Both `postAddCheckpoint` and `getMonitorCheckpoint` compare signed timestamps with the exact sum `BigInt(at) + BigInt(maxFutureSkew)`. Their caller-supplied inputs remain nonnegative safe JavaScript integers, while the sum can exceed the safe-integer range. The frozen future-skew vectors bind valid ML-DSA-87 signatures to complete monitor and add-checkpoint responses at `at = 9007199254740991`: timestamp `9007199254740993` equals the bound for skew 2 and is accepted; timestamp `9007199254740996` is one second beyond the bound for skew 4 and is rejected. Separate conversion avoids floating-point rounding in either direction. This caller time policy does not change C2SP signature bytes or the published ML-DSA-44 algorithm.
+
+The monitor path helper and HTTP retrieval client admit a log origin only when it is a 1–255-byte C2SP UTF-8 name under Section 3. They hash exactly those admitted UTF-8 bytes for the lowercase origin path, before any GET is sent. Invalid origin strings fail locally, including unpaired UTF-16 surrogates, 256-byte names, Unicode spaces, plus and controls. The monitor-origin vectors pin four admitted paths and six zero-send rejections; composed and decomposed strings remain distinct. The client retains its `MONITOR_HTTP_URL` error class for invalid direct URL inputs, while the path helper uses `MONITOR_ORIGIN`.
 
 ## 5. Downgrade and transition
 
