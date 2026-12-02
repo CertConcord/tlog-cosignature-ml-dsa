@@ -2301,6 +2301,66 @@
       "id": "add-zero-root-wrong",
       "expected": "HTTP_422",
       "vector": "vectors/add-zero-root-storage.json"
+    },
+    {
+      "id": "add-raw-utf8-valid",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-invalid-origin",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-invalid-key-name",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-overlong",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-bom",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-non-byte",
+      "expected": "ADD_CHECKPOINT_REQUEST_BYTES",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-non-byte-view",
+      "expected": "ADD_CHECKPOINT_REQUEST_BYTES",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-revoked-proxy",
+      "expected": "ADD_CHECKPOINT_REQUEST_BYTES",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-shadowed-length",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-offset-view",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-invalid-settings",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-raw-utf8.json"
     }
   ]
 }

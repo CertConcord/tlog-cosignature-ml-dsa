@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 19
+# ML-DSA-87 Transparency Cosignatures — draft 20
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -158,6 +158,8 @@ A successful `processAddCheckpoint` result is a candidate until the caller atomi
 Peers advertise and authorize this experimental profile separately. A peer requiring ML-DSA-87 cannot fall back to ML-DSA-44 or a classical algorithm after an unsupported-profile response.
 
 An eventual upstream-assigned type requires a new explicit adapter and test vectors. Draft 01 subtree HTTP carriage is rejected by this draft; there is no implicit fallback or second runtime. Existing archived checkpoint notes retain their original bytes and experimental key-hint rules. Replacing a key hint in an old note is not a valid migration. Independent adoption does not require any CertConcord governance or signed control object.
+
+`processAddCheckpointBytes` accepts the original HTTP request body as a native Uint8Array or Buffer. It checks the intrinsic byte length before strict UTF-8 decoding and delegates valid text to `processAddCheckpoint`; the text entry remains available for callers that already hold authenticated text. Malformed UTF-8, a leading byte order mark that breaks the `old` prefix, and bodies above 1 MiB return 400 before the signer runs. A non-byte input throws `ADD_CHECKPOINT_REQUEST_BYTES`, and invalid local settings throw `ADD_CHECKPOINT_POLICY`. The 180-byte signed U+FFFD request succeeds; two FF-byte substitutions decode to the same text under replacement decoding but fail here. Twelve vector cases also cover an overlong sequence, a nonzero-offset byte view, a shadowed length property and a revoked proxy. Node tests the original bytes through a live POST. Python independently reconstructs the signed request and verifies its stored Ed25519 and ML-DSA-87 signatures. An HTTP listener must pass the original request bytes to this entry before any lossy conversion.
 
 ## 6. Proposed upstream amendment and limitations
 
