@@ -2466,6 +2466,36 @@
       "id": "combined-monitor-over-limit",
       "expected": "MONITOR_RESPONSE",
       "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "add-signature-ordinary",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-valueof-shadow",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-invalid-native",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-short-native",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-growing-offset",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-shrinking-offset",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/add-signature-snapshot.json"
     }
   ]
 }

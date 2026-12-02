@@ -33,5 +33,10 @@ for(const vector of json('vectors/combined-capacity.json').boundaryCases) {
   assert.equal(caseMap.get(vector.id).expected,vector.expected,vector.id);
   assert.equal(caseMap.get(vector.id).vector,'vectors/combined-capacity.json',vector.id);
 }
+for(const vector of json('vectors/add-signature-snapshot.json').cases) {
+  assert(ids.has(vector.id),vector.id);
+  assert.equal(caseMap.get(vector.id).expected,vector.expected,vector.id);
+  assert.equal(caseMap.get(vector.id).vector,'vectors/add-signature-snapshot.json',vector.id);
+}
 function walk(dir=''){for(const e of readdirSync(join(root,dir),{withFileTypes:true})){if(['.git','.runtime','node_modules'].includes(e.name))continue;const p=join(dir,e.name);if(e.isDirectory())walk(p);else{const t=readFileSync(join(root,p),'utf8');assert(!/\p{Script=Han}/u.test(t),p);assert(!/-----BEGIN (?:RSA |EC )?PRIVATE KEY-----/.test(t),p);assert(!/github_pat_[A-Za-z0-9_]{40,}|gh[pousr]_[A-Za-z0-9]{30,}/.test(t),p);}}}
 walk();console.log('Draft sources, cases and publication content verified');

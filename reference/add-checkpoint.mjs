@@ -145,11 +145,23 @@ export function processAddCheckpoint(requestText, settings) {
 
   const timestamp = BigInt(at);
   const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
-  const signature = sign(subtreeInput(context));
+  const signed = sign(subtreeInput(context));
+  let signature;
+  try {
+    requireValue(!utilTypes.isProxy(signed) && Buffer.isBuffer(signed) && utilTypes.isUint8Array(signed) &&
+      Reflect.apply(nativeByteLength, signed, []) === 4627, 'ADD_CHECKPOINT_SIGNER_SIGNATURE');
+    const backing = Reflect.apply(nativeBuffer, signed, []);
+    const offset = Reflect.apply(nativeByteOffset, signed, []);
+    const admitted = new NativeUint8Array(backing, offset, 4627);
+    signature = Buffer.alloc(4627);
+    Reflect.apply(nativeSet, signature, [admitted]);
+  } catch {
+    throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
+  }
   if (!verifyCosignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
   const stamp = Buffer.alloc(8);
   stamp.writeBigUInt64BE(timestamp);
-  const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, Buffer.from(signature)]).toString('base64')}\n`;
+  const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, signature]).toString('base64')}\n`;
   // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
   const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
   return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize,
