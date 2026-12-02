@@ -88,8 +88,9 @@ export function processAddCheckpoint(requestText, settings) {
   if (logStatus.status !== 'verified') return empty(403);
   if (oldSize > checkpoint.size) return empty(400);
   const state = latest(checkpoint.origin);
-  requireValue(state && typeof state.size === 'bigint' && (state.size === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
-  if (oldSize !== state.size) return { status: 409, body: `${state.size}\n`, contentType: 'text/x.tlog.size' };
+  const stateSize = state?.size;
+  requireValue(state && typeof stateSize === 'bigint' && (stateSize === 0n || Buffer.isBuffer(state.root)), 'ADD_CHECKPOINT_POLICY');
+  if (oldSize !== stateSize) return { status: 409, body: `${stateSize}\n`, contentType: 'text/x.tlog.size' };
   if (checkpoint.size === 0n && !checkpoint.root.equals(emptyTreeHash)) return empty(422);
   const oldRoot = oldSize === 0n ? emptyTreeHash : state.root;
   if (!verifyConsistency(oldSize, checkpoint.size, oldRoot, checkpoint.root, proof)) return empty(422);
@@ -103,7 +104,7 @@ export function processAddCheckpoint(requestText, settings) {
   const line = `— ${name} ${Buffer.concat([mlDsa87KeyID(name, publicKey), stamp, Buffer.from(signature)]).toString('base64')}\n`;
   // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
   const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
-  return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: state.size, size: checkpoint.size,
+  return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize, size: checkpoint.size,
     root: Buffer.from(checkpoint.root), monitorNote } };
 }
 

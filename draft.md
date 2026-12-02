@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 15
+# ML-DSA-87 Transparency Cosignatures — draft 16
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -142,6 +142,8 @@ An `add-checkpoint` input can carry 64 distinct verified log signatures under th
 Before issuing a monitor GET, `getMonitorCheckpoint` copies the caller's complete admitted Ed25519 log-key list into private native public keys with each name. It uses that fixed list for the response's signed-note key IDs and log-signature verification. A later replacement of the caller's list or an entry affects only a later GET. An empty, revoked or unreadable list, or a key without native Ed25519 public material, fails with `MONITOR_POLICY` before network I/O; a well-formed but nonmatching key or failing matching signature yields `MONITOR_LOG_SIGNATURE` after a 200 response. The fixed monitor-key vectors carry a complete 6,408-byte signed note, its source digest, both Ed25519 public keys and adjacent trust decisions. Node holds actual GET responses while replacing list members and entry fields; Python independently checks the signed note bytes, both key IDs and signatures and each initial trust decision.
 
 For a known origin, `processAddCheckpoint` captures the complete caller-supplied log-key list as native Ed25519 public material before comparing signed-note key IDs or verifying signatures. An empty, revoked, unreadable or nonnative list fails with `ADD_CHECKPOINT_POLICY` before signing. An unknown origin still returns 404; a malformed request returns 400; a valid but nonmatching key or invalid matching signature returns 403. Multiple admitted keys and duplicate registrations retain their successful behavior and exact monitor note bytes. The add-log-key policy vectors fix a 206-byte signed request, a 207-byte malformed request, a signature-tampered request, the 6,218-byte witness response and the 6,417-byte monitor note. Node checks all 11 policies and actual 200 and 403 HTTP exchanges; Python independently verifies the Ed25519 log signature, its tampered counterpart, the ML-DSA-87 witness signature and the exact wires.
+
+`processAddCheckpoint` reads the size returned by `latest(origin)` once after authenticating the log signature. That captured bigint controls the 409 size response, the consistency proof's old-size comparison and `record.previousSize` on 200. A caller-owned getter that changes its later value cannot make the verified old size differ from the returned record. The state-snapshot vectors freeze a 432-byte signed request, the unchanged 6,218-byte successful cosignature response and the exact `8\n` conflict body. Node checks ordinary and changing sizes, an invalid size, signer calls and real 200/409 POSTs; Python independently reconstructs the request proof and verifies both Ed25519 and ML-DSA-87 signatures.
 
 ## 5. Downgrade and transition
 
