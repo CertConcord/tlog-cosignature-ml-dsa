@@ -26,6 +26,7 @@ jobs:
       - run: python3 tools/verify-log-key-id-buffer-vectors.py
       - run: python3 tools/verify-checkpoint-accessor-vectors.py
       - run: python3 tools/verify-revoked-keyobject-vectors.py
+      - run: python3 tools/verify-monitor-origin-vectors.py
       - run: python3 tools/verify-subtree-consistency-vectors.py
       - run: python3 tools/verify-subtree-response-auth-vectors.py
       - run: python3 tools/verify-subtree-http-vectors.py

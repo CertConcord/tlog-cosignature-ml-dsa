@@ -1951,6 +1951,56 @@
       "id": "future-skew-add-rounded-sum-reject",
       "expected": "ADD_CHECKPOINT_RESPONSE_TIME",
       "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "monitor-origin-ascii",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-255-byte-multibyte",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-composed",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-decomposed",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-unpaired-surrogate",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-plus",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-unicode-space",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-control",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-256-ascii-bytes",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-256-multibyte-bytes",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
     }
   ]
 }
