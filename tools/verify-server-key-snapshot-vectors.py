@@ -44,12 +44,16 @@ for source in data["sources"]:
 live = sources["vectors/subtree-live-sign.json"]
 http = sources["vectors/http-key-snapshot.json"]
 auth = sources["vectors/subtree-response-auth.json"]
+add = sources["vectors/add-checkpoint.json"]
 assert data["witness"]["name"] == live["witness"]["name"]
 assert data["witness"]["at"] == live["witness"]["at"]
 spki = bytes.fromhex(live["witness"]["spkiHex"])
 assert sha(spki) == data["witness"]["spkiSha256"]
 assert sha(bytes.fromhex(live["witness"]["pkcs8Hex"])) == data["witness"]["pkcs8Sha256"]
 assert sha(bytes.fromhex(http["witness"]["legacy44SpkiHex"])) == data["witness"]["legacy44SpkiSha256"]
+ed25519_spki = bytes.fromhex(add["log"]["ed25519SpkiHex"])
+assert len(ed25519_spki) == 44 and ed25519_spki[:12] == bytes.fromhex("302a300506032b6570032100")
+assert sha(ed25519_spki) == data["witness"]["ed25519SpkiSha256"]
 public = spki[-ml_dsa_87.PUBLIC_KEY_SIZE:]
 assert len(public) == ml_dsa_87.PUBLIC_KEY_SIZE
 
@@ -114,10 +118,10 @@ rejects(public, checkpoint_message, changed_payload[12:])
 assert wire(data["wires"]["malformed"]) == b"not-subtree\n"
 
 cases = data["cases"]
-assert len(cases) == 28 and len({case["id"] for case in cases}) == 28
+assert len(cases) == 30 and len({case["id"] for case in cases}) == 30
 assert {case["entry"] for case in cases} == {"text", "bytes"}
 assert {case["expected"] for case in cases} == {
     "VALID", "HTTP_400", "HTTP_403", "HTTP_404", "HTTP_422",
     "NOTE_KEY_SCHEME", "SUBTREE_SIGNER_SIGNATURE", "SUBTREE_SIGNATURE_LENGTH",
 }
-print("Reconstructed 6527-byte request, 6173-byte response and altered wires; verified stored ML-DSA-87 signatures and 28 case IDs/domains")
+print("Reconstructed the 6527-byte request and altered request wires; compared the 6173-byte response with its frozen source, decoded and re-encoded it, verified stored ML-DSA-87 signatures, and checked 30 case IDs/domains including both Ed25519 key-role rejections")

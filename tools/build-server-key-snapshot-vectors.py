@@ -8,10 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 source_paths = ["vectors/subtree-live-sign.json", "vectors/http-key-snapshot.json",
-                "vectors/subtree-response-auth.json"]
+                "vectors/subtree-response-auth.json", "vectors/add-checkpoint.json"]
 sources = {name: (ROOT / name).read_bytes() for name in source_paths}
 live = json.loads(sources[source_paths[0]])
 http = json.loads(sources[source_paths[1]])
+add = json.loads(sources[source_paths[3]])
 sha = lambda value: hashlib.sha256(value).hexdigest()
 
 
@@ -59,7 +60,7 @@ for entry in ("text", "bytes"):
         *({"id": f"server-key-{entry}-{key}", "entry": entry,
            "key": key, "mutation": "invalid-local-key", "request": "valid",
            "expected": "NOTE_KEY_SCHEME", "originCalls": 0, "signCalls": 0}
-          for key in ("symmetric", "legacy44")),
+          for key in ("symmetric", "ed25519", "legacy44")),
         {"id": f"server-key-{entry}-invalid-proof", "entry": entry,
          "key": "public", "mutation": "none", "request": "invalidProof",
          "expected": "HTTP_422", "originCalls": 0, "signCalls": 0},
@@ -70,7 +71,7 @@ for entry in ("text", "bytes"):
          "key": "public", "mutation": "none", "request": "malformed",
          "expected": "HTTP_400", "originCalls": 0, "signCalls": 0},
     ])
-assert len(cases) == 28 and len({item["id"] for item in cases}) == 28
+assert len(cases) == 30 and len({item["id"] for item in cases}) == 30
 vector = {
     "schemaVersion": 1,
     "profile": "experimental-ML-DSA-87-server-key-snapshot",
@@ -78,7 +79,8 @@ vector = {
     "witness": {"name": live["witness"]["name"], "at": live["witness"]["at"],
                 "spkiSha256": sha(bytes.fromhex(live["witness"]["spkiHex"])),
                 "pkcs8Sha256": sha(bytes.fromhex(live["witness"]["pkcs8Hex"])),
-                "legacy44SpkiSha256": sha(bytes.fromhex(http["witness"]["legacy44SpkiHex"]))},
+                "legacy44SpkiSha256": sha(bytes.fromhex(http["witness"]["legacy44SpkiHex"])),
+                "ed25519SpkiSha256": sha(bytes.fromhex(add["log"]["ed25519SpkiHex"]))},
     "wires": {"valid": wire(request), "invalidProof": wire(changed_proof),
               "invalidCheckpoint": wire(changed_checkpoint),
               "malformed": wire(b"not-subtree\n"), "response": wire(response),

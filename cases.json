@@ -3171,6 +3171,16 @@
       "id": "server-key-bytes-malformed",
       "expected": "HTTP_400",
       "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
     }
   ]
 }

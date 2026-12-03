@@ -14,9 +14,11 @@ const sources=new Map(vector.sources.map(source=>{
 }));
 const live=sources.get('vectors/subtree-live-sign.json');
 const http=sources.get('vectors/http-key-snapshot.json');
+const add=sources.get('vectors/add-checkpoint.json');
 assert.equal(sha(Buffer.from(live.witness.spkiHex,'hex')),vector.witness.spkiSha256);
 assert.equal(sha(Buffer.from(live.witness.pkcs8Hex,'hex')),vector.witness.pkcs8Sha256);
 assert.equal(sha(Buffer.from(http.witness.legacy44SpkiHex,'hex')),vector.witness.legacy44SpkiSha256);
+assert.equal(sha(Buffer.from(add.log.ed25519SpkiHex,'hex')),vector.witness.ed25519SpkiSha256);
 const bytes=item=>{
   const result=Buffer.from(item.utf8Hex,'hex');
   assert.equal(result.length,item.bytes);
@@ -35,6 +37,7 @@ function keyFor(kind){
   if(kind==='public')return createPublicKey({key:Buffer.from(live.witness.spkiHex,'hex'),format:'der',type:'spki'});
   if(kind==='private')return createPrivateKey({key:Buffer.from(live.witness.pkcs8Hex,'hex'),format:'der',type:'pkcs8'});
   if(kind==='symmetric')return createSecretKey(Buffer.alloc(32));
+  if(kind==='ed25519')return createPublicKey({key:Buffer.from(add.log.ed25519SpkiHex,'hex'),format:'der',type:'spki'});
   if(kind==='legacy44')return createPublicKey({key:Buffer.from(http.witness.legacy44SpkiHex,'hex'),format:'der',type:'spki'});
   throw new Error(kind);
 }

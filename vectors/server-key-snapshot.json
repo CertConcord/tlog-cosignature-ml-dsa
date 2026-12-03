@@ -13,6 +13,10 @@
     {
       "path": "vectors/subtree-response-auth.json",
       "sha256": "ab770d1dc280b0b0fe5b9d60dc2dcaa816580244424e855725dbd8bf60d6d4b1"
+    },
+    {
+      "path": "vectors/add-checkpoint.json",
+      "sha256": "30dfd766e69ae620c82e6f5c26c6c64ddb9255d7392928a77fe4ccb2ce82d0eb"
     }
   ],
   "witness": {
@@ -20,7 +24,8 @@
     "at": 1700000030,
     "spkiSha256": "eb8d3a737523d13ecf8433ded362e2db77db1ad21c3090c667c33c78b4c03e75",
     "pkcs8Sha256": "22b9c490d223b037e430d9c4e42c5db107c611c36bf89767e8af684a0c9b3ecc",
-    "legacy44SpkiSha256": "aee5749d1c4aadf82a1700aec1dad67c2636ff45303c144d9f12c425d7b060b7"
+    "legacy44SpkiSha256": "aee5749d1c4aadf82a1700aec1dad67c2636ff45303c144d9f12c425d7b060b7",
+    "ed25519SpkiSha256": "6d5b85c252644b21b2aa688956195fd2118264644b8cff55adbc3906df2cbb64"
   },
   "wires": {
     "valid": {
@@ -162,6 +167,16 @@
       "id": "server-key-text-symmetric",
       "entry": "text",
       "key": "symmetric",
+      "mutation": "invalid-local-key",
+      "request": "valid",
+      "expected": "NOTE_KEY_SCHEME",
+      "originCalls": 0,
+      "signCalls": 0
+    },
+    {
+      "id": "server-key-text-ed25519",
+      "entry": "text",
+      "key": "ed25519",
       "mutation": "invalid-local-key",
       "request": "valid",
       "expected": "NOTE_KEY_SCHEME",
@@ -314,6 +329,16 @@
       "id": "server-key-bytes-symmetric",
       "entry": "bytes",
       "key": "symmetric",
+      "mutation": "invalid-local-key",
+      "request": "valid",
+      "expected": "NOTE_KEY_SCHEME",
+      "originCalls": 0,
+      "signCalls": 0
+    },
+    {
+      "id": "server-key-bytes-ed25519",
+      "entry": "bytes",
+      "key": "ed25519",
       "mutation": "invalid-local-key",
       "request": "valid",
       "expected": "NOTE_KEY_SCHEME",
