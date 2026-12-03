@@ -3026,6 +3026,11 @@
       "id": "sign-der-other-hint",
       "expected": "SUBTREE_WITNESS_KEY",
       "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-der-future-before-key",
+      "expected": "CHECKPOINT_FUTURE",
+      "vector": "vectors/http-key-snapshot.json"
     }
   ]
 }

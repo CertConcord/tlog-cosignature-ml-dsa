@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {postSignSubtree} from './client.mjs';
 import {postAddCheckpoint} from './add-checkpoint-client.mjs';
+import {verifySubtreeRequest,verifySubtreeCheckpoint} from './transport.mjs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url));
 const vector=JSON.parse(read('../vectors/http-key-snapshot.json'));
@@ -20,6 +21,17 @@ const bytes=item=>{
 };
 for(const group of Object.values(vector.wires))
   for(const item of Object.values(group))if(item && typeof item==='object' && 'utf8Hex' in item)bytes(item);
+
+test('direct subtree verifiers retain the configured key as their sole authority',()=>{
+  assert.equal(verifySubtreeRequest.length,2);
+  assert.equal(verifySubtreeCheckpoint.length,2);
+  const request=bytes(vector.wires.sign.request).toString('utf8');
+  const checkpoint=request.slice(request.indexOf('\n\n')+2);
+  const witness={name:vector.witness.name,at:vector.witness.at,publicKey:keyFor('legacy44')};
+  const substitute=()=>keyFor('public');
+  assert.throws(()=>verifySubtreeRequest(request,witness,substitute),{code:'NOTE_KEY_SCHEME'});
+  assert.throws(()=>verifySubtreeCheckpoint(checkpoint,witness,substitute),{code:'NOTE_KEY_SCHEME'});
+});
 
 function keyFor(kind) {
   const spki=Buffer.from(vector.witness.spkiHex,'hex');

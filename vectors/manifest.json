@@ -70,6 +70,6 @@
     "vectors/monitor-witness-preflight.json": "5b00a279ad1684a6b10b05ced08847bb1e8a4febf671cc7445695510cb0bbb18",
     "vectors/direct-key-brand.json": "2537bb35dece682c75736071e191882e27ba9ee834b1e7f5b3f34c538e886b38",
     "vectors/direct-config-import.json": "0026b5a1d0592a39f40437398f6607ce63df16cb785c8041ebb7ea48e9998650",
-    "vectors/http-key-snapshot.json": "d29c3dee4574ad9164a5e7e8583c3c4335ee2642e63992bc9302605e411065cb"
+    "vectors/http-key-snapshot.json": "ac173f2855eff69c35b6795dbadb0f4db0c02787ed3f7ee7b8eb3bc3f3284445"
   }
 }

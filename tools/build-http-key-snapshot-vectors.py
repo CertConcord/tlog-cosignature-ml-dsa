@@ -45,6 +45,7 @@ cases = [
     {"id": "sign-private-stable", "client": "sign", "key": "private", "expected": "VALID", "posts": 1},
     {"id": "sign-private-inflight", "client": "sign", "key": "private", "mutation": "prototype-after-post", "expected": "VALID", "posts": 1},
     {"id": "sign-der-before-send", "client": "sign", "key": "der", "expected": "NOTE_KEY_SCHEME", "posts": 0},
+    {"id": "sign-der-future-before-key", "client": "sign", "key": "der", "at": 0, "expected": "CHECKPOINT_FUTURE", "posts": 0},
     {"id": "sign-der-other-hint", "client": "sign", "key": "otherDer", "expected": "SUBTREE_WITNESS_KEY", "posts": 0},
     {"id": "sign-legacy44-before-send", "client": "sign", "key": "legacy44", "expected": "NOTE_KEY_SCHEME", "posts": 0},
     {"id": "sign-bad-response", "client": "sign", "key": "public", "response": "bad", "expected": "SUBTREE_SIGNATURE", "posts": 1},

@@ -119,6 +119,14 @@
       "posts": 0
     },
     {
+      "id": "sign-der-future-before-key",
+      "client": "sign",
+      "key": "der",
+      "at": 0,
+      "expected": "CHECKPOINT_FUTURE",
+      "posts": 0
+    },
+    {
       "id": "sign-der-other-hint",
       "client": "sign",
       "key": "otherDer",

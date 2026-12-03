@@ -111,16 +111,25 @@ message = signed_input(vector["witness"]["name"], origin.decode("utf-8"), 0,
                        size, root, timestamp)
 ml_dsa_87.verify(public, message, payload[12:], context=b"")
 wrong_response = wire(add_wires["bad"])
+other_case = next(x for x in add["cases"] if x["id"] == "add-extend-13-to-20")
+assert wrong_response == bytes.fromhex(other_case["responseUtf8Hex"])
 wrong_payload = base64.b64decode(wrong_response[len(prefix):-1], validate=True)
 assert wrong_payload != payload
+other_checkpoint = bytes.fromhex(other_case["wireUtf8Hex"]).split(b"\n\n", 1)[1]
+other_origin, other_size_text, other_root_text = other_checkpoint.split(b"\n", 3)[:3]
+other_message = signed_input(vector["witness"]["name"], other_origin.decode("utf-8"), 0,
+                             int(other_size_text), base64.b64decode(other_root_text, validate=True),
+                             int.from_bytes(wrong_payload[4:12], "big"))
+ml_dsa_87.verify(public, other_message, wrong_payload[12:], context=b"")
 rejects(public, message, wrong_payload[12:])
 
-assert len(vector["cases"]) == 25
-assert len({case["id"] for case in vector["cases"]}) == 25
+assert len(vector["cases"]) == 26
+assert len({case["id"] for case in vector["cases"]}) == 26
 for case in vector["cases"]:
     assert case["posts"] in (0, 1)
     assert case["expected"] in ("VALID", "CONFLICT", "NOTE_KEY_SCHEME", "SUBTREE_SIGNATURE",
                                  "SUBTREE_HTTP_URL", "CHECKPOINT_TIME", "ADD_CHECKPOINT_SIGNATURE",
                                  "ADD_CHECKPOINT_CONFLICT_BODY", "ADD_CHECKPOINT_HTTP_URL",
-                                 "ADD_CHECKPOINT_TIME", "SUBTREE_NAME", "SUBTREE_WITNESS_KEY", "SUBTREE_REQUEST")
-print("Verified source-linked request and response bytes, reconstructed signing inputs, stored valid and altered ML-DSA-87 signatures, and 409 bodies; checked 25 case IDs and field domains")
+                                 "ADD_CHECKPOINT_TIME", "SUBTREE_NAME", "SUBTREE_WITNESS_KEY", "SUBTREE_REQUEST",
+                                 "CHECKPOINT_FUTURE")
+print("Verified source-linked request and response bytes, reconstructed signing inputs, valid subtree signatures, the altered subtree signature, the authentic 13-to-20 add response rejected for 7-to-13, and 409 bodies; checked 26 case IDs and field domains")

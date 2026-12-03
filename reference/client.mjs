@@ -1,5 +1,4 @@
-import { verifySubtreeRequest, verifySubtreeResponse } from './transport.mjs';
-import { admitMlDsa87PublicKey } from './extension.mjs';
+import { verifySubtreeRequestForHttp, verifySubtreeResponse } from './transport.mjs';
 
 const failure = (code, status) => Object.assign(new Error(code), { code, ...(status === undefined ? {} : { status }) });
 
@@ -40,11 +39,7 @@ export async function postSignSubtree(prefix, requestText, witness, { signal } =
   const target = endpoint(prefix);
   const { name, publicKey, at, maxFutureSkew } = witness;
   const admitted = { name, publicKey, at, maxFutureSkew };
-  let capturedKey;
-  verifySubtreeRequest(requestText, admitted, key => {
-    capturedKey = admitMlDsa87PublicKey(key);
-    return capturedKey;
-  });
+  const { publicKey: capturedKey } = verifySubtreeRequestForHttp(requestText, admitted);
   const stableWitness = { ...admitted, publicKey: capturedKey };
   const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'),
     redirect: 'manual', signal });

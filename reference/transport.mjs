@@ -1,4 +1,4 @@
-import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
+import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
@@ -197,33 +197,43 @@ export function parseSubtreeRequest(text) {
 
 // Validates a complete request under the configured witness key. The caller
 // still enforces durable witnessed-log state and origin authorization.
-export function verifySubtreeRequest(text, witness, captureKey) {
+function checkedSubtreeRequest(text, witness, snapshotKey) {
   const request = parseSubtreeRequest(text);
-  const checkpoint = verifySubtreeCheckpoint(request.checkpoint, witness, captureKey);
-  requireValue(validSubtreeProof(request, checkpoint), 'SUBTREE_PROOF');
-  return request;
+  const checked = checkedSubtreeCheckpoint(request.checkpoint, witness, snapshotKey);
+  requireValue(validSubtreeProof(request, checked.checkpoint), 'SUBTREE_PROOF');
+  return { request, publicKey: checked.publicKey };
+}
+export function verifySubtreeRequest(text, witness) {
+  return checkedSubtreeRequest(text, witness, false).request;
+}
+// HTTP captures a fixed native-key copy without delegating key selection to a caller.
+export function verifySubtreeRequestForHttp(text, witness) {
+  return checkedSubtreeRequest(text, witness, true);
 }
 
 // Callers verify subtree consistency separately before signing. This validates
 // the request's one checkpoint signature under the same selected response key.
-export function verifySubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSkew = 30 }, captureKey) {
+function checkedSubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSkew = 30 }, snapshotKey) {
   requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'CHECKPOINT_TIME');
   const cp = parseCheckpoint(checkpoint, true);
   requireValue(cp.signatures.length === 1, 'SUBTREE_ONE_WITNESS');
   const selected = cp.signatures[0];
   requireValue(selected.name === name, 'SUBTREE_WITNESS_KEY');
-  if (captureKey) requireValue(c2spNameBytes(name) !== null, 'SUBTREE_NAME');
-  if (captureKey && !utilTypes.isKeyObject(publicKey))
-    requireValue(same(selected.keyID, mlDsa87KeyID(name, publicKey)), 'SUBTREE_WITNESS_KEY');
-  const selectedKey = captureKey ? captureKey(publicKey) : publicKey;
+  if (snapshotKey) requireValue(c2spNameBytes(name) !== null, 'SUBTREE_NAME');
+  const native = snapshotKey && utilTypes.isKeyObject(publicKey);
+  let selectedKey = native ? admitMlDsa87PublicKey(publicKey) : publicKey;
   requireValue(same(selected.keyID, mlDsa87KeyID(name, selectedKey)), 'SUBTREE_WITNESS_KEY');
   requireValue(selected.signature.length === 8 + 4627, 'CHECKPOINT_SIGNATURE');
   const timestamp = selected.signature.readBigUInt64BE(0);
   // A zero timestamp makes the signed bytes those of a [0, size) subtree cosignature.
   requireValue(timestamp !== 0n, 'CHECKPOINT_TIMESTAMP_ZERO');
   requireValue(timestamp <= BigInt(at) + BigInt(maxFutureSkew), 'CHECKPOINT_FUTURE');
+  if (snapshotKey && !native) selectedKey = admitMlDsa87PublicKey(publicKey);
   requireValue(verifyCosignature({ name, origin: cp.origin, start: 0n, end: cp.size, root: cp.root, timestamp }, selected.signature.subarray(8), selectedKey), 'CHECKPOINT_SIGNATURE');
-  return cp;
+  return { checkpoint: cp, publicKey: selectedKey };
+}
+export function verifySubtreeCheckpoint(checkpoint, witness) {
+  return checkedSubtreeCheckpoint(checkpoint, witness, false).checkpoint;
 }
 export function encodeSubtreeResponse(signature) {
   requireValue(!utilTypes.isProxy(signature) && Buffer.isBuffer(signature) && utilTypes.isUint8Array(signature) && Reflect.apply(nativeByteLength, signature, []) === 4627, 'SUBTREE_SIGNATURE_LENGTH');
