@@ -3221,6 +3221,51 @@
       "id": "selected-key-65-candidates",
       "expected": "NOTE_KEY_CANDIDATES",
       "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "consistency-zero-empty",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-to-one",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-wrong-old-empty",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-wrong-new-empty",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-wrong-old-growth",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-nonempty-proof",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-unverified-new-root",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-one-equal",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-one-mismatched-root",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
     }
   ]
 }

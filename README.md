@@ -2,6 +2,8 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
+**Draft 35.** The exported `verifyConsistency` helper now requires the RFC 6962 SHA-256 empty-tree root for a zero-size old tree and for both roots of a zero-to-zero comparison. Its private canonical digest and captured native byte comparison are unaffected if a caller changes the exported reference Buffer or a root instance's `equals` method. Nine exact-byte cases include valid empty and one-leaf transitions, wrong old and new roots, a nonempty proof, and a distinct nonzero new root whose authenticity remains the caller's checkpoint responsibility. Node checks the helper and its existing nonzero proofs; independent Python recomputes the empty and leaf hashes and the case expectations.
+
 **Draft 34.**
 
 Draft 34 returns the canonical native ML-DSA-87 public key already admitted by `selectMlDsa87Key`, rather than the caller's candidate object. The four-byte experimental hint and returned key use the same checked SPKI. JavaScript object identity, custom properties and original-object `Map` or `WeakMap` entries are not part of the return contract; compare DER SPKI bytes and verify a signature. Eight source-linked cases preserve a 103-byte signing input, a 4,627-byte stored signature, ordinary selection, a later unrelated getter that changes the original key, duplicate same-object and same-SPKI rejection, the 64-candidate limit, and the ML-DSA-44 boundary. Node checks selector behavior and the stored signature. Python independently checks the SPKI and hint bytes and verifies that stored signature; Node checks the JavaScript getter outcomes. This remains an experimental profile.
