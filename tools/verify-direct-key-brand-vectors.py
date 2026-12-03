@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-vector = json.loads((ROOT / "vectors/direct-key-brand.json").read_bytes())
+vector_bytes = (ROOT / "vectors/direct-key-brand.json").read_bytes()
+assert vector_bytes.endswith(b"\n") and b"\r" not in vector_bytes
+vector = json.loads(vector_bytes)
 sources = {}
 for entry in vector["sources"]:
     raw = (ROOT / entry["path"]).read_bytes()

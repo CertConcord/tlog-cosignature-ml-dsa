@@ -48,5 +48,5 @@ vector = {
     "cases": cases,
 }
 path = ROOT / "vectors/direct-key-brand.json"
-path.write_text(json.dumps(vector, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+path.write_bytes((json.dumps(vector, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
 print(f"Wrote {len(cases)} source-linked direct-key cases")
