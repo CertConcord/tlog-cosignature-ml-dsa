@@ -124,4 +124,4 @@ assert {case["expected"] for case in cases} == {
     "VALID", "HTTP_400", "HTTP_403", "HTTP_404", "HTTP_422",
     "NOTE_KEY_SCHEME", "SUBTREE_SIGNER_SIGNATURE", "SUBTREE_SIGNATURE_LENGTH",
 }
-print("Reconstructed the 6527-byte request and altered request wires; compared the 6173-byte response with its frozen source, decoded and re-encoded it, verified stored ML-DSA-87 signatures, and checked 30 case IDs/domains including both Ed25519 key-role rejections")
+print("Reconstructed the 6527-byte request and altered request wires; compared the 6173-byte response with its frozen source, decoded and re-encoded it, verified stored ML-DSA-87 signatures, and checked 30 case IDs/domains")
