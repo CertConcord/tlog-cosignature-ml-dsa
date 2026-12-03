@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { mlDsa87KeyID, selectMlDsa87Key, subtreeInput, verifyCosignature } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/keyobject-boundary.json', import.meta.url)));
 const source = JSON.parse(readFileSync(new URL('../vectors/key-discovery.json', import.meta.url)));
@@ -68,7 +69,7 @@ for (const item of vector.cases) test('KeyObject boundary: ' + item.id, () => {
   try {
     if (item.expected.startsWith('NOTE_')) assert.throws(call, { code: item.expected });
     else if (item.expected === 'INVALID') assert.equal(call(), false);
-    else if (item.operation === 'select') assert.equal(call(), key);
+    else if (item.operation === 'select') assertSelectedKey(call(), key, spki[item.actualKey]);
     else if (item.operation === 'hint') assert.equal(call(), vector.hintHex[item.expected]);
     else assert.equal(call(), true);
   } finally {

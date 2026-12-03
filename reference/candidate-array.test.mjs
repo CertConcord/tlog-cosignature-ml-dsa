@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { selectMlDsa87Key } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/candidate-array.json', import.meta.url)));
 const source = JSON.parse(readFileSync(new URL('../vectors/key-discovery.json', import.meta.url)));
@@ -44,7 +45,7 @@ for (const item of vector.cases) test('candidate array: ' + item.id, () => {
     Object.setPrototypeOf(registry, prototype);
   }
   const select = () => selectMlDsa87Key(names.requested, Buffer.from(vector.keyHintHex, 'hex'), registry);
-  if (item.expected === 'primary') assert.equal(select(), keys.primary);
+  if (item.expected === 'primary') assertSelectedKey(select(), keys.primary, spki.primary);
   else assert.throws(select, { code: item.expected });
   assert.equal(mutationReads, item.mutation ? 1 : 0);
   assert.equal(appendedReads, 0);

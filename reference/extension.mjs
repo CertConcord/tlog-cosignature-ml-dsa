@@ -121,7 +121,8 @@ export function selectMlDsa87Key(name,keyHint,candidates) {
     if(facts.algorithm!=='ml-dsa-87')continue;
     if(!hintFromSpki(name,facts.spki).equals(admittedHint))continue;
     requireValue(selected===undefined,'NOTE_KEY_AMBIGUOUS');
-    selected=publicKey;
+    // Later candidate getters cannot change the already admitted key.
+    selected=facts.canonical;
   }
   requireValue(selected!==undefined,'NOTE_KEY_UNKNOWN');
   return selected;

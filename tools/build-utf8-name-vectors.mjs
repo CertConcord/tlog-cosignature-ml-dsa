@@ -1,5 +1,5 @@
 // Freeze test-only signatures for C2SP UTF-8 names in the experimental profile.
-import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
+import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { c2spNameBytes } from '../reference/name.mjs';
 import { mlDsa87KeyID, selectMlDsa87Key, subtreeInput } from '../reference/extension.mjs';
@@ -41,7 +41,10 @@ function signedRequest(witnessName, logOrigin) {
 }
 const primary = signedRequest(name, origin);
 const boundary = signedRequest(boundaryName, boundaryOrigin);
-if (selectMlDsa87Key(name, primary.hint, [{ name, publicKey }]) !== publicKey)
+const selectedKey = selectMlDsa87Key(name, primary.hint, [{ name, publicKey }]);
+if (selectedKey === publicKey ||
+    !selectedKey.export({ format: 'der', type: 'spki' }).equals(spki) ||
+    !verify(null, primary.checkpointInput, { key: selectedKey, context: Buffer.alloc(0) }, primary.signature))
   throw new Error('UTF-8 key discovery failed');
 if (mlDsa87KeyID(source.witness.name, publicKey).toString('hex') !== source.witness.keyIDHex)
   throw new Error('ASCII key hint changed');

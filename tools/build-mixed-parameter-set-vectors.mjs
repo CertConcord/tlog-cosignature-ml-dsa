@@ -37,7 +37,10 @@ if (parsed.signatures.length !== 2) throw new Error('signature count');
 const [p44, p87] = parsed.signatures;
 if (!p44.keyID.equals(keyID44) || !p87.keyID.equals(hint87)) throw new Error('key ID order');
 if (!verify(null, input, { key: k44.publicKey, context: Buffer.alloc(0) }, p44.signature.subarray(8))) throw new Error('44 verify');
-if (selectMlDsa87Key(name, hint87, candidates) !== k87.publicKey) throw new Error('87 selection');
+const selectedKey = selectMlDsa87Key(name, hint87, candidates);
+if (selectedKey === k87.publicKey ||
+    !selectedKey.export({ format: 'der', type: 'spki' }).equals(spki87) ||
+    !verifyCosignature(context, p87.signature.subarray(8), selectedKey)) throw new Error('87 selection');
 if (!verifyCosignature(context, p87.signature.subarray(8), k87.publicKey)) throw new Error('87 verify');
 
 const outcome = fn => { try { return fn() ? 'VALID' : 'INVALID_SIGNATURE'; } catch (error) { return error.code ?? String(error); } };

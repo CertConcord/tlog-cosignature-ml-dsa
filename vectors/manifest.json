@@ -71,6 +71,7 @@
     "vectors/direct-key-brand.json": "2537bb35dece682c75736071e191882e27ba9ee834b1e7f5b3f34c538e886b38",
     "vectors/direct-config-import.json": "0026b5a1d0592a39f40437398f6607ce63df16cb785c8041ebb7ea48e9998650",
     "vectors/http-key-snapshot.json": "ac173f2855eff69c35b6795dbadb0f4db0c02787ed3f7ee7b8eb3bc3f3284445",
-    "vectors/server-key-snapshot.json": "e07da0c9a6251f06ecfdb2bf065580579b91a56a389f0cecb6b607579505d7c7"
+    "vectors/server-key-snapshot.json": "e07da0c9a6251f06ecfdb2bf065580579b91a56a389f0cecb6b607579505d7c7",
+    "vectors/selected-key-snapshot.json": "023721f0351f6c5244c6ad28625f2204921c3883487cdccd0149a813bc1af033"
   }
 }
