@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createPublicKey } from 'node:crypto';
 import { mlDsa87KeyID, selectMlDsa87Key, verifyCosignature } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/key-discovery.json', import.meta.url)));
 const prefix = JSON.parse(readFileSync(new URL('../vectors/prefix.json', import.meta.url)));
@@ -23,7 +24,7 @@ for (const item of vector.cases) test('key discovery: ' + item.id, () => {
   if (item.expected !== 'primary') {
     assert.throws(select, { code: item.expected });
   } else {
-    assert.equal(select(), keys[item.expected]);
+    assertSelectedKey(select(), keys[item.expected], Buffer.from(vector.keys[item.expected], 'hex'));
     const context = { ...prefix.context, root: Buffer.from(prefix.context.root, 'hex') };
     assert(verifyCosignature(context, Buffer.from(prefix.signature, 'hex'), select()));
   }

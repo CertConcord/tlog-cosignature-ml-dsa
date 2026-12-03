@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { selectMlDsa87Key } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/candidate-record.json', import.meta.url)));
 const source = JSON.parse(readFileSync(new URL('../vectors/key-discovery.json', import.meta.url)));
@@ -58,7 +59,7 @@ for (const item of vector.cases) test('candidate record: ' + item.id, () => {
     registry[0] = new Proxy(registry[0], {});
   }
   const select = () => selectMlDsa87Key(names.requested, hint, registry);
-  if (item.expected === 'primary') assert.equal(select(), keys.primary);
+  if (item.expected === 'primary') assertSelectedKey(select(), keys.primary, spki.primary);
   else assert.throws(select, { code: item.expected });
   if (item.shape === 'two-accessors') assert.equal(nameReads, 0);
   if (item.shape === 'single-accessor') { assert.equal(nameReads, 1); assert.equal(keyReads, 1); }

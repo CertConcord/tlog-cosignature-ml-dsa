@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import { readFileSync } from 'node:fs';
 import { c2spNameBytes } from './name.mjs';
 import { mlDsa87KeyID, selectMlDsa87Key, subtreeInput } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 import { encodeSubtreeRequest, parseSubtreeRequest, verifySubtreeRequest,
   verifySubtreeResponse } from './transport.mjs';
 import { processSignSubtree } from './http.mjs';
@@ -34,9 +35,9 @@ test('UTF-8 names retain exact bytes, experimental hint and ML-DSA-44 boundary',
   assert.equal(c2spNameBytes(vector.primary.origin).toString('hex'), vector.primary.originUtf8Hex);
   const legacy = createPublicKey({ key: Buffer.from(discovery.keys.legacy44, 'hex'),
     type: 'spki', format: 'der' });
-  assert.equal(selectMlDsa87Key(vector.primary.name, Buffer.from(vector.primary.keyHintHex, 'hex'),
+  assertSelectedKey(selectMlDsa87Key(vector.primary.name, Buffer.from(vector.primary.keyHintHex, 'hex'),
     [{ name: vector.primary.name, publicKey: legacy },
-      { name: vector.primary.name, publicKey }]), publicKey);
+      { name: vector.primary.name, publicKey }]), publicKey, Buffer.from(vector.publicSpkiHex, 'hex'));
   assert.throws(() => mlDsa87KeyID(vector.primary.name, legacy), { code: 'NOTE_KEY_SCHEME' });
   const decomposed = vector.primary.name.normalize('NFD');
   assert.notEqual(decomposed, vector.primary.name);

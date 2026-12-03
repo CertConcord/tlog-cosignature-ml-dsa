@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { types as utilTypes } from 'node:util';
 import { selectMlDsa87Key } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const vectors = JSON.parse(readFileSync(new URL('../vectors/key-hint-buffer.json', import.meta.url)));
 const prefix = JSON.parse(readFileSync(new URL('../vectors/prefix.json', import.meta.url)));
@@ -42,7 +43,7 @@ for (const item of vectors.cases) {
     }
     if (item.expected === 'VALID') {
       const selected = selectMlDsa87Key(vectors.name, hint, candidates);
-      assert.equal(selected, key);
+      assertSelectedKey(selected, key, spki);
       assert.equal(selected.export({ format: 'der', type: 'spki' }).toString('hex'), vectors[item.selectedSpki]);
     } else {
       assert.equal(item.expected, 'NOTE_KEY_ID');

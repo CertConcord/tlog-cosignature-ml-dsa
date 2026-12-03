@@ -3,6 +3,7 @@ import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { mlDsa87KeyID, selectMlDsa87Key, subtreeInput, verifyCosignature } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../vectors/revoked-keyobject.json', import.meta.url), 'utf8'));
 const source = JSON.parse(readFileSync(new URL('../vectors/key-discovery.json', import.meta.url), 'utf8'));
@@ -43,7 +44,7 @@ for (const item of fixture.cases) {
     };
     if (item.expected !== 'VALID') assert.throws(call, { code: item.expected });
     else if (item.operation === 'hint') assert.deepEqual(call(), hint);
-    else if (item.operation === 'select') assert.equal(call(), key);
+    else if (item.operation === 'select') assertSelectedKey(call(), key, spki);
     else assert.equal(call(), true);
   });
 }

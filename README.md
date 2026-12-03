@@ -2,7 +2,9 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 33.**
+**Draft 34.**
+
+Draft 34 returns the canonical native ML-DSA-87 public key already admitted by `selectMlDsa87Key`, rather than the caller's candidate object. The four-byte experimental hint and returned key use the same checked SPKI. JavaScript object identity, custom properties and original-object `Map` or `WeakMap` entries are not part of the return contract; compare DER SPKI bytes and verify a signature. Eight source-linked cases preserve a 103-byte signing input, a 4,627-byte stored signature, ordinary selection, a later unrelated getter that changes the original key, duplicate same-object and same-SPKI rejection, the 64-candidate limit, and the ML-DSA-44 boundary. Node checks selector behavior and the stored signature. Python independently checks the SPKI and hint bytes and verifies that stored signature; Node checks the JavaScript getter outcomes. This remains an experimental profile.
 
 Draft 33 fixes one privately held canonical ML-DSA-87 witness public key for each stateless `/sign-subtree` exchange. The text and raw-byte entries use that key for request authentication and for verifying the signature actually emitted in the response. Changes to the caller's original key object inside `originKnown` or `sign` do not change the admitted exchange. Thirty source-linked cases freeze the original 6,527-byte request and 6,173-byte response, public and private keys, rejected symmetric, Ed25519 and ML-DSA-44 keys, proof and checkpoint failures, unknown origins, and signer output failures. Node checks both entry paths, callback counts and unchanged wire bytes; Python independently reconstructs the 6,527-byte request, compares the 6,173-byte response with its frozen source, and verifies the stored ML-DSA-87 signatures. This is an experimental profile.
 
@@ -34,6 +36,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
     python3 tools/verify-key-candidate-accessor-vectors.py
+    python3 tools/verify-selected-key-snapshot-vectors.py
     python3 tools/verify-candidate-array-vectors.py
     python3 tools/verify-candidate-record-vectors.py
     python3 tools/verify-keyobject-boundary-vectors.py

@@ -3181,6 +3181,46 @@
       "id": "server-key-bytes-ed25519",
       "expected": "NOTE_KEY_SCHEME",
       "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-single",
+      "expected": "VALID",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-later-getter-mutation",
+      "expected": "VALID",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-post-return-mutation",
+      "expected": "VALID",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-duplicate-object",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-duplicate-spki",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-legacy44-only",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-wrong-hint",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-65-candidates",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/selected-key-snapshot.json"
     }
   ]
 }

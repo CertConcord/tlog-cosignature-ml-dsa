@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { selectMlDsa87Key } from './extension.mjs';
+import { assertSelectedKey } from './selected-key-assert.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/key-candidate-accessors.json', import.meta.url)));
 const source = JSON.parse(readFileSync(new URL('../vectors/key-discovery.json', import.meta.url)));
@@ -29,7 +30,7 @@ for (const item of vector.cases) test('key candidate accessor: ' + item.id, () =
   };
   const select = () => selectMlDsa87Key(names.requested, Buffer.from(vector.keyHintHex, 'hex'), [candidate]);
   if (item.expected === 'NOTE_KEY_UNKNOWN') assert.throws(select, { code: item.expected });
-  else assert.equal(select(), keys[item.expected]);
+  else assertSelectedKey(select(), keys[item.expected], spki[item.expected]);
   assert.equal(nameReads, 1);
   assert.equal(keyReads, item.nameReads[0] === 'requested' ? 1 : 0);
 });
