@@ -2726,6 +2726,91 @@
       "id": "add-log-key-id-collision-reversed",
       "expected": "HTTP_403",
       "vector": "vectors/log-key-collision.json"
+    },
+    {
+      "id": "monitor-witness-preflight-public",
+      "expected": "VALID",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-private",
+      "expected": "VALID",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-public-404",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-private-404",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-missing",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-der-object",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-shaped",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-prototype-only-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-origin",
+      "expected": "MONITOR_HTTP_URL",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-time",
+      "expected": "MONITOR_TIME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-log-policy",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-name",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-held-prototype-change",
+      "expected": "VALID",
+      "vector": "vectors/monitor-witness-preflight.json"
     }
   ]
 }

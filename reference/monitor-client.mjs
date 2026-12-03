@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { logSignatureStatus } from './add-checkpoint.mjs';
-import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
+import { admitMlDsa87PublicKey, mlDsa87KeyID, verifyCosignature } from './extension.mjs';
 import { maxMonitorCheckpointBytes, parseMonitorCheckpointEnvelope } from './transport.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { snapshotLogKeys } from './log-keys.mjs';
@@ -50,7 +50,9 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
     throw failure('MONITOR_TIME');
   if (maxAge !== undefined && (!Number.isSafeInteger(maxAge) || maxAge < 0)) throw failure('MONITOR_TIME');
   const admittedLogKeys = snapshotLogKeys(logKeys, 'MONITOR_POLICY');
-  const hint = mlDsa87KeyID(name, publicKey);
+  if (c2spNameBytes(name) === null) throw failure('SUBTREE_NAME');
+  const admittedWitnessKey = admitMlDsa87PublicKey(publicKey);
+  const hint = mlDsa87KeyID(name, admittedWitnessKey);
   const response = await fetch(target, { method: 'GET', redirect: 'manual', signal });
   if (response.status === 404) {
     try { await response.body?.cancel(); } catch { /* retain the status */ }
@@ -73,6 +75,6 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   // A witness should not delay updating its monitor checkpoint by more than an hour.
   if (maxAge !== undefined && BigInt(at) - timestamp > BigInt(maxAge)) throw failure('MONITOR_STALE');
   const context = { name, origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
-  if (!verifyCosignature(context, own[0].signature.subarray(8), publicKey)) throw failure('MONITOR_WITNESS_SIGNATURE');
+  if (!verifyCosignature(context, own[0].signature.subarray(8), admittedWitnessKey)) throw failure('MONITOR_WITNESS_SIGNATURE');
   return { status: 200, size: checkpoint.size, root: Buffer.from(checkpoint.root), timestamp, note: checkpoint.note };
 }

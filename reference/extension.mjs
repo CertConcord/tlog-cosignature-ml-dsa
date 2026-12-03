@@ -49,7 +49,7 @@ export function snapshotEd25519LogKey(key) {
   return facts.canonical;
 }
 export function admitMlDsa87PublicKey(key) {
-  requireValue(!utilTypes.isProxy(key)&&key instanceof KeyObject,'NOTE_KEY_SCHEME');
+  requireValue(!utilTypes.isProxy(key)&&utilTypes.isKeyObject(key),'NOTE_KEY_SCHEME');
   const role=Reflect.apply(keyRoleGetter,key,[]);
   requireValue(role==='public'||role==='private','NOTE_KEY_SCHEME');
   const publicKey=role==='private'?createPublicKey(structuredClone(key)):key;
