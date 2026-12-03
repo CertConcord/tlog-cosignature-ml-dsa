@@ -2901,6 +2901,116 @@
       "id": "direct-config-legacy44",
       "expected": "NOTE_KEY_SCHEME",
       "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "sign-public-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-public-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-private-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-private-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-der-before-send",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-legacy44-before-send",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-bad-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-bad-url",
+      "expected": "SUBTREE_HTTP_URL",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-bad-time",
+      "expected": "CHECKPOINT_TIME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-public-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-public-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-private-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-private-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-der-200",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-der-409",
+      "expected": "CONFLICT",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-invalid-der",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-response",
+      "expected": "ADD_CHECKPOINT_SIGNATURE",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-409",
+      "expected": "ADD_CHECKPOINT_CONFLICT_BODY",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-url",
+      "expected": "ADD_CHECKPOINT_HTTP_URL",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-time",
+      "expected": "ADD_CHECKPOINT_TIME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-name-before-key",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/http-key-snapshot.json"
     }
   ]
 }

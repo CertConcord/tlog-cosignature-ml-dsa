@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {createHash,createPrivateKey,createPublicKey} from 'node:crypto';
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import test from 'node:test';
+import {postSignSubtree} from './client.mjs';
+import {postAddCheckpoint} from './add-checkpoint-client.mjs';
+
+const read=path=>readFileSync(new URL(path,import.meta.url));
+const vector=JSON.parse(read('../vectors/http-key-snapshot.json'));
+const live=JSON.parse(read('../vectors/subtree-live-sign.json'));
+const sourceHash=data=>createHash('sha256').update(data).digest('hex');
+for(const source of vector.sources)assert.equal(sourceHash(read('../'+source.path)),source.sha256);
+assert.equal(sourceHash(Buffer.from(live.witness.pkcs8Hex,'hex')),vector.witness.privatePkcs8Sha256);
+const bytes=item=>{
+  const result=Buffer.from(item.utf8Hex,'hex');
+  assert.equal(result.length,item.bytes);
+  assert.equal(sourceHash(result),item.sha256);
+  return result;
+};
+for(const group of Object.values(vector.wires))
+  for(const item of Object.values(group))if(item && typeof item==='object' && 'utf8Hex' in item)bytes(item);
+
+function keyFor(kind) {
+  const spki=Buffer.from(vector.witness.spkiHex,'hex');
+  if(kind==='public')return createPublicKey({key:spki,format:'der',type:'spki'});
+  if(kind==='private')return createPrivateKey({key:Buffer.from(live.witness.pkcs8Hex,'hex'),format:'der',type:'pkcs8'});
+  if(kind==='der')return {key:spki,format:'der',type:'spki'};
+  if(kind==='invalidDer')return {key:spki.subarray(0,-1),format:'der',type:'spki'};
+  if(kind==='legacy44')return createPublicKey({key:Buffer.from(vector.witness.legacy44SpkiHex,'hex'),format:'der',type:'spki'});
+  throw new Error(kind);
+}
+
+for(const item of vector.cases)test(`HTTP key snapshot: ${item.id}`,async()=>{
+  const key=keyFor(item.key);
+  const witness={name:item.name??vector.witness.name,publicKey:key,at:item.at??vector.witness.at};
+  const group=vector.wires[item.client];
+  const request=bytes(group[item.request??'request']);
+  const response=bytes(group[item.response??'valid']);
+  const seen=[];
+  const server=createServer(async(req,res)=>{
+    const parts=[];
+    for await(const part of req)parts.push(part);
+    seen.push({method:req.method,path:req.url,body:Buffer.concat(parts)});
+    if(item.mutation==='prototype-after-post')Object.setPrototypeOf(key,Object.prototype);
+    const status=item.response==='conflict'||item.response==='badConflict'?409:200;
+    res.writeHead(status,status===409?{'content-type':'text/x.tlog.size'}:{});
+    res.end(response);
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try {
+    const prefix=item.prefix==='bad'
+      ?'http://user@127.0.0.1/witness'
+      :`http://127.0.0.1:${server.address().port}/witness`;
+    const call=()=>item.client==='sign'
+      ?postSignSubtree(prefix,request.toString('utf8'),witness)
+      :postAddCheckpoint(prefix,request.toString('utf8'),witness);
+    if(item.expected==='VALID'){
+      const result=await call();
+      if(item.client==='sign')assert.deepEqual(result,Buffer.from(response.toString('ascii').trimEnd(),'base64'));
+      else {
+        assert.equal(result.status,200);
+        assert.equal(result.line,response.toString('utf8'));
+        assert.equal(result.timestamp,BigInt(vector.wires.add.responseTimestamp));
+        assert.equal(result.signature.length,4627);
+      }
+    } else if(item.expected==='CONFLICT'){
+      assert.deepEqual(await call(),{status:409,latestSize:7n});
+    } else await assert.rejects(call,{code:item.expected});
+    assert.equal(seen.length,item.posts);
+    if(item.posts){
+      assert.equal(seen[0].method,'POST');
+      assert.equal(seen[0].path,`/witness/${item.client==='sign'?'sign-subtree':'add-checkpoint'}`);
+      assert.deepEqual(seen[0].body,request);
+    }
+  } finally {
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
