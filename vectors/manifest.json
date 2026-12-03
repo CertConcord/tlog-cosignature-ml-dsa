@@ -73,6 +73,8 @@
     "vectors/http-key-snapshot.json": "ac173f2855eff69c35b6795dbadb0f4db0c02787ed3f7ee7b8eb3bc3f3284445",
     "vectors/server-key-snapshot.json": "e07da0c9a6251f06ecfdb2bf065580579b91a56a389f0cecb6b607579505d7c7",
     "vectors/selected-key-snapshot.json": "023721f0351f6c5244c6ad28625f2204921c3883487cdccd0149a813bc1af033",
-    "vectors/consistency-zero-root.json": "054a81ab8c740c6ef8d7d48e809bf732d8cbb124d869202cda7e3cf7597b5c6a"
+    "vectors/consistency-zero-root.json": "054a81ab8c740c6ef8d7d48e809bf732d8cbb124d869202cda7e3cf7597b5c6a",
+    "vectors/candidate-container.json": "779e23141dd4c16af4848312f10fa7caf8d001c45f1ce27f455e18e73bb9cb5a",
+    "vectors/key-hint-collision.json": "d734eb2ec8127f04c766fe15a504f30ec84928ba66bf057ea774f3fa14b4b3f3"
   }
 }
