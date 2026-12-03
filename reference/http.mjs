@@ -1,6 +1,6 @@
 import { types as utilTypes } from 'node:util';
 import { subtreeInput, verifyCosignature } from './extension.mjs';
-import { encodeSubtreeResponse, parseSubtreeRequest, parseSubtreeResponse, verifySubtreeRequest } from './transport.mjs';
+import { encodeSubtreeResponse, parseSubtreeRequest, parseSubtreeResponse, verifySubtreeRequestForHttp } from './transport.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
 const empty = status => ({ status, body: '' });
@@ -49,9 +49,10 @@ export function processSignSubtree(requestText, settings) {
     throw error;
   }
 
-  let request;
+  let request, admittedKey;
   try {
-    request = verifySubtreeRequest(requestText, { name, publicKey, at, maxFutureSkew });
+    ({ request, publicKey: admittedKey } = verifySubtreeRequestForHttp(requestText,
+      { name, publicKey, at, maxFutureSkew }));
   } catch (error) {
     if (error?.code === 'SUBTREE_PROOF') return empty(422);
     if (['SUBTREE_WITNESS_KEY', 'CHECKPOINT_SIGNATURE', 'CHECKPOINT_FUTURE', 'CHECKPOINT_TIMESTAMP_ZERO'].includes(error?.code)) return empty(403);
@@ -66,6 +67,6 @@ export function processSignSubtree(requestText, settings) {
     root: request.root, timestamp: 0n };
   const body = encodeSubtreeResponse(sign(subtreeInput(context)));
   const emittedSignature = parseSubtreeResponse(body);
-  if (!verifyCosignature(context, emittedSignature, publicKey)) throw failure('SUBTREE_SIGNER_SIGNATURE');
+  if (!verifyCosignature(context, emittedSignature, admittedKey)) throw failure('SUBTREE_SIGNER_SIGNATURE');
   return { status: 200, body };
 }
