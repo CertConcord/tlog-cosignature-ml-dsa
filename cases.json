@@ -2861,6 +2861,46 @@
       "id": "direct-key-hint-symmetric",
       "expected": "NOTE_KEY_SCHEME",
       "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-config-der-valid",
+      "expected": "VALID",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-native-public",
+      "expected": "VALID",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-native-private",
+      "expected": "VALID",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-der-truncated",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-der-wrong-tag",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-der-empty",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-name-first",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
     }
   ]
 }
