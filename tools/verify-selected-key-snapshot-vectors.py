@@ -1,4 +1,4 @@
-"""Rebuild the selected key's bytes and independently verify the stored signature."""
+"""Compare stored source SPKI and hint bytes, then verify the stored signature."""
 
 import hashlib
 import json
