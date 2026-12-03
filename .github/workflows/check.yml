@@ -13,6 +13,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: python3 tools/verify-consistency-zero-root-vectors.py
+      - run: python3 tools/verify-candidate-container-vectors.py
       - run: python3 tools/verify-key-candidate-accessor-vectors.py
       - run: python3 tools/verify-candidate-array-vectors.py
       - run: python3 tools/verify-candidate-record-vectors.py
@@ -42,6 +43,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-http-key-snapshot-vectors.py
       - run: .venv-cross/bin/python tools/verify-server-key-snapshot-vectors.py
       - run: .venv-cross/bin/python tools/verify-selected-key-snapshot-vectors.py
+      - run: .venv-cross/bin/python tools/verify-key-hint-collision-vectors.py
       - run: .venv-cross/bin/python tools/verify-native-span-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-cross-runtime-checkpoint-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-python-http-vectors.py

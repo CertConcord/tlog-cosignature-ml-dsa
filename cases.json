@@ -3266,6 +3266,51 @@
       "id": "consistency-one-mismatched-root",
       "expected": "INVALID",
       "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "candidate-container-ordinary",
+      "expected": "VALID",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "candidate-container-legacy44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "candidate-container-active-proxy",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "candidate-container-revoked-proxy",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "key-hint-collision-first-only",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-second-only",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-first-second",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-second-first",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-first-with-legacy44",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-collision.json"
     }
   ]
 }

@@ -83,7 +83,7 @@ export function mlDsa87KeyID(name,key) {
 export function selectMlDsa87Key(name,keyHint,candidates) {
   text(name);
   requireValue(!utilTypes.isProxy(keyHint)&&Buffer.isBuffer(keyHint)&&utilTypes.isUint8Array(keyHint)&&Reflect.apply(nativeByteLength,keyHint,[])===4,'NOTE_KEY_ID');
-  requireValue(Array.isArray(candidates)&&!utilTypes.isProxy(candidates),'NOTE_KEY_CANDIDATES');
+  requireValue(!utilTypes.isProxy(candidates)&&Array.isArray(candidates),'NOTE_KEY_CANDIDATES');
   const admittedHint=copyNativeSpan(keyHint,4,'NOTE_KEY_ID');
   const count=candidates.length;
   requireValue(count<=64,'NOTE_KEY_CANDIDATES');

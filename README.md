@@ -2,6 +2,8 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
+**Draft 36.** The experimental key selector rejects active and revoked candidate-array proxies as `NOTE_KEY_CANDIDATES` before calling `Array.isArray`. Four source-linked container cases preserve ordinary ML-DSA-87 selection, the ML-DSA-44 boundary and both proxy rejections. Five additional cases freeze two distinct 2,614-byte ML-DSA-87 SPKIs with the same four-byte hint: either key alone selects, both orders reject ambiguity, and a mixed ML-DSA-44 registry still selects the matching ML-DSA-87 key. A stored 103-byte input and 4,627-byte signature verify only under the signing key. Node replays selection and verification; independent Python recomputes SPKI hashes and hints, verifies the stored signature, and checks case descriptors.
+
 **Draft 35.** The exported `verifyConsistency` helper now requires the RFC 6962 SHA-256 empty-tree root for a zero-size old tree and for both roots of a zero-to-zero comparison. Its private canonical digest and captured native byte comparison are unaffected if a caller changes the exported reference Buffer or a root instance's `equals` method. Nine exact-byte cases include valid empty and one-leaf transitions, wrong old and new roots, a nonempty proof, and a distinct nonzero new root whose authenticity remains the caller's checkpoint responsibility. Node checks the helper and its existing nonzero proofs; independent Python recomputes the empty and leaf hashes and the case expectations.
 
 **Draft 34.**
@@ -39,6 +41,8 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-add-state-root-vectors.py
     python3 tools/verify-key-candidate-accessor-vectors.py
     python3 tools/verify-selected-key-snapshot-vectors.py
+    python3 tools/verify-candidate-container-vectors.py
+    python3 tools/verify-key-hint-collision-vectors.py
     python3 tools/verify-candidate-array-vectors.py
     python3 tools/verify-candidate-record-vectors.py
     python3 tools/verify-keyobject-boundary-vectors.py
