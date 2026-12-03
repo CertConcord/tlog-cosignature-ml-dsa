@@ -40,9 +40,12 @@ export async function postSignSubtree(prefix, requestText, witness, { signal } =
   const target = endpoint(prefix);
   const { name, publicKey, at, maxFutureSkew } = witness;
   const admitted = { name, publicKey, at, maxFutureSkew };
-  verifySubtreeRequest(requestText, admitted);
-  const stableWitness = { ...admitted, publicKey: admitMlDsa87PublicKey(publicKey) };
-  verifySubtreeRequest(requestText, stableWitness);
+  let capturedKey;
+  verifySubtreeRequest(requestText, admitted, key => {
+    capturedKey = admitMlDsa87PublicKey(key);
+    return capturedKey;
+  });
+  const stableWitness = { ...admitted, publicKey: capturedKey };
   const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'),
     redirect: 'manual', signal });
   if (response.status !== 200) {

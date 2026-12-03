@@ -52,9 +52,13 @@ hint = hashlib.sha256((b"certconcord/tlog-ml-dsa-87/v1\n"
                        + vector["witness"]["name"].encode("utf-8") + b"\n"
                        + bytes.fromhex(vector["witness"]["spkiHex"]))).digest()[:4]
 assert hint == bytes.fromhex(live["witness"]["keyIDHex"])
+other_spki = bytes.fromhex(vector["witness"]["otherSpkiHex"])
+assert other_spki == bytes.fromhex(vector["witness"]["spkiHex"])[:-1] + bytes([bytes.fromhex(vector["witness"]["spkiHex"])[-1] ^ 1])
+assert hashlib.sha256(b"certconcord/tlog-ml-dsa-87/v1\n" + vector["witness"]["name"].encode("utf-8") + b"\n" + other_spki).digest()[:4] != hint
 
 sign = vector["wires"]["sign"]
 sign_request, sign_response = wire(sign["request"]), wire(sign["valid"])
+assert wire(sign["malformed"]) == b"invalid\n"
 assert sign_request == bytes.fromhex(live["request"]["utf8Hex"])
 assert sign_response == bytes.fromhex(live["frozenResponse"]["utf8Hex"])
 assert sign_request.endswith(bytes.fromhex(live["checkpoint"]["note"]["utf8Hex"]))
@@ -111,12 +115,12 @@ wrong_payload = base64.b64decode(wrong_response[len(prefix):-1], validate=True)
 assert wrong_payload != payload
 rejects(public, message, wrong_payload[12:])
 
-assert len(vector["cases"]) == 22
-assert len({case["id"] for case in vector["cases"]}) == 22
+assert len(vector["cases"]) == 25
+assert len({case["id"] for case in vector["cases"]}) == 25
 for case in vector["cases"]:
     assert case["posts"] in (0, 1)
     assert case["expected"] in ("VALID", "CONFLICT", "NOTE_KEY_SCHEME", "SUBTREE_SIGNATURE",
                                  "SUBTREE_HTTP_URL", "CHECKPOINT_TIME", "ADD_CHECKPOINT_SIGNATURE",
                                  "ADD_CHECKPOINT_CONFLICT_BODY", "ADD_CHECKPOINT_HTTP_URL",
-                                 "ADD_CHECKPOINT_TIME", "SUBTREE_NAME")
-print("Verified 22 HTTP case expectations, both original requests, valid and invalid ML-DSA-87 signatures, and 409 bodies")
+                                 "ADD_CHECKPOINT_TIME", "SUBTREE_NAME", "SUBTREE_WITNESS_KEY", "SUBTREE_REQUEST")
+print("Verified source-linked request and response bytes, reconstructed signing inputs, stored valid and altered ML-DSA-87 signatures, and 409 bodies; checked 25 case IDs and field domains")

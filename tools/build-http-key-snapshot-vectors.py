@@ -34,6 +34,8 @@ add_response = bytes.fromhex(add_valid["responseUtf8Hex"])
 add_bad_response = bytes.fromhex(add_other["responseUtf8Hex"])
 stale_request = bytes.fromhex(add_stale["wireUtf8Hex"])
 add_payload = base64.b64decode(add_response.split(b" ", 2)[2].strip(), validate=True)
+other_spki = bytearray.fromhex(live["witness"]["spkiHex"])
+other_spki[-1] ^= 1
 assert len(sign_response) == 6173 and len(add_response) == 6218
 assert sign_request == bytes.fromhex(live["request"]["utf8Hex"])
 assert hashlib.sha256(add_request).hexdigest() == add_valid["wireSha256"]
@@ -43,10 +45,13 @@ cases = [
     {"id": "sign-private-stable", "client": "sign", "key": "private", "expected": "VALID", "posts": 1},
     {"id": "sign-private-inflight", "client": "sign", "key": "private", "mutation": "prototype-after-post", "expected": "VALID", "posts": 1},
     {"id": "sign-der-before-send", "client": "sign", "key": "der", "expected": "NOTE_KEY_SCHEME", "posts": 0},
+    {"id": "sign-der-other-hint", "client": "sign", "key": "otherDer", "expected": "SUBTREE_WITNESS_KEY", "posts": 0},
     {"id": "sign-legacy44-before-send", "client": "sign", "key": "legacy44", "expected": "NOTE_KEY_SCHEME", "posts": 0},
     {"id": "sign-bad-response", "client": "sign", "key": "public", "response": "bad", "expected": "SUBTREE_SIGNATURE", "posts": 1},
     {"id": "sign-bad-url", "client": "sign", "key": "public", "prefix": "bad", "expected": "SUBTREE_HTTP_URL", "posts": 0},
     {"id": "sign-bad-time", "client": "sign", "key": "legacy44", "at": -1, "expected": "CHECKPOINT_TIME", "posts": 0},
+    {"id": "sign-name-before-key", "client": "sign", "key": "legacy44", "name": "", "expected": "SUBTREE_WITNESS_KEY", "posts": 0},
+    {"id": "sign-request-before-time", "client": "sign", "key": "legacy44", "request": "malformed", "at": -1, "expected": "SUBTREE_REQUEST", "posts": 0},
     {"id": "add-public-stable", "client": "add", "key": "public", "expected": "VALID", "posts": 1},
     {"id": "add-public-inflight", "client": "add", "key": "public", "mutation": "prototype-after-post", "expected": "VALID", "posts": 1},
     {"id": "add-private-stable", "client": "add", "key": "private", "expected": "VALID", "posts": 1},
@@ -67,10 +72,11 @@ vector = {
     "sources": [live_ref, add_ref, monitor_ref],
     "witness": {"name": live["witness"]["name"], "at": live["witness"]["at"],
                 "spkiHex": live["witness"]["spkiHex"],
+                "otherSpkiHex": other_spki.hex(),
                 "privatePkcs8Sha256": hashlib.sha256(bytes.fromhex(live["witness"]["pkcs8Hex"])).hexdigest(),
                 "legacy44SpkiHex": monitor["mlDsa44SpkiHex"]},
     "wires": {
-        "sign": {"request": wire(sign_request), "valid": wire(sign_response),
+        "sign": {"request": wire(sign_request), "malformed": wire(b"invalid\n"), "valid": wire(sign_response),
                  "bad": wire(sign_bad_response)},
         "add": {"request": wire(add_request), "valid": wire(add_response),
                 "responseTimestamp": int.from_bytes(add_payload[4:12], "big"),

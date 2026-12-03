@@ -3011,6 +3011,21 @@
       "id": "add-name-before-key",
       "expected": "SUBTREE_NAME",
       "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-name-before-key",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-request-before-time",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-der-other-hint",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/http-key-snapshot.json"
     }
   ]
 }

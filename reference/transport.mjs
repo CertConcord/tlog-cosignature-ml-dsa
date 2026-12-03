@@ -197,27 +197,32 @@ export function parseSubtreeRequest(text) {
 
 // Validates a complete request under the configured witness key. The caller
 // still enforces durable witnessed-log state and origin authorization.
-export function verifySubtreeRequest(text, witness) {
+export function verifySubtreeRequest(text, witness, captureKey) {
   const request = parseSubtreeRequest(text);
-  const checkpoint = verifySubtreeCheckpoint(request.checkpoint, witness);
+  const checkpoint = verifySubtreeCheckpoint(request.checkpoint, witness, captureKey);
   requireValue(validSubtreeProof(request, checkpoint), 'SUBTREE_PROOF');
   return request;
 }
 
 // Callers verify subtree consistency separately before signing. This validates
 // the request's one checkpoint signature under the same selected response key.
-export function verifySubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSkew = 30 }) {
+export function verifySubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSkew = 30 }, captureKey) {
   requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'CHECKPOINT_TIME');
   const cp = parseCheckpoint(checkpoint, true);
   requireValue(cp.signatures.length === 1, 'SUBTREE_ONE_WITNESS');
   const selected = cp.signatures[0];
-  requireValue(selected.name === name && same(selected.keyID, mlDsa87KeyID(name, publicKey)), 'SUBTREE_WITNESS_KEY');
+  requireValue(selected.name === name, 'SUBTREE_WITNESS_KEY');
+  if (captureKey) requireValue(c2spNameBytes(name) !== null, 'SUBTREE_NAME');
+  if (captureKey && !utilTypes.isKeyObject(publicKey))
+    requireValue(same(selected.keyID, mlDsa87KeyID(name, publicKey)), 'SUBTREE_WITNESS_KEY');
+  const selectedKey = captureKey ? captureKey(publicKey) : publicKey;
+  requireValue(same(selected.keyID, mlDsa87KeyID(name, selectedKey)), 'SUBTREE_WITNESS_KEY');
   requireValue(selected.signature.length === 8 + 4627, 'CHECKPOINT_SIGNATURE');
   const timestamp = selected.signature.readBigUInt64BE(0);
   // A zero timestamp makes the signed bytes those of a [0, size) subtree cosignature.
   requireValue(timestamp !== 0n, 'CHECKPOINT_TIMESTAMP_ZERO');
   requireValue(timestamp <= BigInt(at) + BigInt(maxFutureSkew), 'CHECKPOINT_FUTURE');
-  requireValue(verifyCosignature({ name, origin: cp.origin, start: 0n, end: cp.size, root: cp.root, timestamp }, selected.signature.subarray(8), publicKey), 'CHECKPOINT_SIGNATURE');
+  requireValue(verifyCosignature({ name, origin: cp.origin, start: 0n, end: cp.size, root: cp.root, timestamp }, selected.signature.subarray(8), selectedKey), 'CHECKPOINT_SIGNATURE');
   return cp;
 }
 export function encodeSubtreeResponse(signature) {

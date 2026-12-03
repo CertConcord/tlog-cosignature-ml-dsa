@@ -26,6 +26,7 @@ function keyFor(kind) {
   if(kind==='public')return createPublicKey({key:spki,format:'der',type:'spki'});
   if(kind==='private')return createPrivateKey({key:Buffer.from(live.witness.pkcs8Hex,'hex'),format:'der',type:'pkcs8'});
   if(kind==='der')return {key:spki,format:'der',type:'spki'};
+  if(kind==='otherDer')return {key:Buffer.from(vector.witness.otherSpkiHex,'hex'),format:'der',type:'spki'};
   if(kind==='invalidDer')return {key:spki.subarray(0,-1),format:'der',type:'spki'};
   if(kind==='legacy44')return createPublicKey({key:Buffer.from(vector.witness.legacy44SpkiHex,'hex'),format:'der',type:'spki'});
   throw new Error(kind);
@@ -74,6 +75,49 @@ for(const item of vector.cases)test(`HTTP key snapshot: ${item.id}`,async()=>{
       assert.deepEqual(seen[0].body,request);
     }
   } finally {
+    await new Promise(resolve=>server.close(resolve));
+  }
+});
+
+test('stable POSTs perform one pre-send subtree preflight and one native witness hint',async()=>{
+  const signRequest=bytes(vector.wires.sign.request).toString('utf8');
+  const addRequest=bytes(vector.wires.add.request).toString('utf8');
+  const proofLine=signRequest.split('\n')[2];
+  assert(proofLine.length>0);
+  const hintDomain='certconcord/tlog-ml-dsa-87/v1\n';
+  const originalFrom=Buffer.from;
+  const originalFetch=globalThis.fetch;
+  let proofReads=0,hintDerivations=0,expectedProof=0,expectedHints=0;
+  const server=createServer(async(req,res)=>{
+    for await(const _ of req){}
+    res.writeHead(200);
+    res.end(bytes(req.url.endsWith('/sign-subtree')?vector.wires.sign.valid:vector.wires.add.valid));
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try {
+    Buffer.from=function(...args){
+      if(args[0]===proofLine&&args[1]==='base64')proofReads++;
+      if(args[0]===hintDomain)hintDerivations++;
+      return Reflect.apply(originalFrom,Buffer,args);
+    };
+    globalThis.fetch=async(...args)=>{
+      assert.equal(proofReads,expectedProof);
+      assert.equal(hintDerivations,expectedHints);
+      return originalFetch(...args);
+    };
+    const prefix=`http://127.0.0.1:${server.address().port}/witness`;
+    const witness={name:vector.witness.name,at:vector.witness.at,publicKey:keyFor('public')};
+    expectedProof=1;expectedHints=1;
+    await postSignSubtree(prefix,signRequest,witness);
+    assert.equal(proofReads,2);
+    assert.equal(hintDerivations,2);
+    proofReads=0;hintDerivations=0;
+    expectedProof=0;expectedHints=1;
+    await postAddCheckpoint(prefix,addRequest,witness);
+    assert.equal(hintDerivations,1);
+  }finally{
+    Buffer.from=originalFrom;
+    globalThis.fetch=originalFetch;
     await new Promise(resolve=>server.close(resolve));
   }
 });
