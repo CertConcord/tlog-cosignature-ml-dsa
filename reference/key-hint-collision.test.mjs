@@ -6,7 +6,7 @@ import {mlDsa87KeyID,selectMlDsa87Key} from './extension.mjs';
 import {assertSelectedKey} from './selected-key-assert.mjs';
 
 const vector=JSON.parse(readFileSync(new URL('../vectors/key-hint-collision.json',import.meta.url)));
-const sourceBytes=readFileSync(new URL('../'+vector.sourceSpkiVector,import.meta.url));
+const sourceBytes=readFileSync(new URL('../'+vector.sourceSignedInputVector,import.meta.url));
 const source=JSON.parse(sourceBytes);
 const discovery=JSON.parse(readFileSync(new URL('../vectors/key-discovery.json',import.meta.url)));
 const name=Buffer.from(vector.nameUtf8Hex,'hex').toString('utf8');
@@ -21,6 +21,7 @@ test('distinct ML-DSA-87 SPKIs share the four-byte hint but not signature author
   assert.equal(createHash('sha256').update(sourceBytes).digest('hex'),vector.sourceSha256);
   assert.equal(vector.profile,source.profile);
   assert.equal(name,Buffer.from(source.nameUtf8Hex,'hex').toString('utf8'));
+  assert.deepEqual(input,Buffer.from(source.signedInputHex,'hex'));
   assert.equal(spki.first.length,2614);
   assert.equal(spki.second.length,2614);
   assert.equal(input.length,103);

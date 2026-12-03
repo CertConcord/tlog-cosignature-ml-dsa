@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "profile": "CERTCONCORD-MLDSA87-SUBTREE-v1",
-  "sourceSpkiVector": "vectors/selected-key-snapshot.json",
+  "sourceSignedInputVector": "vectors/selected-key-snapshot.json",
   "sourceSha256": "023721f0351f6c5244c6ad28625f2204921c3883487cdccd0149a813bc1af033",
   "nameUtf8Hex": "7769746e6573732e6578616d706c65",
   "keyHintHex": "98c1423e",

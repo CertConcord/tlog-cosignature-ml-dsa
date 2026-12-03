@@ -11,7 +11,7 @@ root=Path(__file__).resolve().parent.parent
 raw=(root/'vectors/key-hint-collision.json').read_bytes()
 assert raw.endswith(b'\n') and b'\r' not in raw
 vector=json.loads(raw)
-source_raw=(root/vector['sourceSpkiVector']).read_bytes()
+source_raw=(root/vector['sourceSignedInputVector']).read_bytes()
 assert hashlib.sha256(source_raw).hexdigest()==vector['sourceSha256']
 source=json.loads(source_raw)
 assert vector['profile']==source['profile']
@@ -28,6 +28,7 @@ for spki in keys.values():
     assert derived==hint
 message=bytes.fromhex(vector['signedInputHex'])
 signature=bytes.fromhex(vector['secondSignatureHex'])
+assert message==bytes.fromhex(source['signedInputHex'])
 assert len(message)==103 and len(signature)==ml_dsa_87.SIGNATURE_SIZE==4627
 assert message.startswith(b'subtree/v1\n\0')
 assert message[12]==len(name) and message[13:13+len(name)]==name
