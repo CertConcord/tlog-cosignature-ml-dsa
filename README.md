@@ -2,7 +2,9 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 32.**
+**Draft 33.**
+
+Draft 33 fixes one privately held canonical ML-DSA-87 witness public key for each stateless `/sign-subtree` exchange. The text and raw-byte entries use that key for request authentication and for verifying the signature actually emitted in the response. Changes to the caller's original key object inside `originKnown` or `sign` do not change the admitted exchange. Thirty source-linked cases freeze the original 6,527-byte request and 6,173-byte response, public and private keys, rejected symmetric, Ed25519 and ML-DSA-44 keys, proof and checkpoint failures, unknown origins, and signer output failures. Node checks both entry paths, callback counts and unchanged wire bytes; Python independently reconstructs the 6,527-byte request, compares the 6,173-byte response with its frozen source, and verifies the stored ML-DSA-87 signatures. This is an experimental profile.
 
 Draft 32 captures a privately held canonical ML-DSA-87 public-key copy from either native public or private witness keys before each HTTP POST. The subtree client validates its request once before sending; its experimental hint and successful response verification use that copy even if the caller changes the original key object's prototype in flight. The add-checkpoint client derives its native-key hint once from the same copy. Importable DER configuration is rejected before a subtree POST after the selected checkpoint's time checks; for add-checkpoint it supplies a hint and permits a 409 size response, while a 200 signature cannot be authenticated from that configuration. Twenty-six real loopback cases freeze separate 6,527-byte subtree and 432-byte add-checkpoint requests with their respective 6,173-byte and 6,218-byte responses, error cases and ML-DSA-44 boundaries. Python compares source-linked bytes and verifies the stored ML-DSA-87 signatures; Node checks HTTP behavior and request counts.
 
