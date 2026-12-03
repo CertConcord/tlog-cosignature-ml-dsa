@@ -1,6 +1,6 @@
 {
   "name": "@certconcord/tlog-cosignature-ml-dsa",
-  "version": "0.30.0-draft.30",
+  "version": "0.31.0-draft.31",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
