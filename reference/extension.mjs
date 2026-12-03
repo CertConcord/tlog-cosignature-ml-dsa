@@ -30,7 +30,7 @@ const hintFromSpki=(name,spki) => createHash('sha256').update(Buffer.concat([
   Buffer.from('certconcord/tlog-ml-dsa-87/v1\n'),Buffer.from(name+'\n'),spki,
 ])).digest().subarray(0,4);
 const publicKeyFacts=(key,code) => {
-  requireValue(!utilTypes.isProxy(key)&&key instanceof KeyObject,code);
+  requireValue(!utilTypes.isProxy(key)&&utilTypes.isKeyObject(key),code);
   requireValue(Reflect.apply(keyRoleGetter,key,[])==='public',code);
   requireValue(Object.getPrototypeOf(key)===nativePublicPrototype,code);
   const isolated=structuredClone(key);
@@ -63,7 +63,9 @@ const text = s => {const b=c2spNameBytes(s);requireValue(b!==null,'SUBTREE_NAME'
 export function mlDsa87KeyID(name,key) {
   text(name);
   requireValue(!utilTypes.isProxy(key),'NOTE_KEY_SCHEME');
-  const publicKey=key instanceof KeyObject&&Reflect.apply(keyRoleGetter,key,[])==='public'?key:createPublicKey(key instanceof KeyObject?structuredClone(key):key);
+  requireValue(!(key instanceof KeyObject)||utilTypes.isKeyObject(key),'NOTE_KEY_SCHEME');
+  const nativeKey=utilTypes.isKeyObject(key);
+  const publicKey=nativeKey&&Reflect.apply(keyRoleGetter,key,[])==='public'?key:createPublicKey(nativeKey?structuredClone(key):key);
   const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
   requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
   return hintFromSpki(name,facts.spki);

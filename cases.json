@@ -2811,6 +2811,51 @@
       "id": "monitor-witness-preflight-held-prototype-change",
       "expected": "VALID",
       "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "direct-key-hint-public",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-private",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-der-config",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-prototype-only",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-invalid-name-first",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-log-key-public",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-log-key-prototype-only",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-log-key-wrong-algorithm",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/direct-key-brand.json"
     }
   ]
 }

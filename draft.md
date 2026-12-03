@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 29
+# ML-DSA-87 Transparency Cosignatures — draft 30
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -25,6 +25,8 @@ The exact LF characters and DER SPKI are part of that input. This experimental k
 The short hint only selects candidates from already trusted keys. It is not a collision-resistant certificate identity or authority decision. The verifier checks the actual name, key, algorithm and complete signature; ambiguous matches cannot silently select a different authority.
 
 The reference assumes the shared native Node `KeyObject` prototypes remain stable during each operation. It captures the native role, algorithm and public export methods when the module loads, isolates the supplied public key's own properties with `structuredClone` before DER export, then reparses that SPKI as the verifier's public key. Own instance properties named `type`, `asymmetricKeyType`, `export` or `context` cannot change a successfully derived algorithm, hint or empty signature context. A later edit to a shared prototype can interrupt DER export or selection; normal completion is not promised under that runtime-wide mutation. A successful DER export still supplies bytes from the native key material for reparsing. A proxy or altered key prototype fails the public-key selection boundary. Direct verification also accepts an ordinary private ML-DSA-87 `KeyObject` by deriving its public key first. The KeyObject-boundary vectors pin the ML-DSA-87 and ML-DSA-44 SPKI hashes, name bytes, four-byte hints, signed input hashes and signature hash, with accepted and rejected shadow cases. This does not change published ML-DSA-44 key identification.
+
+The direct experimental key-hint and Ed25519 log-key snapshot helpers require a native `KeyObject` before reading its role. An object that only inherits the public-key prototype fails as `NOTE_KEY_SCHEME` or `MONITOR_POLICY` respectively. The key-hint helper retains its name-first error order, native public and private ML-DSA-87 keys and parseable DER configuration objects. The log helper retains the canonical public Ed25519 SPKI. The direct-key-brand vectors bind these outcomes to the original name, both full SPKIs and the four-byte experimental hint; an ML-DSA-44 key is still rejected by the experimental hint helper.
 
 The public key-hint, candidate-selection and direct-verification entry points reject a revoked `KeyObject` proxy before JavaScript's `instanceof` can raise a native `TypeError`. The key-hint and direct-verification entries use `NOTE_KEY_SCHEME`; candidate selection uses `NOTE_KEY_CANDIDATES`. The revoked-KeyObject vectors pin the same admitted ML-DSA-87 SPKI, four-byte hint, 103-byte signed input and 4,627-byte signature for three ordinary successes and three rejected wrappers. This error classification grants no key authority and does not alter ML-DSA-44 identification.
 
