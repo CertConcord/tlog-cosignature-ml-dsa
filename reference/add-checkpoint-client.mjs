@@ -1,5 +1,7 @@
 import { parseAddCheckpointRequest } from './add-checkpoint.mjs';
-import { mlDsa87KeyID, verifyCosignature } from './extension.mjs';
+import { types as utilTypes } from 'node:util';
+import { admitMlDsa87PublicKey, mlDsa87KeyID, verifyCosignature } from './extension.mjs';
+import { c2spNameBytes } from './name.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const maxResponseBytes = 65536;
@@ -43,7 +45,9 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
   if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
     throw failure('ADD_CHECKPOINT_TIME');
   const { checkpoint } = parseAddCheckpointRequest(requestText);
-  const hint = mlDsa87KeyID(name, publicKey);
+  if (c2spNameBytes(name) === null) throw failure('SUBTREE_NAME');
+  const verificationKey = utilTypes.isKeyObject(publicKey) ? admitMlDsa87PublicKey(publicKey) : undefined;
+  const hint = mlDsa87KeyID(name, verificationKey ?? publicKey);
   const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'), redirect: 'manual', signal });
   if (response.status === 409) {
     const type = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
@@ -78,6 +82,6 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
   if (timestamp > BigInt(at) + BigInt(maxFutureSkew)) throw failure('ADD_CHECKPOINT_RESPONSE_TIME');
   const signature = Buffer.from(selected.payload.subarray(12));
   const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
-  if (!verifyCosignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNATURE');
+  if (!verifyCosignature(context, signature, verificationKey)) throw failure('ADD_CHECKPOINT_SIGNATURE');
   return { status: 200, line: selected.line, timestamp, signature };
 }

@@ -2,7 +2,9 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 31.**
+**Draft 32.**
+
+Draft 32 captures a privately held canonical ML-DSA-87 public-key copy from either native public or private witness keys before each HTTP POST. The subtree client validates its request once before sending; its experimental hint and successful response verification use that copy even if the caller changes the original key object's prototype in flight. The add-checkpoint client derives its native-key hint once from the same copy. Importable DER configuration is rejected before a subtree POST after the selected checkpoint's time checks; for add-checkpoint it supplies a hint and permits a 409 size response, while a 200 signature cannot be authenticated from that configuration. Twenty-six real loopback cases freeze separate 6,527-byte subtree and 432-byte add-checkpoint requests with their respective 6,173-byte and 6,218-byte responses, error cases and ML-DSA-44 boundaries. Python compares source-linked bytes and verifies the stored ML-DSA-87 signatures; Node checks HTTP behavior and request counts.
 
 Draft 31 maps failures to import a direct ML-DSA-87 key-hint configuration to `NOTE_KEY_SCHEME` at the import boundary. Eight cases freeze five complete DER byte samples: valid ML-DSA-87, truncated, wrong-tag, empty and ML-DSA-44. The valid DER configuration and native public or private keys retain the four-byte experimental hint `102eee2f`; an invalid name still fails before key import. Independent Python verification reconstructs each sample and the hint from source bytes.
 
