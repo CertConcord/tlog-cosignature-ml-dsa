@@ -6,9 +6,10 @@ export const maxConsistencyProofHashes = 63;
 // Keep verification independent of the publicly mutable reference bytes.
 const canonicalEmptyTreeHash = createHash('sha256').digest();
 export const emptyTreeHash = Buffer.from(canonicalEmptyTreeHash);
+const nativeEquals = Buffer.prototype.equals;
 const nodeHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
 const isHash = value => Buffer.isBuffer(value) && value.length === 32;
-const same = (a, b) => a.equals(b);
+const same = (a, b) => Reflect.apply(nativeEquals, a, [b]);
 
 export function verifyConsistency(oldSize, newSize, oldRoot, newRoot, proof) {
   if (typeof oldSize !== 'bigint' || typeof newSize !== 'bigint' || oldSize < 0n || oldSize > newSize) return false;

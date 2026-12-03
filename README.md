@@ -2,7 +2,7 @@
 
 An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction, with an explicit experimental key identifier and reproducible signature vectors.
 
-**Draft 35.** The exported `verifyConsistency` helper now requires the RFC 6962 SHA-256 empty-tree root for a zero-size old tree and for both roots of a zero-to-zero comparison. Its private canonical digest is unaffected if a caller changes the exported reference Buffer. Nine exact-byte cases include valid empty and one-leaf transitions, wrong old and new roots, a nonempty proof, and a distinct nonzero new root whose authenticity remains the caller's checkpoint responsibility. Node checks the helper and its existing nonzero proofs; independent Python recomputes the empty and leaf hashes and the case expectations. The stateless add-checkpoint adapter already admitted canonical zero roots; its request and response bytes remain unchanged.
+**Draft 35.** The exported `verifyConsistency` helper now requires the RFC 6962 SHA-256 empty-tree root for a zero-size old tree and for both roots of a zero-to-zero comparison. Its private canonical digest and captured native byte comparison are unaffected if a caller changes the exported reference Buffer or a root instance's `equals` method. Nine exact-byte cases include valid empty and one-leaf transitions, wrong old and new roots, a nonempty proof, and a distinct nonzero new root whose authenticity remains the caller's checkpoint responsibility. Node checks the helper and its existing nonzero proofs; independent Python recomputes the empty and leaf hashes and the case expectations.
 
 **Draft 34.**
 

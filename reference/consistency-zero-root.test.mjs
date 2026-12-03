@@ -37,3 +37,18 @@ test('mutating the exported reference hash cannot change verification', () => {
     saved.copy(emptyTreeHash);
   }
 });
+
+test('root instance equality methods cannot change zero-root results or later calls', () => {
+  const canonical = bytes(vector.canonicalEmptyRootHex);
+  const wrong = bytes(vector.wrongRootHex);
+  let equalityCalls = 0;
+  Object.defineProperty(canonical, 'equals', {value() {equalityCalls++; throw new Error('instance method called');}});
+  Object.defineProperty(wrong, 'equals', {value() {equalityCalls++; return true;}});
+  assert.equal(verifyConsistency(0n, 0n, canonical, canonical, []), true);
+  assert.equal(verifyConsistency(0n, 0n, wrong, canonical, []), false);
+  assert.equal(verifyConsistency(0n, 0n, canonical, wrong, []), false);
+  assert.equal(verifyConsistency(0n, 1n, wrong, bytes(vector.leafHashHex), []), false);
+  assert.equal(equalityCalls, 0);
+  assert.equal(verify(vector.cases.find(item => item.id === 'consistency-zero-empty')), true);
+  assert.equal(verify(vector.cases.find(item => item.id === 'consistency-zero-wrong-old-growth')), false);
+});
