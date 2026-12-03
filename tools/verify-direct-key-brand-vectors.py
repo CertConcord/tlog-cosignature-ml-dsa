@@ -36,6 +36,7 @@ expected = {
     "direct-key-hint-private": ("hint", "witness-private", "VALID"),
     "direct-key-hint-der-config": ("hint", "witness-der-config", "VALID"),
     "direct-key-hint-prototype-only": ("hint", "witness-prototype-only", "NOTE_KEY_SCHEME"),
+    "direct-key-hint-symmetric": ("hint", "symmetric", "NOTE_KEY_SCHEME"),
     "direct-key-hint-invalid-name-first": ("hint", "witness-prototype-only", "SUBTREE_NAME"),
     "direct-key-hint-legacy44": ("hint", "ml-dsa-44", "NOTE_KEY_SCHEME"),
     "direct-log-key-public": ("log", "log-public", "VALID"),

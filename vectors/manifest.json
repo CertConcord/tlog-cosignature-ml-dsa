@@ -68,6 +68,6 @@
     "vectors/add-witness-preflight.json": "34d06a89b7f2c0ca5740194cc1f0e303e21ef2e622334e5ee7bcd321ef02876c",
     "vectors/log-key-collision.json": "34a131eb65df59eb1ada26610ad05e50726b58544b63aacc04e1d6d88468f0c4",
     "vectors/monitor-witness-preflight.json": "5b00a279ad1684a6b10b05ced08847bb1e8a4febf671cc7445695510cb0bbb18",
-    "vectors/direct-key-brand.json": "f8d8c820818ff6d45d071a7f67332cf75ad2194bbd38bc2bd312a39478776576"
+    "vectors/direct-key-brand.json": "6e55dc2accada780a2324071619138ad6f07ae8a4f3df9cb9d339f03a9686f2d"
   }
 }

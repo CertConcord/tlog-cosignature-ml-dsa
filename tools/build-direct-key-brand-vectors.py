@@ -26,6 +26,7 @@ cases = [
     {"id": "direct-key-hint-private", "operation": "hint", "key": "witness-private", "expected": "VALID"},
     {"id": "direct-key-hint-der-config", "operation": "hint", "key": "witness-der-config", "expected": "VALID"},
     {"id": "direct-key-hint-prototype-only", "operation": "hint", "key": "witness-prototype-only", "expected": "NOTE_KEY_SCHEME"},
+    {"id": "direct-key-hint-symmetric", "operation": "hint", "key": "symmetric", "expected": "NOTE_KEY_SCHEME"},
     {"id": "direct-key-hint-invalid-name-first", "operation": "hint", "key": "witness-prototype-only", "name": "", "expected": "SUBTREE_NAME"},
     {"id": "direct-key-hint-legacy44", "operation": "hint", "key": "ml-dsa-44", "expected": "NOTE_KEY_SCHEME"},
     {"id": "direct-log-key-public", "operation": "log", "key": "log-public", "expected": "VALID"},

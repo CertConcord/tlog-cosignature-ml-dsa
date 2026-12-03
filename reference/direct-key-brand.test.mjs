@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createPrivateKey,createPublicKey,KeyObject} from 'node:crypto';
+import {createPrivateKey,createPublicKey,createSecretKey,KeyObject} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {mlDsa87KeyID,snapshotEd25519LogKey} from './extension.mjs';
@@ -18,6 +18,7 @@ function key(kind) {
   if(kind==='witness-der-config')return {key:witnessSpki,format:'der',type:'spki'};
   if(kind==='witness-prototype-only')return Object.create(Object.getPrototypeOf(publicKey(witnessSpki)));
   if(kind==='ml-dsa-44')return publicKey(Buffer.from(monitor.mlDsa44SpkiHex,'hex'));
+  if(kind==='symmetric')return createSecretKey(Buffer.alloc(32,0x42));
   if(kind==='log-public')return publicKey(logSpki);
   if(kind==='log-prototype-only')return Object.create(Object.getPrototypeOf(publicKey(logSpki)));
   throw new Error(kind);

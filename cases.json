@@ -2856,6 +2856,11 @@
       "id": "direct-log-key-wrong-algorithm",
       "expected": "MONITOR_POLICY",
       "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-key-brand.json"
     }
   ]
 }

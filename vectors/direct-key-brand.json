@@ -49,6 +49,12 @@
       "expected": "NOTE_KEY_SCHEME"
     },
     {
+      "id": "direct-key-hint-symmetric",
+      "operation": "hint",
+      "key": "symmetric",
+      "expected": "NOTE_KEY_SCHEME"
+    },
+    {
       "id": "direct-key-hint-invalid-name-first",
       "operation": "hint",
       "key": "witness-prototype-only",

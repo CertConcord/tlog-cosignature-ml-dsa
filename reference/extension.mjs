@@ -65,7 +65,9 @@ export function mlDsa87KeyID(name,key) {
   requireValue(!utilTypes.isProxy(key),'NOTE_KEY_SCHEME');
   requireValue(!(key instanceof KeyObject)||utilTypes.isKeyObject(key),'NOTE_KEY_SCHEME');
   const nativeKey=utilTypes.isKeyObject(key);
-  const publicKey=nativeKey&&Reflect.apply(keyRoleGetter,key,[])==='public'?key:createPublicKey(nativeKey?structuredClone(key):key);
+  const role=nativeKey?Reflect.apply(keyRoleGetter,key,[]):undefined;
+  requireValue(!nativeKey||role==='public'||role==='private','NOTE_KEY_SCHEME');
+  const publicKey=role==='public'?key:createPublicKey(nativeKey?structuredClone(key):key);
   const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
   requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
   return hintFromSpki(name,facts.spki);
