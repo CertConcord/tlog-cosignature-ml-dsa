@@ -10,10 +10,10 @@ const leaves = leafData.map(leafHash);
 const roots = [treeHash([]), treeHash(leaves.slice(0, 1)), treeHash(leaves)];
 const oneToTwo = consistencyProof(1, leaves);
 assert.equal(oneToTwo.length, 1);
-const entry = (id, oldSize, newSize, proof, proxy, expected) => ({
+const entry = (id, oldSize, newSize, proof, inputMode, expected) => ({
   id, oldSize: String(oldSize), newSize: String(newSize),
   oldRootHex: roots[oldSize].toString('hex'), newRootHex: roots[newSize].toString('hex'),
-  proofHex: proof.map(value => value.toString('hex')), proxy, expected,
+  proofHex: proof.map(value => value.toString('hex')), inputMode, expected,
 });
 const vector = {
   schemaVersion: 1,
@@ -32,6 +32,8 @@ const vector = {
     entry('proof-array-revoked-proxy', 1, 2, oneToTwo, 'proofArrayRevoked', 'INVALID'),
     entry('proof-node-active-proxy', 1, 2, oneToTwo, 'proofNodeActive', 'INVALID'),
     entry('proof-node-revoked-proxy', 1, 2, oneToTwo, 'proofNodeRevoked', 'INVALID'),
+    entry('proof-array-sparse', 1, 2, oneToTwo, 'sparseProof', 'INVALID'),
+    entry('proof-node-getter-once', 1, 2, oneToTwo, 'nodeGetterOnce', 'VALID'),
   ],
 };
 writeFileSync(new URL('../vectors/consistency-proxy.json', import.meta.url),

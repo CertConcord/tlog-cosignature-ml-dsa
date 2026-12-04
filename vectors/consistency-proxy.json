@@ -16,7 +16,7 @@
       "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "proofHex": [],
-      "proxy": "none",
+      "inputMode": "none",
       "expected": "VALID"
     },
     {
@@ -26,7 +26,7 @@
       "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "newRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
       "proofHex": [],
-      "proxy": "none",
+      "inputMode": "none",
       "expected": "VALID"
     },
     {
@@ -38,7 +38,7 @@
       "proofHex": [
         "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
       ],
-      "proxy": "none",
+      "inputMode": "none",
       "expected": "VALID"
     },
     {
@@ -48,7 +48,7 @@
       "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
       "newRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
       "proofHex": [],
-      "proxy": "none",
+      "inputMode": "none",
       "expected": "VALID"
     },
     {
@@ -58,7 +58,7 @@
       "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "proofHex": [],
-      "proxy": "oldRootActive",
+      "inputMode": "oldRootActive",
       "expected": "INVALID"
     },
     {
@@ -68,7 +68,7 @@
       "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "proofHex": [],
-      "proxy": "oldRootRevoked",
+      "inputMode": "oldRootRevoked",
       "expected": "INVALID"
     },
     {
@@ -78,7 +78,7 @@
       "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "proofHex": [],
-      "proxy": "newRootActive",
+      "inputMode": "newRootActive",
       "expected": "INVALID"
     },
     {
@@ -88,7 +88,7 @@
       "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "proofHex": [],
-      "proxy": "newRootRevoked",
+      "inputMode": "newRootRevoked",
       "expected": "INVALID"
     },
     {
@@ -100,7 +100,7 @@
       "proofHex": [
         "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
       ],
-      "proxy": "proofArrayActive",
+      "inputMode": "proofArrayActive",
       "expected": "INVALID"
     },
     {
@@ -112,7 +112,7 @@
       "proofHex": [
         "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
       ],
-      "proxy": "proofArrayRevoked",
+      "inputMode": "proofArrayRevoked",
       "expected": "INVALID"
     },
     {
@@ -124,7 +124,7 @@
       "proofHex": [
         "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
       ],
-      "proxy": "proofNodeActive",
+      "inputMode": "proofNodeActive",
       "expected": "INVALID"
     },
     {
@@ -136,8 +136,32 @@
       "proofHex": [
         "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
       ],
-      "proxy": "proofNodeRevoked",
+      "inputMode": "proofNodeRevoked",
       "expected": "INVALID"
+    },
+    {
+      "id": "proof-array-sparse",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "sparseProof",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-node-getter-once",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "nodeGetterOnce",
+      "expected": "VALID"
     }
   ]
 }

@@ -3371,6 +3371,16 @@
       "id": "proof-node-revoked-proxy",
       "expected": "INVALID",
       "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-sparse",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-getter-once",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
     }
   ]
 }

@@ -11,9 +11,9 @@ const wrapped = (value, revoked) => {
   return pair.proxy;
 };
 
-test('consistency proxy vector is LF and has paired ordinary and proxy inputs', () => {
+test('consistency input vector is LF and has paired ordinary and guarded inputs', () => {
   assert(raw.subarray(-1).equals(Buffer.from('\n')) && !raw.includes(13));
-  assert.equal(vector.cases.length, 12);
+  assert.equal(vector.cases.length, 14);
   for (const item of vector.cases) {
     assert.equal(Buffer.from(item.oldRootHex, 'hex').length, 32);
     assert.equal(Buffer.from(item.newRootHex, 'hex').length, 32);
@@ -21,11 +21,12 @@ test('consistency proxy vector is LF and has paired ordinary and proxy inputs', 
   }
 });
 
-for (const item of vector.cases) test('consistency proxy: ' + item.id, () => {
+for (const item of vector.cases) test('consistency input: ' + item.id, () => {
   let oldRoot = Buffer.from(item.oldRootHex, 'hex');
   let newRoot = Buffer.from(item.newRootHex, 'hex');
   let proof = item.proofHex.map(value => Buffer.from(value, 'hex'));
-  switch (item.proxy) {
+  let nodeReads = 0;
+  switch (item.inputMode) {
     case 'oldRootActive': oldRoot = wrapped(oldRoot, false); break;
     case 'oldRootRevoked': oldRoot = wrapped(oldRoot, true); break;
     case 'newRootActive': newRoot = wrapped(newRoot, false); break;
@@ -34,9 +35,19 @@ for (const item of vector.cases) test('consistency proxy: ' + item.id, () => {
     case 'proofArrayRevoked': proof = wrapped(proof, true); break;
     case 'proofNodeActive': proof[0] = wrapped(proof[0], false); break;
     case 'proofNodeRevoked': proof[0] = wrapped(proof[0], true); break;
+    case 'sparseProof': proof = Array(proof.length); break;
+    case 'nodeGetterOnce': {
+      const admitted = proof[0];
+      Object.defineProperty(proof, 0, { get() {
+        nodeReads++;
+        return nodeReads === 1 ? admitted : Buffer.alloc(32);
+      }});
+      break;
+    }
     case 'none': break;
-    default: assert.fail('unrecognized proxy mode');
+    default: assert.fail('unrecognized input mode');
   }
   assert.equal(verifyConsistency(BigInt(item.oldSize), BigInt(item.newSize), oldRoot, newRoot, proof),
     item.expected === 'VALID');
+  if (item.inputMode === 'nodeGetterOnce') assert.equal(nodeReads, 1);
 });

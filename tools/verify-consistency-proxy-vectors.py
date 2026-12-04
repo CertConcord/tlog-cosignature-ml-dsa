@@ -31,15 +31,17 @@ expected = {
     'proof-array-revoked-proxy': (1, 2, [leaves[1]], 'proofArrayRevoked', False),
     'proof-node-active-proxy': (1, 2, [leaves[1]], 'proofNodeActive', False),
     'proof-node-revoked-proxy': (1, 2, [leaves[1]], 'proofNodeRevoked', False),
+    'proof-array-sparse': (1, 2, [leaves[1]], 'sparseProof', False),
+    'proof-node-getter-once': (1, 2, [leaves[1]], 'nodeGetterOnce', True),
 }
 cases = {item['id']: item for item in vector['cases']}
 assert len(cases) == len(vector['cases']) == len(expected)
 for case_id, (old_size, new_size, proof, mode, accepted) in expected.items():
     item = cases[case_id]
-    assert (int(item['oldSize']), int(item['newSize']), item['proxy']) == (old_size, new_size, mode)
+    assert (int(item['oldSize']), int(item['newSize']), item['inputMode']) == (old_size, new_size, mode)
     assert bytes.fromhex(item['oldRootHex']) == roots[old_size]
     assert bytes.fromhex(item['newRootHex']) == roots[new_size]
     assert [bytes.fromhex(value) for value in item['proofHex']] == proof
     assert (item['expected'] == 'VALID') is accepted
 
-print(f'Verified RFC 6962 roots and ordinary proof bytes plus {len(cases)} matrix expectations; Node tests exercise proxies')
+print(f'Verified RFC 6962 roots and ordinary proof bytes plus {len(cases)} matrix expectations; Node tests exercise input modes')
