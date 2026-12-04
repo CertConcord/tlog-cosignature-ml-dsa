@@ -3311,6 +3311,76 @@
       "id": "key-hint-collision-first-with-legacy44",
       "expected": "VALID",
       "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "ordinary-zero-empty",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "ordinary-zero-growth",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "ordinary-one-two",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "ordinary-one-equal",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "old-root-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "old-root-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "new-root-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "new-root-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-sparse",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-getter-once",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
     }
   ]
 }

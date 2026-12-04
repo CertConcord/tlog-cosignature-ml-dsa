@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { types as utilTypes } from 'node:util';
 
 // RFC 6962 Section 2.1.2 Merkle consistency proofs, verified with the
 // RFC 9162 Section 2.1.4.2 procedure, for the tlog-witness add-checkpoint call.
@@ -8,17 +9,23 @@ const canonicalEmptyTreeHash = createHash('sha256').digest();
 export const emptyTreeHash = Buffer.from(canonicalEmptyTreeHash);
 const nativeEquals = Buffer.prototype.equals;
 const nodeHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
-const isHash = value => Buffer.isBuffer(value) && value.length === 32;
+const isHash = value => !utilTypes.isProxy(value) && Buffer.isBuffer(value) && value.length === 32;
 const same = (a, b) => Reflect.apply(nativeEquals, a, [b]);
 
 export function verifyConsistency(oldSize, newSize, oldRoot, newRoot, proof) {
   if (typeof oldSize !== 'bigint' || typeof newSize !== 'bigint' || oldSize < 0n || oldSize > newSize) return false;
-  if (!isHash(oldRoot) || !isHash(newRoot) || !Array.isArray(proof) || proof.length > maxConsistencyProofHashes) return false;
-  if (!proof.every(isHash)) return false;
-  if (oldSize === 0n) return proof.length === 0 && same(oldRoot, canonicalEmptyTreeHash) &&
+  if (!isHash(oldRoot) || !isHash(newRoot) || utilTypes.isProxy(proof) || !Array.isArray(proof) || proof.length > maxConsistencyProofHashes) return false;
+  const nodes = [];
+  for (let index = 0; index < proof.length; index++) {
+    if (!Object.hasOwn(proof, index)) return false;
+    const node = proof[index];
+    if (!isHash(node)) return false;
+    nodes.push(node);
+  }
+  if (oldSize === 0n) return nodes.length === 0 && same(oldRoot, canonicalEmptyTreeHash) &&
     (newSize !== 0n || same(newRoot, canonicalEmptyTreeHash));
-  if (oldSize === newSize) return proof.length === 0 && same(oldRoot, newRoot);
-  const path = (oldSize & (oldSize - 1n)) === 0n ? [oldRoot, ...proof] : [...proof];
+  if (oldSize === newSize) return nodes.length === 0 && same(oldRoot, newRoot);
+  const path = (oldSize & (oldSize - 1n)) === 0n ? [oldRoot, ...nodes] : nodes;
   if (path.length === 0) return false;
   let fn = oldSize - 1n;
   let sn = newSize - 1n;
