@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 36
+# ML-DSA-87 Transparency Cosignatures — draft 37
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -188,6 +188,8 @@ Both HTTP POST clients capture a privately held canonical ML-DSA-87 public-key c
 In the stateless `/sign-subtree` exchange, `processSignSubtree` and `processSignSubtreeBytes` admit the selected native ML-DSA-87 witness key once before calling `originKnown` or `sign`. The same privately held canonical public key authenticates the request and the signature bytes emitted in the 200 response. The raw-byte entry delegates to the text path after strict decoding. The existing parse, checkpoint, proof, origin and signer error order remains in force. Thirty source-linked cases compare the original 6,527-byte request and 6,173-byte response for both entries and both key roles. Callback mutation of the original key, invalid local roles, an unknown origin, invalid proof, invalid checkpoint, malformed request, and invalid or short signer output are independently classified. Node checks behavior and call counts; Python independently reconstructs the 6,527-byte request, compares the 6,173-byte response with its frozen source, and verifies the stored signatures.
 
 The exported `verifyConsistency` helper requires the RFC 6962 SHA-256 empty-tree root whenever the old size is zero. For a zero-to-zero comparison, both roots must be that canonical digest and the proof must be empty. For zero-to-nonzero growth, the proof must also be empty, but the helper cannot authenticate the new root from an empty proof; the caller verifies its signed checkpoint separately. The comparison uses an internal digest and a captured native byte comparison, so mutation of the exported `emptyTreeHash` Buffer or a root instance's `equals` method cannot change verification. Nine fixed root/proof cases include adjacent valid and invalid comparisons. Node checks helper results and existing nonzero proof behavior; Python independently rebuilds the empty and one-leaf digests and checks the case expectations.
+
+The exported `verifyConsistency` helper returns `false` when the old root, new root, proof array or a proof node actually used by verification is an active or revoked JavaScript Proxy. This includes transparent active proof arrays that an earlier draft could accept. The rule concerns the direct boolean helper; `processAddCheckpoint` supplies already parsed proof bytes and a privately admitted state root. Twelve fixed cases pair ordinary zero-tree and nonzero-growth roots and proofs with proxy wrappers around the same bytes. Node checks the proxy results and retains the existing proof-size limit and ordinary proof matrix. Python independently reconstructs the RFC 6962 root and proof bytes and checks the ordinary case expectations; proxy execution is checked by Node.
 
 ## 5. Downgrade and transition
 

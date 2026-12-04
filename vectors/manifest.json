@@ -74,6 +74,7 @@
     "vectors/server-key-snapshot.json": "e07da0c9a6251f06ecfdb2bf065580579b91a56a389f0cecb6b607579505d7c7",
     "vectors/selected-key-snapshot.json": "023721f0351f6c5244c6ad28625f2204921c3883487cdccd0149a813bc1af033",
     "vectors/consistency-zero-root.json": "054a81ab8c740c6ef8d7d48e809bf732d8cbb124d869202cda7e3cf7597b5c6a",
+    "vectors/consistency-proxy.json": "90b8b88d3e8ab6f147bd663cc21803f230ceffb7ccbce810fa4f7d2db6c4a84c",
     "vectors/candidate-container.json": "779e23141dd4c16af4848312f10fa7caf8d001c45f1ce27f455e18e73bb9cb5a",
     "vectors/key-hint-collision.json": "59dcff22d6dadd2c1b2dd77fafd8e9c6637920a312731efe65a6c1d99f84fb76"
   }
