@@ -3381,6 +3381,16 @@
       "id": "proof-node-getter-once",
       "expected": "VALID",
       "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-grows-during-read",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-shrinks-during-read",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
     }
   ]
 }

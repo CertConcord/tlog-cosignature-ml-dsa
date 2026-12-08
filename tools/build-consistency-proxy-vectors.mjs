@@ -34,6 +34,8 @@ const vector = {
     entry('proof-node-revoked-proxy', 1, 2, oneToTwo, 'proofNodeRevoked', 'INVALID'),
     entry('proof-array-sparse', 1, 2, oneToTwo, 'sparseProof', 'INVALID'),
     entry('proof-node-getter-once', 1, 2, oneToTwo, 'nodeGetterOnce', 'VALID'),
+    entry('proof-array-grows-during-read', 1, 2, oneToTwo, 'proofGrowsDuringRead', 'VALID'),
+    entry('proof-array-shrinks-during-read', 1, 2, oneToTwo, 'proofShrinksDuringRead', 'INVALID'),
   ],
 };
 writeFileSync(new URL('../vectors/consistency-proxy.json', import.meta.url),

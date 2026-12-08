@@ -162,6 +162,30 @@
       ],
       "inputMode": "nodeGetterOnce",
       "expected": "VALID"
+    },
+    {
+      "id": "proof-array-grows-during-read",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofGrowsDuringRead",
+      "expected": "VALID"
+    },
+    {
+      "id": "proof-array-shrinks-during-read",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofShrinksDuringRead",
+      "expected": "INVALID"
     }
   ]
 }

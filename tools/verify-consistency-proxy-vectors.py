@@ -33,6 +33,8 @@ expected = {
     'proof-node-revoked-proxy': (1, 2, [leaves[1]], 'proofNodeRevoked', False),
     'proof-array-sparse': (1, 2, [leaves[1]], 'sparseProof', False),
     'proof-node-getter-once': (1, 2, [leaves[1]], 'nodeGetterOnce', True),
+    'proof-array-grows-during-read': (1, 2, [leaves[1]], 'proofGrowsDuringRead', True),
+    'proof-array-shrinks-during-read': (1, 2, [leaves[1]], 'proofShrinksDuringRead', False),
 }
 cases = {item['id']: item for item in vector['cases']}
 assert len(cases) == len(vector['cases']) == len(expected)

@@ -14,9 +14,13 @@ const same = (a, b) => Reflect.apply(nativeEquals, a, [b]);
 
 export function verifyConsistency(oldSize, newSize, oldRoot, newRoot, proof) {
   if (typeof oldSize !== 'bigint' || typeof newSize !== 'bigint' || oldSize < 0n || oldSize > newSize) return false;
-  if (!isHash(oldRoot) || !isHash(newRoot) || utilTypes.isProxy(proof) || !Array.isArray(proof) || proof.length > maxConsistencyProofHashes) return false;
+  if (!isHash(oldRoot) || !isHash(newRoot) || utilTypes.isProxy(proof) || !Array.isArray(proof)) return false;
+  // Read the length once: it bounds both the node limit and the admitted range,
+  // so an index getter that grows or shrinks the array cannot move that range.
+  const count = proof.length;
+  if (count > maxConsistencyProofHashes) return false;
   const nodes = [];
-  for (let index = 0; index < proof.length; index++) {
+  for (let index = 0; index < count; index++) {
     if (!Object.hasOwn(proof, index)) return false;
     const node = proof[index];
     if (!isHash(node)) return false;
