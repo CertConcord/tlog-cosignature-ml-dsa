@@ -3,7 +3,7 @@ import { logSignatureStatus } from './add-checkpoint.mjs';
 import { admitMlDsa87PublicKey, mlDsa87KeyID, verifyCosignature } from './extension.mjs';
 import { maxMonitorCheckpointBytes, parseMonitorCheckpointEnvelope } from './transport.mjs';
 import { c2spNameBytes } from './name.mjs';
-import { snapshotLogKeys } from './log-keys.mjs';
+import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
@@ -52,6 +52,7 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   const admittedLogKeys = snapshotLogKeys(logKeys, 'MONITOR_POLICY');
   if (c2spNameBytes(name) === null) throw failure('SUBTREE_NAME');
   const admittedWitnessKey = admitMlDsa87PublicKey(publicKey);
+  rejectWitnessAsLogKey(admittedLogKeys, admittedWitnessKey, 'MONITOR_POLICY');
   const hint = mlDsa87KeyID(name, admittedWitnessKey);
   const response = await fetch(target, { method: 'GET', redirect: 'manual', signal });
   if (response.status === 404) {
@@ -67,7 +68,7 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
     throw failure('MONITOR_RESPONSE', { cause: error.code });
   }
   if (checkpoint.origin !== origin) throw failure('MONITOR_ORIGIN');
-  if (logSignatureStatus(checkpoint, admittedLogKeys).status !== 'verified') throw failure('MONITOR_LOG_SIGNATURE');
+  if (logSignatureStatus(checkpoint, admittedLogKeys, { at, maxFutureSkew }).status !== 'verified') throw failure('MONITOR_LOG_SIGNATURE');
   const own = checkpoint.signatures.filter(item => item.name === name && item.keyID.equals(hint));
   if (own.length !== 1 || own[0].signature.length <= 8) throw failure('MONITOR_WITNESS_SIGNATURE');
   const timestamp = own[0].signature.readBigUInt64BE(0);

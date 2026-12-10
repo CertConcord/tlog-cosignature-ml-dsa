@@ -6,7 +6,7 @@ An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction
 
 A witness signs the C2SP `CosignedSubtree` structure with pure ML-DSA-87 and an empty context. The signed bytes match the ML-DSA-44 construction of the pinned C2SP `tlog-cosignature` text field for field: the 12-byte `subtree/v1` label, the cosigner name, the timestamp, the log origin, the start and end indexes and the 32-byte subtree hash. The parameter set, the 4,627-byte signature and the key identifier differ. The reference also implements the tlog-witness `add-checkpoint` exchange, monitor checkpoint retrieval and the `/sign-subtree` exchange for this signature, including RFC 6962 consistency proof verification.
 
-The profile is experimental and selected explicitly; C2SP has assigned no ML-DSA-87 signature type. Signature lines carry a four-byte experimental key hint (draft section 2). The C2SP signed-note key ID under the reserved `0xff` marker is computed and has its own vectors (draft section 6), so an assigned type byte replaces one constant. Ed25519 appears only as the log's own checkpoint signature, which the reference verifies and never produces.
+The profile is experimental and selected explicitly; C2SP has assigned no ML-DSA-87 signature type. Signature lines carry a four-byte experimental key hint (draft section 2). The C2SP signed-note key ID under the reserved `0xff` marker is computed and has its own vectors (draft section 6), so an assigned type byte replaces one constant. The log's own checkpoint signature may be Ed25519 over the note text or ML-DSA-87 as the log's own checkpoint cosignature under that C2SP key ID; the reference verifies both and produces no Ed25519 signature.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -21,6 +21,7 @@ Run with Node.js 24.15 or later:
     npm run check
     npm test
     python3 tools/verify-c2sp-key-id-vectors.py
+    python3 tools/verify-mldsa87-log-key-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
@@ -125,6 +126,8 @@ The combined-capacity vectors reconstruct a 1,048,576-byte POST from one 1,040,5
 ## Change history
 
 Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
+
+**Draft 38.** A witness and a monitor client also admit ML-DSA-87 log keys. The log signature is the log's own timestamped checkpoint cosignature over `CosignedSubtree` with the C2SP `0xff` key ID; it is not counted when the checkpoint carries extension lines, which it does not cover. A witness key admitted as a log key is rejected before any signature check. Nineteen add-checkpoint wires freeze accepted and rejected outcomes; Python verifies every signature and rebuilds each outcome.
 
 **Draft 37.** The exported `verifyConsistency` boolean helper returns `false` for active or revoked proxies wrapping either root, the proof array or an actually used proof node. A transparent active proof array is now rejected. It reads each present proof node once, checks that node and uses the captured sequence for calculation; a sparse proof returns `false`. It reads the proof length once, and that length bounds both the 63-node limit and the nodes it admits, so a node getter that grows or shrinks the array does not move that range. Sixteen fixed-byte cases pair ordinary zero-tree and nonzero-growth proofs with proxy, sparse, single-read and length-changing inputs. Node checks the JavaScript behavior; independent Python reconstructs the RFC 6962 roots and ordinary proof bytes. The add-checkpoint HTTP adapter's admitted-byte path is outside this direct-helper change.
 
