@@ -12,6 +12,7 @@ jobs:
           node-version: 24.22.3
       - run: npm run check
       - run: npm test
+      - run: python3 tools/verify-c2sp-key-id-vectors.py
       - run: python3 tools/verify-consistency-zero-root-vectors.py
       - run: python3 tools/verify-consistency-proxy-vectors.py
       - run: python3 tools/verify-candidate-container-vectors.py
