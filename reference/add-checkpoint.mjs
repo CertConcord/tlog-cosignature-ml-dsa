@@ -4,7 +4,8 @@ import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs'
 import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { maxMonitorCheckpointBytes, parseCheckpointEnvelope } from './transport.mjs';
-import { snapshotLogKeys } from './log-keys.mjs';
+import { mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
+import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
@@ -76,18 +77,35 @@ function ed25519KeyID(name, publicKey) {
   return createHash('sha256').update(Buffer.concat([Buffer.from(name + '\n', 'utf8'), Buffer.from([0x01]), raw])).digest().subarray(0, 4);
 }
 
-// Signed-note log signatures: a line whose name and Ed25519 key ID match an
-// admitted log key must verify over the note text; other lines are ignored.
-export function logSignatureStatus(checkpoint, logKeys) {
+// Log signatures: a line whose name and key ID match an admitted log key must
+// verify; other lines are ignored. An Ed25519 log signature covers the note text.
+// An ML-DSA-87 log signature is the log's own timestamped checkpoint cosignature
+// over CosignedSubtree [0, size) with the key name as cosigner name. It does not
+// cover extension lines, so it is not counted when the checkpoint carries any.
+export function logSignatureStatus(checkpoint, logKeys, { at, maxFutureSkew = 30 } = {}) {
   const text = Buffer.from(checkpoint.body, 'utf8');
+  const hasExtensions = checkpoint.body.split('\n').length > 4;
   const lines = [];
   const retained = new Set();
   for (const key of logKeys) {
-    requireValue(key && typeof key.name === 'string' && key.publicKey?.asymmetricKeyType === 'ed25519', 'ADD_CHECKPOINT_POLICY');
-    const id = ed25519KeyID(key.name, key.publicKey);
+    requireValue(key && typeof key.name === 'string', 'ADD_CHECKPOINT_POLICY');
+    const mlDsa87 = key.publicKey?.asymmetricKeyType === 'ml-dsa-87';
+    requireValue(mlDsa87 || key.publicKey?.asymmetricKeyType === 'ed25519', 'ADD_CHECKPOINT_POLICY');
+    if (mlDsa87) requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'ADD_CHECKPOINT_POLICY');
+    let id;
+    try { id = mlDsa87 ? mlDsa87C2spKeyID(key.name, key.publicKey) : ed25519KeyID(key.name, key.publicKey); }
+    catch { throw failure('ADD_CHECKPOINT_POLICY'); }
     for (const signature of checkpoint.signatures) {
       if (signature.name !== key.name || !signature.keyID.equals(id)) continue;
-      if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };
+      if (mlDsa87) {
+        if (hasExtensions) continue;
+        if (signature.signature.length !== 8 + 4627) return { status: 'invalid', lines: [] };
+        const timestamp = signature.signature.readBigUInt64BE(0);
+        if (timestamp === 0n || timestamp > BigInt(at) + BigInt(maxFutureSkew) ||
+            !verifyCosignature({ name: key.name, origin: checkpoint.origin, start: 0n, end: checkpoint.size,
+              root: checkpoint.root, timestamp }, Buffer.from(signature.signature.subarray(8)), key.publicKey))
+          return { status: 'invalid', lines: [] };
+      } else if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };
       const line = `\u2014 ${signature.name} ${Buffer.concat([signature.keyID, signature.signature]).toString('base64')}\n`;
       if (!retained.has(line)) { retained.add(line); lines.push(line); }
     }
@@ -138,7 +156,9 @@ export function processAddCheckpoint(requestText, settings) {
   const keys = logKeys(checkpoint.origin);
   if (keys === null) return empty(404);
   const admittedLogKeys = snapshotLogKeys(keys, 'ADD_CHECKPOINT_POLICY');
-  const logStatus = logSignatureStatus(checkpoint, admittedLogKeys);
+  if (admittedLogKeys.some(key => key.algorithm === 'ml-dsa-87'))
+    rejectWitnessAsLogKey(admittedLogKeys, admitMlDsa87PublicKey(publicKey), 'ADD_CHECKPOINT_POLICY');
+  const logStatus = logSignatureStatus(checkpoint, admittedLogKeys, { at });
   if (logStatus.status !== 'verified') return empty(403);
   if (oldSize > checkpoint.size) return empty(400);
   const state = latest(checkpoint.origin);
