@@ -23,6 +23,8 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-c2sp-key-id-vectors.py
     python3 tools/verify-mldsa87-log-key-vectors.py
     python3 tools/verify-subtree-extension-lines-vectors.py
+    python3 tools/verify-mldsa44-verify-only-vectors.py
+    python3 tools/verify-proof-boundaries-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
@@ -127,6 +129,8 @@ The combined-capacity vectors reconstruct a 1,048,576-byte POST from one 1,040,5
 ## Change history
 
 Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
+
+**Draft 40.** Sources move to MTC draft-09, the MTC editor's copy at `76582454`, the C2SP v1.1.0 release tags and `mtc-tlog` v0.2.0, with unchanged wire bytes. ML-DSA-44 log signatures and external ML-DSA-44 witness cosignatures verify under the C2SP `0x06` key ID; the component never signs with ML-DSA-44, and its services still refuse an ML-DSA-44 witness key. Sixty-three cases cover each affected entry with accepted and rejected wires, including every ML-DSA-44 and ML-DSA-87 cross-use. Five proof-boundary cases freeze a 64-hash consistency proof that satisfies every hash equation yet exceeds the tlog-witness 63-line limit, and two one-bit changes of the zero-size tree hash. Python verifies them independently with pqcrypto ML-DSA-44 and ML-DSA-87.
 
 **Draft 39.** The subtree gates and the stateless `/sign-subtree` service refuse a reference checkpoint carrying extension lines with `SUBTREE_CHECKPOINT_EXTENSIONS` (HTTP 400), because the witness cosignature covers only the origin, size, root and timestamp. Eighteen cases replay two frozen one-extension requests and the same request without the line through all six subtree entries; Python verifies the unchanged cosignature and recomputes each outcome.
 

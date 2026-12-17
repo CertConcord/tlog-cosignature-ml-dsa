@@ -64,7 +64,7 @@ for (const size of [2n ** 63n, 2n ** 63n + 1n, 2n ** 64n - 1n]) {
   }
 }
 const vector = { schemaVersion: 1, wireProfile: 'C2SP-20261007-MLDSA87-v2',
-  selectedProofRule: 'MTC draft-07 Section 4.4.3', maxTransportProofLines: 63,
+  selectedProofRule: 'MTC draft-09 Section 4.4.3', maxTransportProofLines: 63,
   virtualLeafAscii: leafText, sourceLiveVectorSha256: hex(sourceBytes),
   witness: { name, spkiSha256: hex(spki), keyHintHex: hint.toString('hex'),
     timestamp: Number(timestamp), at: source.witness.at },

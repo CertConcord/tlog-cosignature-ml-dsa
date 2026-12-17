@@ -74,9 +74,17 @@ cases = vector['cases']
 assert len(cases) == len({item['id'] for item in cases}) == 17
 assert sum(item['expected'] == 'VALID' for item in cases) == 3
 assert sum(item['expected'] == 'HTTP_404' for item in cases) == 2
-assert sum(item['expected'] == 'NOTE_KEY_SCHEME' for item in cases) == 8
-assert sum(item['requests'] for item in cases) == 5
-assert all(item['requests'] == 1 for item in cases if item['expected'] in ('VALID', 'HTTP_404'))
-assert all(item['requests'] == 0 for item in cases if item['expected'] not in ('VALID', 'HTTP_404'))
+assert sum(item['expected'] == 'NOTE_KEY_SCHEME' for item in cases) == 7
+assert sum(item['requests'] for item in cases) == 6
+# A verify-only ML-DSA-44 witness key is admitted under its C2SP 0x06 key ID. The
+# ML-DSA-87 monitor record carries no line under that ID, so the GET fails after reading.
+mixed_44 = bytes.fromhex(vector['mlDsa44SpkiHex'])
+assert mixed_44[:22] == bytes.fromhex('30820532300b06096086480165030403110382052100') and len(mixed_44) == 22 + 1312
+id_44 = sha(witness_name + b'\n' + b'\x06' + mixed_44[22:])[:4]
+assert id_44 != witness_hint
+[case_44] = [item for item in cases if item['key'] == 'ml-dsa-44']
+assert case_44['expected'] == 'MONITOR_WITNESS_SIGNATURE' and case_44['requests'] == 1
+assert all(item['requests'] == 1 for item in cases if item['expected'] in ('VALID', 'HTTP_404', 'MONITOR_WITNESS_SIGNATURE'))
+assert all(item['requests'] == 0 for item in cases if item['expected'] not in ('VALID', 'HTTP_404', 'MONITOR_WITNESS_SIGNATURE'))
 print(f"Verified {len(note)} original monitor bytes, Ed25519 and ML-DSA-87 signatures, "
       f"the reconstructed {len(message)}-byte signing input, and expectations for 17 Node cases.")

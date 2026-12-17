@@ -69,7 +69,7 @@ const definitions = [
     keyID: signedNoteKeyID('log.example/other', privateType, raw(log.publicKey)) })]), ['mldsa87'], 'HTTP_403'],
   ['log-mldsa44-signature-under-mldsa87-key-id', request(plain, [line(origin, Buffer.concat([logKeyID, stamp(logTime), sig44]))]), ['mldsa87'], 'HTTP_403'],
   ['log-mldsa87-signature-one-byte-short', request(plain, [line(origin, Buffer.concat([logKeyID, stamp(logTime), fixedMl.subarray(0, 4626)]))]), ['mldsa87'], 'HTTP_403'],
-  ['log-mldsa44-key-admitted', request(plain, [goodMl]), ['mldsa44'], 'ADD_CHECKPOINT_POLICY'],
+  ['log-mldsa44-key-admitted', request(plain, [goodMl]), ['mldsa44'], 'HTTP_403'],
   ['log-witness-key-admitted-as-log-key', request(plain, [goodMl]), ['mldsa87', 'witnessAsLog'], 'ADD_CHECKPOINT_POLICY'],
   ['log-witness-cosignature-not-log-signature', request(plain, [line(witnessName, Buffer.concat([witnessHint, stamp(logTime), mlSign(witness.privateKey, witnessName, logTime)]))]), ['mldsa87'], 'HTTP_403'],
   ['log-witness-cosignature-beside-log-signature', request(plain, [line(witnessName, Buffer.concat([witnessHint, stamp(logTime), mlSign(witness.privateKey, witnessName, logTime)])), goodMl]), ['mldsa87'], 'HTTP_200'],

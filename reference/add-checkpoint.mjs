@@ -1,10 +1,10 @@
 import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
-import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
+import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { maxMonitorCheckpointBytes, parseCheckpointEnvelope } from './transport.mjs';
-import { mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
+import { mlDsa44C2spKeyID, mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
 import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
@@ -89,20 +89,27 @@ export function logSignatureStatus(checkpoint, logKeys, { at, maxFutureSkew = 30
   const retained = new Set();
   for (const key of logKeys) {
     requireValue(key && typeof key.name === 'string', 'ADD_CHECKPOINT_POLICY');
-    const mlDsa87 = key.publicKey?.asymmetricKeyType === 'ml-dsa-87';
-    requireValue(mlDsa87 || key.publicKey?.asymmetricKeyType === 'ed25519', 'ADD_CHECKPOINT_POLICY');
-    if (mlDsa87) requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'ADD_CHECKPOINT_POLICY');
+    const algorithm = key.publicKey?.asymmetricKeyType;
+    const mlDsa87 = algorithm === 'ml-dsa-87', mlDsa44 = algorithm === 'ml-dsa-44';
+    requireValue(mlDsa87 || mlDsa44 || algorithm === 'ed25519', 'ADD_CHECKPOINT_POLICY');
+    if (mlDsa87 || mlDsa44) requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'ADD_CHECKPOINT_POLICY');
     let id;
-    try { id = mlDsa87 ? mlDsa87C2spKeyID(key.name, key.publicKey) : ed25519KeyID(key.name, key.publicKey); }
+    try {
+      id = mlDsa87 ? mlDsa87C2spKeyID(key.name, key.publicKey)
+        : mlDsa44 ? mlDsa44C2spKeyID(key.name, key.publicKey) : ed25519KeyID(key.name, key.publicKey);
+    }
     catch { throw failure('ADD_CHECKPOINT_POLICY'); }
+    // The key ID, signature length and verifier all follow the admitted parameter set.
+    const signatureLength = mlDsa87 ? 4627 : 2420;
+    const verifyMlDsa = mlDsa87 ? verifyCosignature : verifyMlDsa44Cosignature;
     for (const signature of checkpoint.signatures) {
       if (signature.name !== key.name || !signature.keyID.equals(id)) continue;
-      if (mlDsa87) {
+      if (mlDsa87 || mlDsa44) {
         if (hasExtensions) continue;
-        if (signature.signature.length !== 8 + 4627) return { status: 'invalid', lines: [] };
+        if (signature.signature.length !== 8 + signatureLength) return { status: 'invalid', lines: [] };
         const timestamp = signature.signature.readBigUInt64BE(0);
         if (timestamp === 0n || timestamp > BigInt(at) + BigInt(maxFutureSkew) ||
-            !verifyCosignature({ name: key.name, origin: checkpoint.origin, start: 0n, end: checkpoint.size,
+            !verifyMlDsa({ name: key.name, origin: checkpoint.origin, start: 0n, end: checkpoint.size,
               root: checkpoint.root, timestamp }, Buffer.from(signature.signature.subarray(8)), key.publicKey))
           return { status: 'invalid', lines: [] };
       } else if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };

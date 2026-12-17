@@ -80,7 +80,7 @@ const wrongMessageSignature = sign(null, wrongMessageInput, { key: privateKey, c
 const wrongMessageResponse = Buffer.from(encodeSubtreeResponse(wrongMessageSignature));
 const vector = {
   schemaVersion: 1, wireProfile: 'C2SP-20261007-MLDSA87-v2',
-  selectedProofRule: 'MTC draft-07 Section 4.4.3', sourceLiveVectorSha256: hex(sourceBytes),
+  selectedProofRule: 'MTC draft-09 Section 4.4.3', sourceLiveVectorSha256: hex(sourceBytes),
   leafAscii, witness: { name, spkiSha256: hex(spki), keyHintHex: hint.toString('hex'),
     timestamp: Number(timestamp), at: source.witness.at },
   origin, size: String(size), start: String(start), end: String(end),

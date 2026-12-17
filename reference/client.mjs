@@ -1,4 +1,4 @@
-import { verifySubtreeRequestForHttp, verifySubtreeResponse } from './transport.mjs';
+import { verifySubtreeRequestForClient, verifySubtreeResponse } from './transport.mjs';
 
 const failure = (code, status) => Object.assign(new Error(code), { code, ...(status === undefined ? {} : { status }) });
 
@@ -34,12 +34,13 @@ async function boundedBody(response) {
 }
 
 // Sends one canonical request and returns only a cryptographically verified
-// ML-DSA-87 signature. The caller supplies the admitted witness and URL policy.
+// signature: ML-DSA-87, or ML-DSA-44 for an external witness. The caller
+// supplies the admitted witness and URL policy.
 export async function postSignSubtree(prefix, requestText, witness, { signal } = {}) {
   const target = endpoint(prefix);
   const { name, publicKey, at, maxFutureSkew } = witness;
   const admitted = { name, publicKey, at, maxFutureSkew };
-  const { publicKey: capturedKey } = verifySubtreeRequestForHttp(requestText, admitted);
+  const { publicKey: capturedKey } = verifySubtreeRequestForClient(requestText, admitted);
   const stableWitness = { ...admitted, publicKey: capturedKey };
   const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'),
     redirect: 'manual', signal });

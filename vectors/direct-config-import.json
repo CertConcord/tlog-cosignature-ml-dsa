@@ -4,11 +4,11 @@
   "sources": [
     {
       "path": "vectors/direct-key-brand.json",
-      "sha256": "2537bb35dece682c75736071e191882e27ba9ee834b1e7f5b3f34c538e886b38"
+      "sha256": "71abdc7409e575336acee623553399f9e1baa00c35f19fecf43beba08c90a239"
     },
     {
       "path": "vectors/monitor-witness-preflight.json",
-      "sha256": "5b00a279ad1684a6b10b05ced08847bb1e8a4febf671cc7445695510cb0bbb18"
+      "sha256": "e37882ab7f010ac40a1d123f9c7595525200125ea771292faaf616ebc62be03d"
     },
     {
       "path": "vectors/subtree-live-sign.json",

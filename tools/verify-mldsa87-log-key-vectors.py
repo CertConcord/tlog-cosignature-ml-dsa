@@ -60,7 +60,8 @@ assert root_hash.hex() == vector['rootHex'] and vector['size'] == 1
 
 log_raw = raw_key(bytes.fromhex(vector['keys']['mldsa87']['spkiHex']), SPKI87, 2592)
 ed_raw = raw_key(bytes.fromhex(vector['keys']['ed25519']['spkiHex']), SPKIED, 32)
-raw_key(bytes.fromhex(vector['keys']['mldsa44']['spkiHex']), SPKI44, 1312)
+mldsa44_raw = raw_key(bytes.fromhex(vector['keys']['mldsa44']['spkiHex']), SPKI44, 1312)
+mldsa44_id = sha(origin + b'\n' + b'\x06' + mldsa44_raw)[:4]
 witness_spki = bytes.fromhex(vector['keys']['witness']['spkiHex'])
 witness_raw = raw_key(witness_spki, SPKI87, 2592)
 log_id = sha(origin + b'\n' + PRIVATE_TYPE + log_raw)[:4]
@@ -124,8 +125,13 @@ for case in vector['cases']:
     assert len(wire.encode()) == case['requestBytes']
     labels = case['logKeys']
     body, lines = parse(wire)
-    if 'mldsa44' in labels or 'witnessAsLog' in labels:
+    if 'witnessAsLog' in labels:
         expected = 'ADD_CHECKPOINT_POLICY'
+    elif 'mldsa44' in labels:
+        # A verify-only ML-DSA-44 log key is admitted under type 0x06; no line here carries its key ID.
+        assert labels == ['mldsa44']
+        assert not any(name.encode() == origin and payload[:4] == mldsa44_id for name, payload, _ in lines)
+        expected = 'HTTP_403'
     else:
         status, retained = log_status(body, lines, labels)
         expected = 'HTTP_200' if status == 'verified' else 'HTTP_403'

@@ -128,7 +128,7 @@ const freeze = value => ({ name: value.name, origin: value.origin,
   requestSha256: hash(Buffer.from(value.request)) });
 const vector = {
   schemaVersion: 1, wireProfile: 'C2SP-20261007-MLDSA87-v2',
-  sources: { c2spCosignature: 'a29318317776ae8a0e65ff45cfe450fd935a1aca',
+  sources: { c2spCosignature: 'b2dd9892338af7009733a4575a6da05811ffae6c',
     unicodeWhiteSpaceSha256: 'f438f532e8737bb8a2702126cdf9c4af5e357c58c7acf9d9eb2fc7c1a1d955d6',
     sourceLiveVectorSha256: hash(sourceBytes) },
   publicSpkiHex: spki.toString('hex'), publicSpkiSha256: hash(spki),

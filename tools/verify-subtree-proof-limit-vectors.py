@@ -17,7 +17,7 @@ source_bytes = read("vectors/subtree-live-sign.json")
 source = json.loads(source_bytes)
 assert sha(source_bytes).hex() == vector["sourceLiveVectorSha256"]
 assert vector["wireProfile"] == "C2SP-20261007-MLDSA87-v2"
-assert vector["selectedProofRule"] == "MTC draft-07 Section 4.4.3"
+assert vector["selectedProofRule"] == "MTC draft-09 Section 4.4.3"
 assert vector["maxTransportProofLines"] == 63
 
 leaf = sha(b"\x00" + vector["virtualLeafAscii"].encode("ascii"))

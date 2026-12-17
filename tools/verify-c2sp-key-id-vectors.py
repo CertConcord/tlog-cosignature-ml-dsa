@@ -2,7 +2,7 @@
 """Independently recompute the C2SP signed-note key IDs in vectors/c2sp-key-id.json.
 
 key ID = SHA-256(key name || 0x0A || signature type || public key)[:4]
-(C2SP signed-note, pinned revision a29318317776ae8a0e65ff45cfe450fd935a1aca).
+(C2SP signed-note, pinned v1.1.0 at b2dd9892338af7009733a4575a6da05811ffae6c).
 The public key is the raw ML-DSA key extracted from DER SPKI here, without Node.
 """
 

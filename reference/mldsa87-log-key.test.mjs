@@ -39,8 +39,12 @@ test('a native private ML-DSA-87 log key is admitted as its public key', () => {
   assert.deepEqual(snapshot.keyID, mlDsa87C2spKeyID(vector.origin, derived));
 });
 
-test('ML-DSA-44, symmetric and non-native log keys are rejected at admission', () => {
-  for (const publicKey of [keys.mldsa44, { asymmetricKeyType: 'ml-dsa-87' }, new Proxy(keys.mldsa87, {})])
+test('symmetric and non-native log keys are rejected at admission; ML-DSA-44 is admitted under 0x06', () => {
+  const [admitted44] = snapshotLogKeys([{ name: vector.origin, publicKey: keys.mldsa44 }], 'LOG_POLICY');
+  assert.equal(admitted44.algorithm, 'ml-dsa-44');
+  assert.equal(admitted44.keyID.length, 4);
+  assert.throws(() => snapshotLogKeys([{ name: vector.origin, publicKey: new Proxy(keys.mldsa44, {}) }], 'LOG_POLICY'), { code: 'LOG_POLICY' });
+  for (const publicKey of [{ asymmetricKeyType: 'ml-dsa-87' }, { asymmetricKeyType: 'ml-dsa-44' }, new Proxy(keys.mldsa87, {})])
     assert.throws(() => snapshotLogKeys([{ name: vector.origin, publicKey }], 'LOG_POLICY'), { code: 'LOG_POLICY' });
   assert.throws(() => snapshotLogKeys([{ name: 'bad name', publicKey: keys.mldsa87 }], 'LOG_POLICY'), { code: 'LOG_POLICY' });
 });

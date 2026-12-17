@@ -30,7 +30,7 @@ const responseSignature = parseSubtreeResponse(responseBytes.toString('ascii'));
 
 test('maximum selected carriage binds the admitted key, prefix and checkpoint bytes', () => {
   assert.equal(vector.wireProfile, 'C2SP-20261007-MLDSA87-v2');
-  assert.equal(vector.selectedProofRule, 'MTC draft-07 Section 4.4.3');
+  assert.equal(vector.selectedProofRule, 'MTC draft-09 Section 4.4.3');
   assert.equal(sha(sourceBytes), vector.sourceLiveVectorSha256);
   assert.equal(sha(spki), vector.witness.spkiSha256);
   assert.equal(mlDsa87KeyID(witness.name, publicKey).toString('hex'), vector.witness.keyHintHex);
