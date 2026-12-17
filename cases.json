@@ -3536,6 +3536,96 @@
       "id": "log-witness-cosignature-beside-log-signature",
       "expected": "HTTP_200",
       "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "subtree-extension-v1-verifySubtreeCheckpoint",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-verifySubtreeRequest",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-verifySubtreeRequestForHttp",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-processSignSubtree",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-processSignSubtreeBytes",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-postSignSubtree",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-verifySubtreeCheckpoint",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-verifySubtreeRequest",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-verifySubtreeRequestForHttp",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-processSignSubtree",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-processSignSubtreeBytes",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-postSignSubtree",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-verifySubtreeCheckpoint",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-verifySubtreeRequest",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-verifySubtreeRequestForHttp",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-processSignSubtree",
+      "expected": "HTTP_200",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-processSignSubtreeBytes",
+      "expected": "HTTP_200",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-postSignSubtree",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
     }
   ]
 }

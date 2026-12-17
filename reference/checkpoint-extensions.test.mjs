@@ -58,7 +58,7 @@ test('the generic checkpoint retains its one MiB limit and admits opaque nonempt
   assert.throws(() => parseCheckpointEnvelope('x'.repeat(1048577)), { code: 'CHECKPOINT_ENCODING' });
 });
 
-test('full signed-note bytes bind extensions while subtree signature input does not', () => {
+test('full signed-note bytes bind extensions; subtree gates refuse extension lines the cosignature does not cover', () => {
   assert.equal(vector.cases[0].signingInput.sha256, vector.cases[1].signingInput.sha256);
   assert.equal(vector.cases[1].signingInput.sha256, vector.cases[2].signingInput.sha256);
   for (const item of vector.cases) {
@@ -74,13 +74,13 @@ test('full signed-note bytes bind extensions while subtree signature input does 
   }
   for (const item of vector.subtree.cases) {
     const wire = raw(item.request).toString();
-    let signed;
+    let calls = 0;
     const response = processSignSubtree(wire, { name: vector.witness.name, publicKey: witnessPublic,
       at: vector.witness.at, originKnown: value => value === origin,
-      sign(message) { signed = Buffer.from(message); return Buffer.from(vector.subtree.signatureHex, 'hex'); } });
-    assert.equal(response.status, 200);
-    assert.deepEqual(Buffer.from(response.body), raw(vector.subtree.response));
-    assert.deepEqual(signed, raw(vector.subtree.signingInput));
+      sign() { calls++; return Buffer.from(vector.subtree.signatureHex, 'hex'); } });
+    // The stored response and signing input remain valid bytes; the gate now refuses before signing.
+    assert.deepEqual(response, { status: 400, body: '' });
+    assert.equal(calls, 0);
   }
   assert.equal(vector.subtree.cases[0].request.sha256 === vector.subtree.cases[1].request.sha256, false);
 });

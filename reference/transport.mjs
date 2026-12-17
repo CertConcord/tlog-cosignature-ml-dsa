@@ -217,6 +217,9 @@ function checkedSubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSk
   requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'CHECKPOINT_TIME');
   const cp = parseCheckpoint(checkpoint, true);
   requireValue(cp.signatures.length === 1, 'SUBTREE_ONE_WITNESS');
+  // The witness cosignature covers origin, size, root and timestamp only, so no
+  // key would authenticate extension lines returned with this checkpoint.
+  requireValue(cp.body.split('\n').length === 4, 'SUBTREE_CHECKPOINT_EXTENSIONS');
   const selected = cp.signatures[0];
   requireValue(selected.name === name, 'SUBTREE_WITNESS_KEY');
   if (snapshotKey) requireValue(c2spNameBytes(name) !== null, 'SUBTREE_NAME');

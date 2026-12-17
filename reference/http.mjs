@@ -55,6 +55,7 @@ export function processSignSubtree(requestText, settings) {
       { name, publicKey, at, maxFutureSkew }));
   } catch (error) {
     if (error?.code === 'SUBTREE_PROOF') return empty(422);
+    if (error?.code === 'SUBTREE_CHECKPOINT_EXTENSIONS') return empty(400);
     if (['SUBTREE_WITNESS_KEY', 'CHECKPOINT_SIGNATURE', 'CHECKPOINT_FUTURE', 'CHECKPOINT_TIMESTAMP_ZERO'].includes(error?.code)) return empty(403);
     throw error;
   }
