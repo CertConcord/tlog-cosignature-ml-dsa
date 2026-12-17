@@ -22,6 +22,7 @@ Run with Node.js 24.15 or later:
     npm test
     python3 tools/verify-c2sp-key-id-vectors.py
     python3 tools/verify-mldsa87-log-key-vectors.py
+    python3 tools/verify-subtree-extension-lines-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
@@ -126,6 +127,8 @@ The combined-capacity vectors reconstruct a 1,048,576-byte POST from one 1,040,5
 ## Change history
 
 Content is identified by commit. The `edition` label in `draft.json` names a draft series and advances with every change to a verification result or the wire format.
+
+**Draft 39.** The subtree gates and the stateless `/sign-subtree` service refuse a reference checkpoint carrying extension lines with `SUBTREE_CHECKPOINT_EXTENSIONS` (HTTP 400), because the witness cosignature covers only the origin, size, root and timestamp. Eighteen cases replay two frozen one-extension requests and the same request without the line through all six subtree entries; Python verifies the unchanged cosignature and recomputes each outcome.
 
 **Draft 38.** A witness and a monitor client also admit ML-DSA-87 log keys. The log signature is the log's own timestamped checkpoint cosignature over `CosignedSubtree` with the C2SP `0xff` key ID; it is not counted when the checkpoint carries extension lines, which it does not cover. A witness key admitted as a log key is rejected before any signature check. Nineteen add-checkpoint wires freeze accepted and rejected outcomes; Python verifies every signature and rebuilds each outcome.
 
