@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "wireProfile": "C2SP-20261007-MLDSA87-v2",
-  "selectedProofRule": "MTC draft-07 Section 4.4.3",
+  "selectedProofRule": "MTC draft-09 Section 4.4.3",
   "sourceLiveVectorSha256": "96a075a91f931f578693432e4853f7c4462ec9be08b408dcb4ae81cff439c152",
   "leafAscii": "certconcord-max-carriage-leaf-v1",
   "witness": {

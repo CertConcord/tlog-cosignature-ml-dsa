@@ -131,5 +131,6 @@ for case in vector["cases"]:
                                  "SUBTREE_HTTP_URL", "CHECKPOINT_TIME", "ADD_CHECKPOINT_SIGNATURE",
                                  "ADD_CHECKPOINT_CONFLICT_BODY", "ADD_CHECKPOINT_HTTP_URL",
                                  "ADD_CHECKPOINT_TIME", "SUBTREE_NAME", "SUBTREE_WITNESS_KEY", "SUBTREE_REQUEST",
+                                 "ADD_CHECKPOINT_RESPONSE",
                                  "CHECKPOINT_FUTURE")
-print("Verified source-linked request and response bytes, reconstructed signing inputs, valid subtree signatures, the altered subtree signature, the authentic 13-to-20 add response rejected for 7-to-13, and 409 bodies; checked 26 case IDs and field domains")
+print("Verified source-linked request and response bytes, reconstructed signing inputs, valid subtree cosignatures, the altered subtree cosignature, the authentic 13-to-20 add response rejected for 7-to-13, and 409 bodies; checked 26 case IDs and field domains")

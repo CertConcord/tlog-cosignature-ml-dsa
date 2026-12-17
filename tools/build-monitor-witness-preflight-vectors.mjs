@@ -32,7 +32,7 @@ const cases = [
   ['symmetric', 'symmetric', 'NOTE_KEY_SCHEME', 0],
   ['der-object', 'der-object', 'NOTE_KEY_SCHEME', 0],
   ['ed25519', 'ed25519', 'NOTE_KEY_SCHEME', 0],
-  ['ml-dsa-44', 'ml-dsa-44', 'NOTE_KEY_SCHEME', 0],
+  ['ml-dsa-44', 'ml-dsa-44', 'MONITOR_WITNESS_SIGNATURE', 1],
   ['nonstandard-public', 'nonstandard-public', 'NOTE_KEY_SCHEME', 0],
   ['shaped', 'shaped', 'NOTE_KEY_SCHEME', 0],
   ['prototype-only-public', 'prototype-only-public', 'NOTE_KEY_SCHEME', 0],

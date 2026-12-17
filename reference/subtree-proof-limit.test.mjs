@@ -16,7 +16,7 @@ const trees = new Map(vector.trees.map(value => [value.id, value]));
 
 test('proof-limit fixture preserves the experimental key and fixed 63-line carriage', () => {
   assert.equal(vector.wireProfile, 'C2SP-20261007-MLDSA87-v2');
-  assert.equal(vector.selectedProofRule, 'MTC draft-07 Section 4.4.3');
+  assert.equal(vector.selectedProofRule, 'MTC draft-09 Section 4.4.3');
   assert.equal(vector.maxTransportProofLines, 63);
   assert.equal(sha(sourceBytes), vector.sourceLiveVectorSha256);
   assert.equal(sha(spki), vector.witness.spkiSha256);

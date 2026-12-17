@@ -8,7 +8,7 @@
     },
     {
       "path": "vectors/http-key-snapshot.json",
-      "sha256": "ac173f2855eff69c35b6795dbadb0f4db0c02787ed3f7ee7b8eb3bc3f3284445"
+      "sha256": "d249d777357cb18751e97da8a3b3e0cf826073d4d86f1c31c0dbf33aebf22465"
     },
     {
       "path": "vectors/subtree-response-auth.json",

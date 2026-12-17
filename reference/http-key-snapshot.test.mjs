@@ -29,8 +29,10 @@ test('direct subtree verifiers retain the configured key as their sole authority
   const checkpoint=request.slice(request.indexOf('\n\n')+2);
   const witness={name:vector.witness.name,at:vector.witness.at,publicKey:keyFor('legacy44')};
   const substitute=()=>keyFor('public');
-  assert.throws(()=>verifySubtreeRequest(request,witness,substitute),{code:'NOTE_KEY_SCHEME'});
-  assert.throws(()=>verifySubtreeCheckpoint(checkpoint,witness,substitute),{code:'NOTE_KEY_SCHEME'});
+  // The configured ML-DSA-44 key is admitted for verification only; its key ID
+  // does not name the ML-DSA-87 line, and the ignored substitute cannot rescue it.
+  assert.throws(()=>verifySubtreeRequest(request,witness,substitute),{code:'SUBTREE_WITNESS_KEY'});
+  assert.throws(()=>verifySubtreeCheckpoint(checkpoint,witness,substitute),{code:'SUBTREE_WITNESS_KEY'});
 });
 
 function keyFor(kind) {

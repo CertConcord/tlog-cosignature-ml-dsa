@@ -80,8 +80,8 @@
     {
       "id": "monitor-witness-preflight-ml-dsa-44",
       "key": "ml-dsa-44",
-      "expected": "NOTE_KEY_SCHEME",
-      "requests": 0
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "requests": 1
     },
     {
       "id": "monitor-witness-preflight-nonstandard-public",

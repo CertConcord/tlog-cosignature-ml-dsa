@@ -12,7 +12,7 @@
     },
     {
       "path": "vectors/monitor-witness-preflight.json",
-      "sha256": "5b00a279ad1684a6b10b05ced08847bb1e8a4febf671cc7445695510cb0bbb18"
+      "sha256": "e37882ab7f010ac40a1d123f9c7595525200125ea771292faaf616ebc62be03d"
     }
   ],
   "witness": {
@@ -137,7 +137,7 @@
       "id": "sign-legacy44-before-send",
       "client": "sign",
       "key": "legacy44",
-      "expected": "NOTE_KEY_SCHEME",
+      "expected": "SUBTREE_WITNESS_KEY",
       "posts": 0
     },
     {
@@ -238,8 +238,8 @@
       "id": "add-legacy44",
       "client": "add",
       "key": "legacy44",
-      "expected": "NOTE_KEY_SCHEME",
-      "posts": 0
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "posts": 1
     },
     {
       "id": "add-bad-response",
