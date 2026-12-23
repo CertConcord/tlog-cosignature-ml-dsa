@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "id": "rfc6962MerkleHash",
+    "sha256": "08fdf31c10b9f20872a65c027a9fe8cee27280f930120784241a57de744752af"
+  },
+  "leafDataHex": [
+    "636f6e73697374656e63792d6c6561662d30",
+    "636f6e73697374656e63792d6c6561662d31"
+  ],
+  "cases": [
+    {
+      "id": "ordinary-zero-empty",
+      "oldSize": "0",
+      "newSize": "0",
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "proofHex": [],
+      "inputMode": "none",
+      "expected": "VALID"
+    },
+    {
+      "id": "ordinary-zero-growth",
+      "oldSize": "0",
+      "newSize": "1",
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "newRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "proofHex": [],
+      "inputMode": "none",
+      "expected": "VALID"
+    },
+    {
+      "id": "ordinary-one-two",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "none",
+      "expected": "VALID"
+    },
+    {
+      "id": "ordinary-one-equal",
+      "oldSize": "1",
+      "newSize": "1",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "proofHex": [],
+      "inputMode": "none",
+      "expected": "VALID"
+    },
+    {
+      "id": "old-root-active-proxy",
+      "oldSize": "0",
+      "newSize": "0",
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "proofHex": [],
+      "inputMode": "oldRootActive",
+      "expected": "INVALID"
+    },
+    {
+      "id": "old-root-revoked-proxy",
+      "oldSize": "0",
+      "newSize": "0",
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "proofHex": [],
+      "inputMode": "oldRootRevoked",
+      "expected": "INVALID"
+    },
+    {
+      "id": "new-root-active-proxy",
+      "oldSize": "0",
+      "newSize": "0",
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "proofHex": [],
+      "inputMode": "newRootActive",
+      "expected": "INVALID"
+    },
+    {
+      "id": "new-root-revoked-proxy",
+      "oldSize": "0",
+      "newSize": "0",
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "proofHex": [],
+      "inputMode": "newRootRevoked",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-array-active-proxy",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofArrayActive",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-array-revoked-proxy",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofArrayRevoked",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-node-active-proxy",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofNodeActive",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-node-revoked-proxy",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofNodeRevoked",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-array-sparse",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "sparseProof",
+      "expected": "INVALID"
+    },
+    {
+      "id": "proof-node-getter-once",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "nodeGetterOnce",
+      "expected": "VALID"
+    },
+    {
+      "id": "proof-array-grows-during-read",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofGrowsDuringRead",
+      "expected": "VALID"
+    },
+    {
+      "id": "proof-array-shrinks-during-read",
+      "oldSize": "1",
+      "newSize": "2",
+      "oldRootHex": "177ca4284d80f891d5bf60f6089ff76358f15d01ab407f7c73d97d5510c83c94",
+      "newRootHex": "bb64db13402f8dce9b27605aa7434312d4d926010ddff92126b4c582c657a380",
+      "proofHex": [
+        "159b741260df1deff08087bcd57db21b5c52971f03eae8018ba58426f92dd9a4"
+      ],
+      "inputMode": "proofShrinksDuringRead",
+      "expected": "INVALID"
+    }
+  ]
+}
