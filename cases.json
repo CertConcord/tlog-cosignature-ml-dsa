@@ -8816,6 +8816,311 @@
       "id": "checkpoint-follow-evidence-other-origin",
       "expected": "CHECKPOINT_FOLLOW_ORIGIN",
       "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "witness-views-all-have-the-stored-checkpoint",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-newer-views",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-witness-line-is-old",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-is-older",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-newer-and-one-older-view",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-larger-tree",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-size-zero",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-all-size-zero",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-without-prefix",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-newest-without-quorum",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-at-the-age-limit",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-with-65-lines",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-over-the-policy-byte-limit",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-mldsa44-witness-line-and-ed25519-log-line",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-two-witnesses-at-one-address",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-address-with-the-line-of-one-witness",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-views-fork-from-each-other",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-forks-from-stored",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-two-views-of-one-tree-fork-from-stored",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-smaller-view-forks-from-stored",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-at-the-stored-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-three-views-of-one-size-with-two-roots",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-larger-trees-fork-at-one-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-three-roots-for-one-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-each-side-of-the-evidence-has-65-lines",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-of-size-zero-with-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-size-zero-with-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-extension-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-future-log-timestamp",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-damaged-second-log-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-stale",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-stale-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-damaged",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-damaged-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-views-fork-and-one-witness-line-is-stale",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-missing",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-of-other-witness",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-in-the-future",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-has-timestamp-zero",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-witness-answers-404",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-all-witnesses-answer-404",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-and-one-witness-answers-404",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-status-500",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-redirect-is-not-followed",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-connection-closes",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-ends-early",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-over-the-limit",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-is-empty",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-is-not-utf-8",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-with-66-lines",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-of-other-origin",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-log-line-is-damaged",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-middle-tiles-fail-and-ends-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-middle-tiles-fail-and-ends-agree",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-largest-tiles-fail",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-a-failed-read-is-not-repeated",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-of-two-trees-has-no-tiles",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-signal-after-one-view",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-signal-after-one-view-that-forks",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-signal-before-the-start",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-log-line-is-damaged",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/witness-views.json"
     }
   ]
 }

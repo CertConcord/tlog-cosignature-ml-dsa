@@ -9,7 +9,9 @@ import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
-function endpoint(prefix, origin) {
+// The exports other than getMonitorCheckpoint are for witness-views.mjs only; they are not
+// public entry points.
+export function monitorEndpoint(prefix, origin) {
   if (typeof prefix !== 'string') throw failure('MONITOR_HTTP_URL');
   const originBytes = c2spNameBytes(origin);
   if (originBytes === null) throw failure('MONITOR_HTTP_URL');
@@ -41,12 +43,36 @@ async function boundedText(response) {
   try { return strictUtf8.decode(Buffer.concat(chunks, total)); } catch { throw failure('MONITOR_RESPONSE'); }
 }
 
+// Returns the response text, or null for a 404.
+export async function fetchMonitorNote(target, signal) {
+  const response = await fetch(target, { method: 'GET', redirect: 'manual', signal });
+  if (response.status === 200) {
+    try { return await boundedText(response); } catch (error) { throw failure('MONITOR_RESPONSE', { cause: error.code }); }
+  }
+  try { await response.body?.cancel(); } catch { /* retain the status */ }
+  if (response.status === 404) return null;
+  throw failure('MONITOR_HTTP_STATUS', { status: response.status });
+}
+
+// Requires one valid line of the witness key within the time limits and returns its timestamp.
+export function checkWitnessLine({ origin, size, root, signatures }, { name, keyID, publicKey }, { at, maxFutureSkew, maxAge }) {
+  const own = signatures.filter(item => item.name === name && item.keyID.equals(keyID));
+  if (own.length !== 1 || own[0].signature.length <= 8) throw failure('MONITOR_WITNESS_SIGNATURE');
+  const timestamp = own[0].signature.readBigUInt64BE(0);
+  if (timestamp === 0n || timestamp > BigInt(at) + BigInt(maxFutureSkew)) throw failure('MONITOR_WITNESS_TIME');
+  // A witness should not delay updating its monitor checkpoint by more than an hour.
+  if (maxAge !== undefined && BigInt(at) - timestamp > BigInt(maxAge)) throw failure('MONITOR_STALE');
+  const verifyWitness = isMlDsa44Key(publicKey) ? verifyMlDsa44Cosignature : verifyCosignature;
+  if (!verifyWitness({ name, origin, start: 0n, end: size, root, timestamp }, own[0].signature.subarray(8), publicKey)) throw failure('MONITOR_WITNESS_SIGNATURE');
+  return timestamp;
+}
+
 // Fetches a witness's monitor checkpoint for an origin and returns it only when
 // an admitted log key and the admitted witness key both verify. The witness key
 // is the experimental ML-DSA-87 key, or an external ML-DSA-44 witness key found
 // by its C2SP 0x06 key ID. A 404 means the witness never cosigned that log.
 export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { signal } = {}) {
-  const target = endpoint(prefix, origin);
+  const target = monitorEndpoint(prefix, origin);
   const { name, publicKey, at, maxFutureSkew = 30, maxAge } = witness ?? {};
   if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
     throw failure('MONITOR_TIME');
@@ -56,30 +82,15 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   const mlDsa44 = isMlDsa44Key(publicKey);
   const admittedWitnessKey = mlDsa44 ? admitMlDsa44PublicKey(publicKey) : admitMlDsa87PublicKey(publicKey);
   rejectWitnessAsLogKey(admittedLogKeys, admittedWitnessKey, 'MONITOR_POLICY');
-  const hint = mlDsa44 ? mlDsa44C2spKeyID(name, admittedWitnessKey) : mlDsa87KeyID(name, admittedWitnessKey);
-  const response = await fetch(target, { method: 'GET', redirect: 'manual', signal });
-  if (response.status === 404) {
-    try { await response.body?.cancel(); } catch { /* retain the status */ }
-    return { status: 404 };
-  }
-  if (response.status !== 200) {
-    try { await response.body?.cancel(); } catch { /* retain the status error */ }
-    throw failure('MONITOR_HTTP_STATUS', { status: response.status });
-  }
+  const keyID = mlDsa44 ? mlDsa44C2spKeyID(name, admittedWitnessKey) : mlDsa87KeyID(name, admittedWitnessKey);
+  const note = await fetchMonitorNote(target, signal);
+  if (note === null) return { status: 404 };
   let checkpoint;
-  try { checkpoint = parseMonitorCheckpointEnvelope(await boundedText(response)); } catch (error) {
+  try { checkpoint = parseMonitorCheckpointEnvelope(note); } catch (error) {
     throw failure('MONITOR_RESPONSE', { cause: error.code });
   }
   if (checkpoint.origin !== origin) throw failure('MONITOR_ORIGIN');
   if (logSignatureStatus(checkpoint, admittedLogKeys, { at, maxFutureSkew }).status !== 'verified') throw failure('MONITOR_LOG_SIGNATURE');
-  const own = checkpoint.signatures.filter(item => item.name === name && item.keyID.equals(hint));
-  if (own.length !== 1 || own[0].signature.length <= 8) throw failure('MONITOR_WITNESS_SIGNATURE');
-  const timestamp = own[0].signature.readBigUInt64BE(0);
-  if (timestamp === 0n || timestamp > BigInt(at) + BigInt(maxFutureSkew)) throw failure('MONITOR_WITNESS_TIME');
-  // A witness should not delay updating its monitor checkpoint by more than an hour.
-  if (maxAge !== undefined && BigInt(at) - timestamp > BigInt(maxAge)) throw failure('MONITOR_STALE');
-  const context = { name, origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
-  const verifyWitness = mlDsa44 ? verifyMlDsa44Cosignature : verifyCosignature;
-  if (!verifyWitness(context, own[0].signature.subarray(8), admittedWitnessKey)) throw failure('MONITOR_WITNESS_SIGNATURE');
+  const timestamp = checkWitnessLine(checkpoint, { name, keyID, publicKey: admittedWitnessKey }, { at, maxFutureSkew, maxAge });
   return { status: 200, size: checkpoint.size, root: Buffer.from(checkpoint.root), timestamp, note: checkpoint.note };
 }

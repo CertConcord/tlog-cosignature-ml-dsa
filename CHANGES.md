@@ -2,6 +2,16 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: checkpoints that witnesses serve to monitors
+
+- `reference/witness-views.mjs` is new; `compareWitnessViews` requests the monitor checkpoint of each witness and compares all of them with the stored checkpoint and with each other.
+- The result is `CONSISTENT`, `INCONSISTENT` with evidence for `verifyInconsistency`, or `INCOMPLETE` if a view or a tile is missing or not valid.
+- The caller supplies the monitoring prefixes; the URLs in a tlog-policy file are not used.
+- A view with a missing, damaged or stale witness line can still prove a fork, but it never gives `CONSISTENT`.
+- `readTile` of this function gets the path and the checkpoint that the tile is for.
+- `compareCheckpoints` and `verifyInconsistency` now read checkpoints with up to 65 signature lines instead of 64; the policy result of one with 65 lines is `CHECKPOINT_SIGNATURE_LIMIT`.
+- Other results and codes of the existing functions are the same.
+
 ## Draft 01 snapshot: checkpoint comparison and evidence of a fork
 
 - `reference/checkpoint-follow.mjs` is new; `compareCheckpoints` compares a received checkpoint with the stored one of the same log and returns `SAME`, `NEWER`, `OLDER` or `INCONSISTENT`.

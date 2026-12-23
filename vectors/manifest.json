@@ -93,6 +93,7 @@
     "vectors/key-rotation.json": "5183089017378e8f0c3470c38ceeeeed3d3ddadff02072029311e1b362463dad",
     "vectors/witness-key-overlap.json": "bcd076cf6df070927746fa4ff123e735d9b25897fdf08617ce447dedd4a11c3d",
     "vectors/witness-collect.json": "30fabe88e139fa067bc350673307520547864ecc03ed171d1d8e4a92fd3353ee",
-    "vectors/checkpoint-follow.json": "5d240f244f8cea1becd864693bb785808d3514962318c19b2a50b622b474f2eb"
+    "vectors/checkpoint-follow.json": "5d240f244f8cea1becd864693bb785808d3514962318c19b2a50b622b474f2eb",
+    "vectors/witness-views.json": "febe1d00655548881470c143cccd8040c5e760d03bc22dc3802f88c051c58bca"
   }
 }

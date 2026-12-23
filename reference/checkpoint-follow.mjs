@@ -6,7 +6,7 @@ import { types as utilTypes } from 'node:util';
 import { verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { consistencyProofFromTiles, copyBytes, requiredTiles } from './tlog-tiles.mjs';
-import { parseCheckpointEnvelope, validSubtreeProof } from './transport.mjs';
+import { parseMonitorCheckpointEnvelope, validSubtreeProof } from './transport.mjs';
 
 // A tree of 2^63 + 1 leaves has a proof of 64 hashes for its first leaf.
 const maxProofHashes = 64;
@@ -14,10 +14,15 @@ const emptyHash = createHash('sha256').digest();
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const requireValue = (condition, code, extra) => { if (!condition) throw failure(code, extra); };
 
-// Policy failures that a note itself causes. They are reported and do not stop the comparison.
+// Policy failures that a note itself causes. They are reported and do not stop the
+// comparison. The last two are the limits of the policy check, which are lower than those
+// of a monitor checkpoint; a malformed note fails in readSigned.
 const noteFailures = new Set(['TLOG_POLICY_LOG_SIGNATURE', 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED',
-  'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_QUORUM_NOT_MET']);
-function policyResult(note, policy, settings) {
+  'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_QUORUM_NOT_MET',
+  'CHECKPOINT_SIGNATURE_LIMIT', 'CHECKPOINT_ENCODING']);
+// The exports other than compareCheckpoints and verifyInconsistency are for
+// witness-views.mjs only; they are not public entry points.
+export function policyResult(note, policy, settings) {
   try { verifyCheckpointPolicy(note, policy, settings); return 'MET'; } catch (error) {
     if (!noteFailures.has(error?.code)) throw error;
     return error.code;
@@ -35,8 +40,9 @@ function logLineVerifies({ origin, size, root, body }, signature, { name, algori
     { name, origin, start: 0n, end: size, root, timestamp }, Buffer.from(signature.subarray(8)), publicKey);
 }
 
-function readSigned(note, { logs }, which) {
-  const checkpoint = parseCheckpointEnvelope(note);
+// Reads a checkpoint within the limits of a monitor checkpoint, up to 65 lines.
+export function readSigned(note, { logs }, which) {
+  const checkpoint = parseMonitorCheckpointEnvelope(note);
   const signers = logs.map(({ key }) => key).filter(key => key.name === checkpoint.origin && checkpoint.signatures.some(line =>
     line.name === key.name && line.keyID.equals(key.keyID) && logLineVerifies(checkpoint, line.signature, key)));
   requireValue(signers.length > 0, 'CHECKPOINT_FOLLOW_LOG_SIGNATURE', { note: which });
@@ -53,8 +59,19 @@ function readPair(storedNote, receivedNote, admitted) {
 
 // The two signed statements alone show the fault: two roots for one size, or a tree of
 // size zero whose root is not the hash of the empty tree.
-const needsNoProof = (a, b) => [a, b].some(({ size, root }) => size === 0n && !root.equals(emptyHash)) ||
+export const isBrokenEmptyTree = ({ size, root }) => size === 0n && !root.equals(emptyHash);
+const needsNoProof = (a, b) => isBrokenEmptyTree(a) || isBrokenEmptyTree(b) ||
   (a.size === b.size && !a.root.equals(b.root));
+
+// Returns the root at the smaller size and its proof, from the tiles of the larger tree.
+// A tile that does not match the larger signed root throws.
+export async function computeSmallerRoot(smaller, larger, readTile) {
+  const paths = requiredTiles(larger.size, 0n, smaller.size).map(({ path }) => path);
+  const data = await Promise.all(paths.map(async path => {
+    try { return await readTile(path); } catch (cause) { throw failure('CHECKPOINT_FOLLOW_TILE', { path, cause }); }
+  }));
+  return consistencyProofFromTiles(larger, smaller.size, new Map(paths.map((path, index) => [path, data[index]])));
+}
 
 export async function compareCheckpoints(storedNote, receivedNote, policy, { at, maxFutureSkew = 30, maxAge, readTile } = {}) {
   const admitted = admittedPolicy(policy);
@@ -72,12 +89,8 @@ export async function compareCheckpoints(storedNote, receivedNote, policy, { at,
   const newer = received.size > stored.size;
   const [smaller, larger] = newer ? [stored, received] : [received, stored];
   if (smaller.size > 0n) {
-    const paths = requiredTiles(larger.size, 0n, smaller.size).map(({ path }) => path);
-    const data = await Promise.all(paths.map(async path => {
-      try { return await readTile(path); } catch (cause) { throw failure('CHECKPOINT_FOLLOW_TILE', { path, cause }); }
-    }));
-    // A tile that does not match the larger signed root throws here and gives no verdict.
-    const { oldRoot, proof } = consistencyProofFromTiles(larger, smaller.size, new Map(paths.map((path, index) => [path, data[index]])));
+    // A tile fault throws here and gives no verdict. The reader gets one argument.
+    const { oldRoot, proof } = await computeSmallerRoot(smaller, larger, path => readTile(path));
     if (!oldRoot.equals(smaller.root)) return inconsistent(oldRoot, proof);
   }
   return verdict(newer ? 'NEWER' : 'OLDER');

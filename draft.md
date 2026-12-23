@@ -455,6 +455,8 @@ A monitor replaces its stored checkpoint only if the result is `NEWER` and the p
 
 Each checkpoint needs one valid signature of a log key in the policy whose name is the origin. Without it the error is `CHECKPOINT_FOLLOW_LOG_SIGNATURE`, with `stored` or `received` in `note`. Different origins fail as `CHECKPOINT_FOLLOW_ORIGIN`. No other policy failure stops the comparison, since a checkpoint of a fork is likely to lack cosignatures. The result has `policy` for each side, which is `MET` or the code from `verifyCheckpointPolicy`, and `logs`, the log keys that signed it. For the comparison alone, a log signature also counts if its nonzero timestamp is in the future or if the checkpoint has extension lines, because it covers the size and root in both cases. `maxAge` applies to the received checkpoint only.
 
+Both functions of this part read a checkpoint within the limits of a monitor checkpoint, with up to 65 signature lines (section 7). The policy check reads up to 64. For a checkpoint with 65 lines the comparison is made and `policy` is `CHECKPOINT_SIGNATURE_LIMIT`; `CHECKPOINT_ENCODING` there means that the note is over the byte limit of the policy check. Such a checkpoint does not pass the policy check, so a caller that stores it must know this.
+
 `readTile(path)` supplies each tile, as for `collectWitnessLines` (section 7). If a read fails, the error is `CHECKPOINT_FOLLOW_TILE` with the `path` and the `cause`. A tile that is missing, has a wrong length or does not match the signed root gives the `TLOG_TILES` errors above. There is no result then, and the monitor MUST NOT accept the received checkpoint. A log can hide a fork by not serving the right tiles, so a monitor should report a failure that lasts.
 
 ### Evidence of a fork
@@ -470,3 +472,41 @@ Anything else fails as `CHECKPOINT_FOLLOW_EVIDENCE`. A proof that does not hold 
 The two functions open no connection, store nothing and send no report.
 
 The checkpoint-follow vectors contain 49 comparisons and 38 evidence checks. The trees have 0 to 70,000 records, or 2^63+1 equal entries. The forks include damaged, old and missing witness lines, log timestamps in the future, a changed witness list, two log keys and a line of another listed log. Python rebuilds the trees, derives every result, tile read and proof, and checks the evidence from its own fields. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.
+
+### Comparing the checkpoints that witnesses serve
+
+A log can show one tree to some witnesses and another tree to others. Each checkpoint can then be consistent with the one that a monitor has stored, although the two are not consistent with each other. The pinned `tlog-witness` text says that some logs need monitors to coordinate directly with witnesses, and each witness SHOULD serve a recent checkpoint of every log that it cosigned.
+
+`compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew, maxAge, readTile, signal })` requests these checkpoints and compares all of them with the stored checkpoint and with each other. `prefixes` is a `Map` from a witness name in the policy to its monitoring prefix. The URL in a policy is not used, because the `tlog-policy` text recommends the submission prefix there. An empty map, or a name that is not a witness of the policy, fails as `WITNESS_VIEWS_SETTINGS`. Each address gets one GET, even if it serves several witnesses. Redirects are not followed. `clock` returns the time in seconds and is read for each response. `signal` is required and ends the open requests, and the views received so far are still compared. It does not end a tile read.
+
+The three results are defined by this component:
+
+| Result | Meaning |
+|---|---|
+| `CONSISTENT` | Every witness with a prefix gave a valid view, and one tree can have all the checkpoints. |
+| `INCONSISTENT` | At least two of the checkpoints cannot be from one tree. `evidence` is not empty. |
+| `INCOMPLETE` | No fork was found, but a view or a tile is missing or not valid. |
+
+`CONSISTENT` covers only the witnesses that gave a view. A witness without a prefix does not change the result and is listed as `WITNESS_NO_PREFIX`. `INCOMPLETE` does not mean that the log is consistent, and a monitor should report it if it lasts.
+
+The result lists every witness of the policy with one code, and with the size and root if its view was compared:
+
+| Code | Meaning |
+|---|---|
+| `VALID` | The log lines and the line of this witness verify and are within the time limits. |
+| `WITNESS_NO_PREFIX` | The caller gave no prefix for this witness. |
+| `WITNESS_NO_CHECKPOINT` | The answer is 404. The witness, or anyone between, can hide a view in this way, so the result is at most `INCOMPLETE`. A caller that knows that a witness does not serve the log leaves its prefix out. |
+| `WITNESS_NETWORK`, `WITNESS_ABORTED` | The exchange failed below HTTP, or the signal fired first. |
+| `MONITOR_HTTP_STATUS`, `MONITOR_RESPONSE`, `MONITOR_ORIGIN` | Another status, a body that is not a checkpoint within the monitor limits, or a checkpoint of another log. |
+| `MONITOR_LOG_SIGNATURE` | No listed log key signed the checkpoint, or a log line is not acceptable to `getMonitorCheckpoint`. |
+| `MONITOR_WITNESS_SIGNATURE`, `MONITOR_WITNESS_TIME`, `MONITOR_STALE` | The line of this witness is missing or does not verify, has the time zero or a time in the future, or is older than `maxAge`. |
+
+A view is compared if its origin is right and a listed log key signed it, by the rule of `compareCheckpoints`. A bad witness line does not remove it. The log signed the checkpoint in any case, so the view can prove a fork, but it does not show what the witness holds.
+
+Checkpoints of one size are compared by root, without tiles. The others are compared in the order of their sizes, each with the next larger size. If each tree is a prefix of the next one, it is also a prefix of all later ones. A log that forks often serves the tiles of one tree only. If the tiles of a checkpoint are missing or wrong, it is listed in `unverified` with its code, and the smaller checkpoint is compared with the next larger one whose tiles verify.
+
+`readTile(path, { source, size, root })` gets the checkpoint that the tile is for, since the two trees of a fork can have different tiles at one path. A reader that ignores the second argument supplies the tiles of one tree. Each path is read once for each checkpoint, and a read that fails is not repeated. `compareCheckpoints` passes the path only.
+
+Each item of `evidence` has `sources`, the two origins of the notes, and `evidence` for `verifyInconsistency`. A source is the name of a witness as octets, or null for the stored checkpoint. If several sources have the same size and root, the first one stands for them, with the stored checkpoint before the witnesses in policy order. If the result is `CONSISTENT`, `newest` is the largest checkpoint with its source and its policy result. `maxAge` is not applied to the stored checkpoint. The rule above decides whether it replaces the stored one: only if it is larger and the policy result is `MET`. The function stores nothing and sends no report.
+
+The witness-views vectors contain 61 cases with loopback witnesses. They include two views that fork from each other while both agree with the stored checkpoint, stale and damaged witness lines alone and in a fork, 404 from one witness and from all, wrong tiles for the middle one of three checkpoints, two roots among three views of one size, one address for two witnesses, 65 signature lines on each side of the evidence, a view over the byte limit of the policy check, a signal after the first response and a stored checkpoint of size zero. Python derives each request, witness code, tile read, item of evidence and result. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.

@@ -92,10 +92,6 @@ def range_hash(tree, lo, hi):
     return equal_hash(hi - lo) if tree['kind'] == 'equal' else record_hash(tuple(sorted(tree.get('changed', {}).items())), lo, hi)
 
 
-for name, item in vector['checkpoints'].items():
-    actual = range_hash(item['tree'], 0, int(item['size'])).hex()
-    assert item['size'] == item['tree']['size'] and (actual == item['rootHex']) != item.get('rootIsNotOfTree', False), name
-
 
 def proof_ranges(lo, hi, m, known=True):
     """The ranges of an RFC 6962 consistency proof from the first m leaves of [lo, hi)."""
@@ -251,42 +247,46 @@ def check_evidence(case, skip_difference=False, skip_proof=False, skip_signature
     return {'expected': 'VALID', 'storedLogs': stored['logs'], 'receivedLogs': received['logs']} if good else {'expected': 'CHECKPOINT_FOLLOW_EVIDENCE'}
 
 
-CASE_FIELDS = ('expected', 'note', 'path', 'tileReads', 'storedResult', 'receivedResult', 'evidence')
-EVIDENCE_FIELDS = ('expected', 'note', 'storedLogs', 'receivedLogs')
-pick = lambda case, fields: {field: case[field] for field in fields if field in case}
-short = lambda case: case['id'].removeprefix('checkpoint-follow-').removeprefix('evidence-')
-everything = vector['cases'] + vector['evidenceCases']
-assert (len(vector['cases']), len(vector['evidenceCases'])) == (49, 38) and len({case['id'] for case in everything}) == 87
-for case in vector['cases']:
-    assert derive(case) == pick(case, CASE_FIELDS), (case['id'], derive(case))
-for case in vector['evidenceCases']:
-    assert check_evidence(case) == pick(case, EVIDENCE_FIELDS), (case['id'], check_evidence(case))
-for name, line in vector['lines'].items():
-    role = vector['keys'][line['key']]['role']
-    key, (key_name, identifier, payload) = shared.verifier_key(vkeys[line['key']].encode(), role), split_line(line['text'])
-    target = checkpoints[line['checkpoint']]
-    assert (key_name, identifier) == key[:2] and int.from_bytes(payload[:8], 'big') == int(line['timestamp']), name
-    assert shared.ml_dsa_verifies(key, target['origin'], int(target['size']), bytes.fromhex(target['rootHex']), payload) != line.get('damaged', False), name
+if __name__ == '__main__':
+    for name, item in vector['checkpoints'].items():
+        actual = range_hash(item['tree'], 0, int(item['size'])).hex()
+        assert item['size'] == item['tree']['size'] and (actual == item['rootHex']) != item.get('rootIsNotOfTree', False), name
+    CASE_FIELDS = ('expected', 'note', 'path', 'tileReads', 'storedResult', 'receivedResult', 'evidence')
+    EVIDENCE_FIELDS = ('expected', 'note', 'storedLogs', 'receivedLogs')
+    pick = lambda case, fields: {field: case[field] for field in fields if field in case}
+    short = lambda case: case['id'].removeprefix('checkpoint-follow-').removeprefix('evidence-')
+    everything = vector['cases'] + vector['evidenceCases']
+    assert (len(vector['cases']), len(vector['evidenceCases'])) == (49, 38) and len({case['id'] for case in everything}) == 87
+    for case in vector['cases']:
+        assert derive(case) == pick(case, CASE_FIELDS), (case['id'], derive(case))
+    for case in vector['evidenceCases']:
+        assert check_evidence(case) == pick(case, EVIDENCE_FIELDS), (case['id'], check_evidence(case))
+    for name, line in vector['lines'].items():
+        role = vector['keys'][line['key']]['role']
+        key, (key_name, identifier, payload) = shared.verifier_key(vkeys[line['key']].encode(), role), split_line(line['text'])
+        target = checkpoints[line['checkpoint']]
+        assert (key_name, identifier) == key[:2] and int.from_bytes(payload[:8], 'big') == int(line['timestamp']), name
+        assert shared.ml_dsa_verifies(key, target['origin'], int(target['size']), bytes.fromhex(target['rootHex']), payload) != line.get('damaged', False), name
 
-changed = lambda **rule: {short(case) for case in vector['cases'] if derive(case, **rule)['expected'] != case['expected']}
-changed_evidence = lambda **rule: {short(case) for case in vector['evidenceCases'] if check_evidence(case, **rule)['expected'] != case['expected']}
-forks = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT'}
-with_tiles = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT' and case['tileReads']}
-unmet = {short(case) for case in vector['cases'] if 'storedResult' in case and [case['storedResult']['policy'], case['receivedResult']['policy']] != ['MET', 'MET']}
-controls = {
-    'the computed root is not compared with the signed root': (changed(trust_computed=True), with_tiles),
-    'two roots for one size are accepted': (changed(ignore_same_size=True), {'fork-at-same-size', 'both-empty-trees-have-other-root'}),
-    'the time of the log line is checked': (changed(need_time=True), {'fork-with-future-log-timestamp', 'fork-with-last-log-timestamp'}),
-    'a line of another log counts': (changed(any_name=True) | changed_evidence(any_name=True), {'received-log-line-is-of-other-log', 'log-line-is-of-other-log'}),
-    'a tile fault is a fork': (changed(tile_is_fork=True), {'tile-read-fails', 'tile-is-absent', 'tile-is-short', 'tile-is-damaged', 'full-tile-is-damaged', 'fork-with-tiles-of-the-stored-tree'}),
-    'evidence with the signed root is accepted': (changed_evidence(skip_difference=True), {'consistent-checkpoints'}),
-    'evidence with a failing proof is accepted': (changed_evidence(skip_proof=True), {'computed-root-changed', 'proof-changed', 'proof-is-short', 'proof-is-long'}),
-    'evidence without a log signature is accepted': (changed_evidence(skip_signature=True), {'log-line-is-damaged', 'log-key-is-not-listed', 'log-line-is-of-other-log'}),
-}
-stopped = changed(policy_first=True)
-unsigned = {short(case) for case in vector['cases'] if case['expected'] == 'CHECKPOINT_FOLLOW_LOG_SIGNATURE'}
-assert stopped == unmet | unsigned and len(unmet & forks) == 8, sorted(stopped)
-for control, (actual, expected) in controls.items():
-    assert actual and actual == expected, (control, sorted(actual))
-print(f"checkpoint follow vectors verified: 49 comparisons, 38 evidence checks; a policy failure stops the comparison: {len(stopped)} changed;",
-      '; '.join(f'{control}: {len(actual)} changed' for control, (actual, _) in controls.items()))
+    changed = lambda **rule: {short(case) for case in vector['cases'] if derive(case, **rule)['expected'] != case['expected']}
+    changed_evidence = lambda **rule: {short(case) for case in vector['evidenceCases'] if check_evidence(case, **rule)['expected'] != case['expected']}
+    forks = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT'}
+    with_tiles = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT' and case['tileReads']}
+    unmet = {short(case) for case in vector['cases'] if 'storedResult' in case and [case['storedResult']['policy'], case['receivedResult']['policy']] != ['MET', 'MET']}
+    controls = {
+        'the computed root is not compared with the signed root': (changed(trust_computed=True), with_tiles),
+        'two roots for one size are accepted': (changed(ignore_same_size=True), {'fork-at-same-size', 'both-empty-trees-have-other-root'}),
+        'the time of the log line is checked': (changed(need_time=True), {'fork-with-future-log-timestamp', 'fork-with-last-log-timestamp'}),
+        'a line of another log counts': (changed(any_name=True) | changed_evidence(any_name=True), {'received-log-line-is-of-other-log', 'log-line-is-of-other-log'}),
+        'a tile fault is a fork': (changed(tile_is_fork=True), {'tile-read-fails', 'tile-is-absent', 'tile-is-short', 'tile-is-damaged', 'full-tile-is-damaged', 'fork-with-tiles-of-the-stored-tree'}),
+        'evidence with the signed root is accepted': (changed_evidence(skip_difference=True), {'consistent-checkpoints'}),
+        'evidence with a failing proof is accepted': (changed_evidence(skip_proof=True), {'computed-root-changed', 'proof-changed', 'proof-is-short', 'proof-is-long'}),
+        'evidence without a log signature is accepted': (changed_evidence(skip_signature=True), {'log-line-is-damaged', 'log-key-is-not-listed', 'log-line-is-of-other-log'}),
+    }
+    stopped = changed(policy_first=True)
+    unsigned = {short(case) for case in vector['cases'] if case['expected'] == 'CHECKPOINT_FOLLOW_LOG_SIGNATURE'}
+    assert stopped == unmet | unsigned and len(unmet & forks) == 8, sorted(stopped)
+    for control, (actual, expected) in controls.items():
+        assert actual and actual == expected, (control, sorted(actual))
+    print(f"checkpoint follow vectors verified: 49 comparisons, 38 evidence checks; a policy failure stops the comparison: {len(stopped)} changed;",
+          '; '.join(f'{control}: {len(actual)} changed' for control, (actual, _) in controls.items()))

@@ -30,6 +30,11 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
     const { result, received, evidence } = await compareCheckpoints(stored, checkpoint, policy, { at, readTile });
     if (result === 'NEWER' && received.policy === 'MET') stored = checkpoint;
 
+`reference/witness-views.mjs` requests the checkpoint that each witness serves to monitors and compares all of them. This finds a log that shows different trees to different witnesses (draft section 9):
+
+    const { result, witnesses, evidence, newest } = await compareWitnessViews(stored, policy,
+      { prefixes: new Map([['w1', 'https://witness.example/monitor']]), clock, maxAge: 3600, readTile, signal });
+
 `reference/witness-collect.mjs` sends a new checkpoint to the witnesses of a `tlog-policy` file and adds each line that verifies (draft section 7):
 
     const { note, quorumMet, witnesses } = await collectWitnessLines(checkpoint, policy,
@@ -40,7 +45,7 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
     const { tiles, bundles } = requiredEntryFiles(size, start, end);
     const entries = entriesFromTiles({ size, root }, start, end, files);
 
-None of these functions opens a network connection.
+Only `collectWitnessLines` and `compareWitnessViews` open network connections.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -71,6 +76,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-witness-key-overlap-vectors.py
     python3 tools/verify-witness-collect-vectors.py
     python3 tools/verify-checkpoint-follow-vectors.py
+    python3 tools/verify-witness-views-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
