@@ -8381,6 +8381,441 @@
       "id": "witness-collect-damaged-listed-line-in-checkpoint",
       "expected": "WITNESS_COLLECT_LISTED_LINE",
       "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "checkpoint-follow-newer",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-older",
+      "expected": "OLDER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-same",
+      "expected": "SAME",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-newer-than-empty",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-both-empty",
+      "expected": "SAME",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-partial-tile-becomes-full",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-second-tile-starts",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-across-65536-records",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-from-65536-records",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-older-across-65536-records",
+      "expected": "OLDER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-proof-of-64-hashes",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-ed25519-line-and-mldsa44-line",
+      "expected": "SAME",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-two-log-keys",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-newer-without-quorum",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-stored-witness-line-is-old",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-newer-with-other-witness-list",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-at-same-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-newer",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-older",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-second-tile",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-across-65536-records",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-older-across-65536-records",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-proof-of-64-hashes",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-stored-empty-tree-has-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-empty-tree-has-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-both-empty-trees-have-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-without-quorum",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-quorum",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-damaged-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-old-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-future-log-timestamp",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-last-log-timestamp",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-extension-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-other-witness-list",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-two-log-keys",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-damaged-second-log-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-line-of-other-log-too",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-read-fails",
+      "expected": "CHECKPOINT_FOLLOW_TILE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-is-absent",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-is-short",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-is-damaged",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-full-tile-is-damaged",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-tiles-of-the-stored-tree",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-line-is-damaged",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-timestamp-is-zero",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-key-is-not-listed",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-line-is-of-other-log",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-stored-log-key-is-not-listed",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-other-origin",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-at-same-size",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-newer",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-older",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-second-tile",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-across-65536-records",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-older-across-65536-records",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-proof-of-64-hashes",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-stored-empty-tree-has-other-root",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-received-empty-tree-has-other-root",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-both-empty-trees-have-other-root",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-without-quorum",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-quorum",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-damaged-witness-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-old-witness-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-future-log-timestamp",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-last-log-timestamp",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-extension-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-other-witness-list",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-two-log-keys",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-damaged-second-log-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-line-of-other-log-too",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-sides-exchanged",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-computed-root-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-computed-root-is-the-signed-root",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-is-short",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-is-long",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-has-65-hashes",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-no-proof",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-at-same-size",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-with-empty-tree",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-consistent-checkpoints",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-same-checkpoint",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-empty-tree-with-its-root",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-log-line-is-damaged",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-log-key-is-not-listed",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-log-line-is-of-other-log",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-other-origin",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/checkpoint-follow.json"
     }
   ]
 }

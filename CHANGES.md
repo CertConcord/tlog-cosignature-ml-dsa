@@ -2,6 +2,15 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: checkpoint comparison and evidence of a fork
+
+- `reference/checkpoint-follow.mjs` is new; `compareCheckpoints` compares a received checkpoint with the stored one of the same log and returns `SAME`, `NEWER`, `OLDER` or `INCONSISTENT`.
+- It reads the hash tiles of the larger tree through `readTile`; a tile that is missing or wrong is an error and gives no result.
+- A policy failure, such as a missing quorum, is reported for each checkpoint and does not stop the comparison; each one needs a valid log signature.
+- An `INCONSISTENT` result has evidence that `verifyInconsistency` checks without tiles.
+- The error codes that begin with `CHECKPOINT_FOLLOW_` are new and come only from these two functions.
+- Results and codes of the existing functions are the same.
+
 ## Draft 01 snapshot: witness lines collected under a policy
 
 - `reference/witness-collect.mjs` is new; `collectWitnessLines` sends a log's checkpoint to the witnesses of a tlog-policy file and adds the lines that verify.

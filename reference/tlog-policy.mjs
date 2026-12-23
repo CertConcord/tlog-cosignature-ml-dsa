@@ -164,7 +164,7 @@ export function parseTlogPolicy(bytes) {
   return summary;
 }
 
-// For witness-collect.mjs only; not a public entry point. Returns the private copy.
+// For witness-collect.mjs and checkpoint-follow.mjs only; not a public entry point. Returns the private copy.
 export function admittedPolicy(policy) {
   const admitted = parsed.get(policy);
   requireValue(admitted, 'TLOG_POLICY');

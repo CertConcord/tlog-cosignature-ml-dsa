@@ -1,0 +1,104 @@
+// Compares a received checkpoint with the stored one of the same log and gives evidence
+// when the log signed two inconsistent trees. The caller supplies the hash tiles.
+// Nothing here opens a network connection, stores a checkpoint or signs.
+import { createHash, verify } from 'node:crypto';
+import { types as utilTypes } from 'node:util';
+import { verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
+import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { consistencyProofFromTiles, copyBytes, requiredTiles } from './tlog-tiles.mjs';
+import { parseCheckpointEnvelope, validSubtreeProof } from './transport.mjs';
+
+// A tree of 2^63 + 1 leaves has a proof of 64 hashes for its first leaf.
+const maxProofHashes = 64;
+const emptyHash = createHash('sha256').digest();
+const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
+const requireValue = (condition, code, extra) => { if (!condition) throw failure(code, extra); };
+
+// Policy failures that a note itself causes. They are reported and do not stop the comparison.
+const noteFailures = new Set(['TLOG_POLICY_LOG_SIGNATURE', 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED',
+  'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_QUORUM_NOT_MET']);
+function policyResult(note, policy, settings) {
+  try { verifyCheckpointPolicy(note, policy, settings); return 'MET'; } catch (error) {
+    if (!noteFailures.has(error?.code)) throw error;
+    return error.code;
+  }
+}
+
+// The size and root are signed whether or not the time is acceptable or the note has
+// extension lines, so neither is looked at here.
+function logLineVerifies({ origin, size, root, body }, signature, { name, algorithm, publicKey }) {
+  if (algorithm === 'ed25519') return signature.length === 64 && verify(null, Buffer.from(body, 'utf8'), publicKey, signature);
+  const mlDsa87 = algorithm === 'ml-dsa-87';
+  if (signature.length !== 8 + (mlDsa87 ? 4627 : 2420)) return false;
+  const timestamp = signature.readBigUInt64BE(0);
+  return timestamp !== 0n && (mlDsa87 ? verifyCosignature : verifyMlDsa44Cosignature)(
+    { name, origin, start: 0n, end: size, root, timestamp }, Buffer.from(signature.subarray(8)), publicKey);
+}
+
+function readSigned(note, { logs }, which) {
+  const checkpoint = parseCheckpointEnvelope(note);
+  const signers = logs.map(({ key }) => key).filter(key => key.name === checkpoint.origin && checkpoint.signatures.some(line =>
+    line.name === key.name && line.keyID.equals(key.keyID) && logLineVerifies(checkpoint, line.signature, key)));
+  requireValue(signers.length > 0, 'CHECKPOINT_FOLLOW_LOG_SIGNATURE', { note: which });
+  const { origin, size, root } = checkpoint;
+  return { origin, size, root: Buffer.from(root),
+    logs: signers.map(key => ({ keyName: key.name, keyIDHex: key.keyID.toString('hex'), algorithm: key.algorithm })) };
+}
+
+function readPair(storedNote, receivedNote, admitted) {
+  const stored = readSigned(storedNote, admitted, 'stored'), received = readSigned(receivedNote, admitted, 'received');
+  requireValue(stored.origin === received.origin, 'CHECKPOINT_FOLLOW_ORIGIN');
+  return { stored, received };
+}
+
+// The two signed statements alone show the fault: two roots for one size, or a tree of
+// size zero whose root is not the hash of the empty tree.
+const needsNoProof = (a, b) => [a, b].some(({ size, root }) => size === 0n && !root.equals(emptyHash)) ||
+  (a.size === b.size && !a.root.equals(b.root));
+
+export async function compareCheckpoints(storedNote, receivedNote, policy, { at, maxFutureSkew = 30, maxAge, readTile } = {}) {
+  const admitted = admittedPolicy(policy);
+  requireValue(typeof readTile === 'function', 'CHECKPOINT_FOLLOW_SETTINGS');
+  // Everything that depends on the arguments is computed before the first tile is read.
+  const storedPolicy = policyResult(storedNote, policy, { at, maxFutureSkew });
+  const receivedPolicy = policyResult(receivedNote, policy, { at, maxFutureSkew, maxAge });
+  const { stored, received } = readPair(storedNote, receivedNote, admitted);
+  const verdict = (result, evidence = null) => ({ result, stored: { ...stored, policy: storedPolicy },
+    received: { ...received, policy: receivedPolicy }, evidence });
+  const inconsistent = (computedRoot, proof) => verdict('INCONSISTENT', { storedNote, receivedNote, computedRoot, proof });
+
+  if (needsNoProof(stored, received)) return inconsistent(null, []);
+  if (stored.size === received.size) return verdict('SAME');
+  const newer = received.size > stored.size;
+  const [smaller, larger] = newer ? [stored, received] : [received, stored];
+  if (smaller.size > 0n) {
+    const paths = requiredTiles(larger.size, 0n, smaller.size).map(({ path }) => path);
+    const data = await Promise.all(paths.map(async path => {
+      try { return await readTile(path); } catch (cause) { throw failure('CHECKPOINT_FOLLOW_TILE', { path, cause }); }
+    }));
+    // A tile that does not match the larger signed root throws here and gives no verdict.
+    const { oldRoot, proof } = consistencyProofFromTiles(larger, smaller.size, new Map(paths.map((path, index) => [path, data[index]])));
+    if (!oldRoot.equals(smaller.root)) return inconsistent(oldRoot, proof);
+  }
+  return verdict(newer ? 'NEWER' : 'OLDER');
+}
+
+// Checks the evidence of an INCONSISTENT result without tiles, under the log keys of
+// the reader's own policy. A proof that fails shows nothing, because anyone can make
+// one. The evidence is a proof that holds for a root the log did not sign.
+export function verifyInconsistency(evidence, policy) {
+  const admitted = admittedPolicy(policy);
+  requireValue(evidence !== null && typeof evidence === 'object' && !utilTypes.isProxy(evidence), 'CHECKPOINT_FOLLOW_EVIDENCE');
+  const { storedNote, receivedNote, computedRoot, proof } = evidence;
+  requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof) && proof.length <= maxProofHashes, 'CHECKPOINT_FOLLOW_EVIDENCE');
+  const { stored, received } = readPair(storedNote, receivedNote, admitted);
+  if (needsNoProof(stored, received)) requireValue(computedRoot === null && proof.length === 0, 'CHECKPOINT_FOLLOW_EVIDENCE');
+  else {
+    const [smaller, larger] = stored.size < received.size ? [stored, received] : [received, stored];
+    const root = copyBytes(computedRoot, 32), hashes = Array.from(proof, hash => copyBytes(hash, 32));
+    requireValue(smaller.size > 0n && smaller.size < larger.size && root && hashes.every(Boolean), 'CHECKPOINT_FOLLOW_EVIDENCE');
+    requireValue(validSubtreeProof({ start: 0n, end: smaller.size, root, proof: hashes }, larger), 'CHECKPOINT_FOLLOW_EVIDENCE');
+    requireValue(!root.equals(smaller.root), 'CHECKPOINT_FOLLOW_EVIDENCE');
+  }
+  return { stored, received };
+}

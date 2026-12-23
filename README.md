@@ -25,6 +25,11 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
 
 `subtreeProofFromTiles` and `consistencyProofFromTiles` do the same for `/sign-subtree` and `add-checkpoint` requests.
 
+`reference/checkpoint-follow.mjs` compares a received checkpoint with the stored one of the same log. If the log signed two trees that do not fit together, the result has evidence that others can check (draft section 9):
+
+    const { result, received, evidence } = await compareCheckpoints(stored, checkpoint, policy, { at, readTile });
+    if (result === 'NEWER' && received.policy === 'MET') stored = checkpoint;
+
 `reference/witness-collect.mjs` sends a new checkpoint to the witnesses of a `tlog-policy` file and adds each line that verifies (draft section 7):
 
     const { note, quorumMet, witnesses } = await collectWitnessLines(checkpoint, policy,
@@ -65,6 +70,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-key-rotation-vectors.py
     python3 tools/verify-witness-key-overlap-vectors.py
     python3 tools/verify-witness-collect-vectors.py
+    python3 tools/verify-checkpoint-follow-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py

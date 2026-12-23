@@ -22,8 +22,9 @@ const maxTileIndex = (1n << 56n) - 1n;
 // An entry with its uint16 length.
 const maxEntryBytes = 2 + 0xffff;
 
-// Copies `length` bytes, or returns null when the value has another length.
-function copyBytes(value, length) {
+// Copies `length` bytes, or returns null when the value has another length. Exported
+// for checkpoint-follow.mjs only; not a public entry point.
+export function copyBytes(value, length) {
   if (utilTypes.isProxy(value) || !utilTypes.isUint8Array(value) || Reflect.apply(nativeByteLength, value, []) !== length) return null;
   const copy = Buffer.alloc(length);
   copy.set(new NativeUint8Array(Reflect.apply(nativeBuffer, value, []), Reflect.apply(nativeByteOffset, value, []), length));

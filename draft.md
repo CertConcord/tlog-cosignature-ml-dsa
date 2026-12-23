@@ -434,6 +434,39 @@ A full bundle is accepted in place of a listed partial one, as for hash tiles. I
 
 A full bundle can have 16,777,472 bytes. The caller therefore has to limit the length of the range and the size of each HTTP response after decoding.
 
-A monitor that follows a log MUST also verify that each new checkpoint is consistent with the one it verified before. For an old size `m` and a new size `n`, it checks the proof from `consistencyProofFromTiles` against its stored root and then reads the entries `[m, n)`. Authentic entries under a new root alone do not show that the older entries are unchanged.
+A monitor that follows a log MUST also verify that each new checkpoint is consistent with the one it verified before. `compareCheckpoints`, described below, makes this check. After it, the monitor reads the entries `[m, n)`, where `m` is the old size and `n` the new one. Authentic entries under a new root alone do not show that the older entries are unchanged.
 
 The tlog-entries vectors contain 11 paths and 62 ranges in trees of 0 to 70,000 entries and of 2^63+1 and 2^64-1 leaves. They include ranges that start or end inside a bundle, entries of 0 and 65,535 bytes, a changed length after which the bundle still has 256 entries, and each error above. Python rebuilds every file and computes the roots of the smaller trees from the entries.
+
+### Comparing checkpoints
+
+`compareCheckpoints(storedNote, receivedNote, policy, { at, maxFutureSkew, maxAge, readTile })` makes that check for two checkpoints of one log. The stored checkpoint is the last one that the monitor accepted. Both can satisfy the policy although the log has changed an old entry, because each signature covers one checkpoint only. A proof from `consistencyProofFromTiles` does not show the change either: it holds for the `oldRoot` that the function computes. That root must be compared with the root in the older checkpoint.
+
+The function takes the hash tiles of the larger tree, computes the root at the smaller size and compares it with the signed root of the smaller checkpoint. The four results are defined by this component:
+
+| Result | Meaning |
+|---|---|
+| `SAME` | Both have the same size and root. |
+| `NEWER` | The received checkpoint is larger and consistent with the stored one. |
+| `OLDER` | The received checkpoint is smaller and consistent with the stored one. |
+| `INCONSISTENT` | No tree has both checkpoints. |
+
+A monitor replaces its stored checkpoint only if the result is `NEWER` and the policy result of the received checkpoint is `MET`. `OLDER` can come from a cache. `OLDER` and `INCONSISTENT` never replace the stored checkpoint.
+
+Each checkpoint needs one valid signature of a log key in the policy whose name is the origin. Without it the error is `CHECKPOINT_FOLLOW_LOG_SIGNATURE`, with `stored` or `received` in `note`. Different origins fail as `CHECKPOINT_FOLLOW_ORIGIN`. No other policy failure stops the comparison, since a checkpoint of a fork is likely to lack cosignatures. The result has `policy` for each side, which is `MET` or the code from `verifyCheckpointPolicy`, and `logs`, the log keys that signed it. For the comparison alone, a log signature also counts if its nonzero timestamp is in the future or if the checkpoint has extension lines, because it covers the size and root in both cases. `maxAge` applies to the received checkpoint only.
+
+`readTile(path)` supplies each tile, as for `collectWitnessLines` (section 7). If a read fails, the error is `CHECKPOINT_FOLLOW_TILE` with the `path` and the `cause`. A tile that is missing, has a wrong length or does not match the signed root gives the `TLOG_TILES` errors above. There is no result then, and the monitor MUST NOT accept the received checkpoint. A log can hide a fork by not serving the right tiles, so a monitor should report a failure that lasts.
+
+### Evidence of a fork
+
+An `INCONSISTENT` result has `evidence`: both notes, `computedRoot` and `proof`. `verifyInconsistency(evidence, policy)` checks it without tiles, under the log keys in the reader's own policy. It verifies a log signature on each note and that the origins are equal. Then there are three forms:
+
+1. The sizes differ and the smaller one is not zero. The proof must hold from `computedRoot` at the smaller size to the signed root of the larger checkpoint, and `computedRoot` must differ from the signed root of the smaller one. The proof can have 64 hashes.
+2. The sizes are equal and the roots differ. The two notes are the evidence, `computedRoot` is null and `proof` is empty.
+3. A checkpoint of size zero has a root other than the SHA-256 hash of the empty string. `computedRoot` is null and `proof` is empty here too.
+
+Anything else fails as `CHECKPOINT_FOLLOW_EVIDENCE`. A proof that does not hold is not evidence, because anyone can make one. The evidence shows that keys which the policy lists for the log signed two checkpoints that no log can have together. It does not show who used the keys. The policy result is not part of it.
+
+The two functions open no connection, store nothing and send no report.
+
+The checkpoint-follow vectors contain 49 comparisons and 38 evidence checks. The trees have 0 to 70,000 records, or 2^63+1 equal entries. The forks include damaged, old and missing witness lines, log timestamps in the future, a changed witness list, two log keys and a line of another listed log. Python rebuilds the trees, derives every result, tile read and proof, and checks the evidence from its own fields. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.
