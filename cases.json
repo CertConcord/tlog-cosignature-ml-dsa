@@ -7861,6 +7861,161 @@
       "id": "role-id-witness-signature-relabelled-as-log-refused-by-policy-origin",
       "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
       "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "key-rotation-log-signs-old-witness-admits-old",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-old-witness-admits-both",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-old-witness-admits-new",
+      "expected": "HTTP_403",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-both-witness-admits-old",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-both-witness-admits-both",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-both-witness-admits-new",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-new-witness-admits-old",
+      "expected": "HTTP_403",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-new-witness-admits-both",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-new-witness-admits-new",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-old-policy-lists-both",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-old-policy-lists-new",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-both-policy-lists-old",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-both-policy-lists-new",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-proof-log-signs-old-policy-lists-both",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-proof-log-signs-old-policy-lists-new",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-flat-group-two-keys-of-one-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-two-keys-of-one-witness",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-both-keys-and-other-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-old-key-and-other-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-new-key-and-other-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-policy-lists-new-old-key-signs",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-policy-lists-old-new-key-signs",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-old-admits-old",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-old-admits-new",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-new-admits-old",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-new-admits-new",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-continues",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-conflicting-larger-tree",
+      "expected": "HTTP_422",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-other-root-at-same-size",
+      "expected": "HTTP_422",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-old-size-zero",
+      "expected": "HTTP_409",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-earlier-time",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/key-rotation.json"
     }
   ]
 }

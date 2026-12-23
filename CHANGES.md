@@ -2,6 +2,14 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: order of a key change
+
+- Code, result codes, formats and the results of existing inputs are the same.
+- Draft section 5 gives a tested order for changing a log or witness key to ML-DSA-87: a monitor admits both log keys before the first witness changes and removes the old one after the last.
+- While a verifier admits both keys, a signature by the old key alone is enough.
+- A new witness key must continue the stored state of the old one, so `latest` returns the same size, root and time for both.
+- A tlog-policy group that lists two keys of one witness counts it twice; put both keys in an `any` group to count it once.
+
 ## Draft 01 snapshot: identifiers of log and witness lines
 
 - The edition label is `draft-01` and the package version is `0.0.0-draft.1`; the pinned sources are the same.

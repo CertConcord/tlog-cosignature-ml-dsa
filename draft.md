@@ -227,6 +227,28 @@ An eventual upstream-assigned type requires a new explicit adapter and test vect
 
 `processAddCheckpointBytes` accepts the original HTTP request body as a native Uint8Array or Buffer. It captures the intrinsic byte length, backing store and offset, fixes that exact view before strict UTF-8 decoding, and delegates valid text to `processAddCheckpoint`; the text entry remains available for callers that already hold authenticated text. Malformed UTF-8, a leading byte order mark that breaks the `old` prefix, and bodies above 1 MiB return 400 before the signer runs. A non-byte input throws `ADD_CHECKPOINT_REQUEST_BYTES`. Missing or noncallable `logKeys`, `latest` or `sign` callbacks, or an `at` value that is not a positive safe integer, throw `ADD_CHECKPOINT_POLICY` at this entry. The 180-byte signed U+FFFD request succeeds; two FF-byte substitutions decode to the same text under replacement decoding but fail here. Thirteen vector cases also cover an overlong sequence, a nonzero-offset byte view, a growing shared backing store, a shadowed length property and a revoked proxy. Growth after admission does not extend the bytes passed to the decoder. Node tests the original bytes through a live POST. Python independently reconstructs the signed request and verifies its stored Ed25519 and ML-DSA-87 signatures. An HTTP listener must pass the original request bytes to this entry before any lossy conversion.
 
+### Changing a key
+
+A log or a witness can change from an old key to a new ML-DSA-87 key and keep its name. The order below is the one that this component tested; the pinned specifications do not define one.
+
+For a log:
+
+1. Each monitor admits both log keys.
+2. The log signs each checkpoint with both keys.
+3. Each witness replaces the old log key with the new one.
+4. When every witness that a monitor reads has done so, the monitor removes the old key.
+5. When no verifier needs the old key, the log stops signing with it.
+
+A witness's monitor checkpoint holds only the log lines that the witness verified. A witness that admits only the old key therefore drops the new line, and a monitor that admits only the new key fails with `MONITOR_LOG_SIGNATURE`. A monitor that admits only the old key fails in the same way when the first witness that it reads admits only the new one. A verifier that admits both keys accepts a checkpoint that only the old key signed, so the ML-DSA-87 signature adds no protection until that verifier removes the old key.
+
+For a witness, the cosigner name identifies the cosigner, and all hashes that it signs for one log must be consistent. The new key MUST continue the state stored for the old one: `latest` returns the same size, root and time for both keys. The new key then refuses a conflicting tree. A new key that starts with empty state could sign it.
+
+`processAddCheckpoint` returns one signature line. The pinned witness protocol also allows lines from several keys of one witness, but this reference does not produce them. A client or monitor that admits only the other key refuses the result, so it needs the new witness key before the witness changes.
+
+A tlog-policy file counts the witnesses that it defines, not key names. If it lists the old and new keys of one witness as two members of a group, that witness has two votes there. The policy is valid and `verifyCheckpointPolicy` applies it as written. To give the witness one vote, the policy author can put both keys in an `any` group and use that group as the member. Such a group still accepts the old key alone, so the author has to remove the old key at the end.
+
+The key-rotation vectors contain 31 cases. Nine combine the keys that sign a log checkpoint with those that a witness admits, each with the results of three monitors. Six check policies and proofs while a log changes its key. Seven count the two keys of one witness, four read a monitor checkpoint after a witness changed its key, and five check the state that the new witness key continues. The old keys are Ed25519 and ML-DSA-44 keys of the tlog-policy vectors with their stored signatures; every new signature is ML-DSA-87.
+
 ## 6. Proposed upstream amendment and limitations
 
 The upstream review question is whether another parameter set belongs in the cosignature registry, and, if so, which discriminator and public-key encoding should be assigned. A proposed registered form should reuse the upstream key-hash layout with its actual assigned type; this experiment intentionally claims no free registry value.

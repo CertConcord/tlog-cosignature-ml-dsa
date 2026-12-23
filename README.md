@@ -57,6 +57,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-tlog-tiles-vectors.py
     python3 tools/verify-tlog-entries-vectors.py
     python3 tools/verify-role-identifiers-vectors.py
+    python3 tools/verify-key-rotation-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
