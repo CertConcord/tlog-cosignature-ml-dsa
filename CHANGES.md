@@ -1,0 +1,24 @@
+# Changes
+
+What each public snapshot changes for a consumer, newest first.
+
+## Draft 01 snapshot: identifiers of log and witness lines
+
+- The edition label is `draft-01` and the package version is `0.0.0-draft.1`; the pinned sources are the same.
+- Result codes, formats, signed bytes and the results of existing inputs are the same.
+- An ML-DSA-87 log line carries the key ID of draft section 6 and an ML-DSA-87 witness line the key hint of section 2; an implementation that followed the earlier last sentence of the key ID paragraph in section 6 must use the key ID for log lines.
+- An identifier does not prove the role in which a signature was made, so admit each key as a log or as a witness, never as both.
+- The bytes that an ML-DSA-87 log line signs and its section 6 key ID have not changed since the first public snapshot.
+- If C2SP assigns a type byte to ML-DSA-87, the section 6 key ID and the verifier keys change and the signed bytes do not.
+
+## Draft 00 snapshot: proofs and entries from tlog-tiles files
+
+- `reference/tlog-tiles.mjs` is new and works on tile files that the caller has fetched.
+- `requiredTiles` lists the hash tiles for a range, and `inclusionProofFromTiles`, `subtreeProofFromTiles` and `consistencyProofFromTiles` build proofs from them under a verified size and root.
+- `requiredEntryFiles` and `entriesFromTiles` return log entries only after each has matched its leaf hash in the tree.
+- The result codes that begin with `TLOG_TILES_` are new and come only from these functions.
+
+## Draft 00 snapshot
+
+- The edition label changes from `draft-43` to `draft-00` and the package version from `0.43.0-draft.43` to `0.0.0-draft.0`.
+- Code, formats, result codes and vectors are those of `draft-43`; a consumer of that edition only has to accept the new label.

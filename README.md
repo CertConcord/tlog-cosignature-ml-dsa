@@ -6,7 +6,7 @@ An experimental ML-DSA-87 extension to the C2SP subtree cosignature construction
 
 A witness signs the C2SP `CosignedSubtree` structure with pure ML-DSA-87 and an empty context. The signed bytes match the ML-DSA-44 construction of the pinned C2SP `tlog-cosignature` text field for field: the 12-byte `subtree/v1` label, the cosigner name, the timestamp, the log origin, the start and end indexes and the 32-byte subtree hash. The parameter set, the 4,627-byte signature and the key identifier differ. The reference also implements the tlog-witness `add-checkpoint` exchange, monitor checkpoint retrieval and the `/sign-subtree` exchange for this signature, including RFC 6962 consistency proof verification.
 
-The profile is experimental and selected explicitly; C2SP has assigned no ML-DSA-87 signature type. Signature lines carry a four-byte experimental key hint (draft section 2). The C2SP signed-note key ID under the reserved `0xff` marker is computed and has its own vectors (draft section 6), so an assigned type byte replaces one constant. The log's own checkpoint signature may be Ed25519 over the note text or ML-DSA-87 as the log's own checkpoint cosignature under that C2SP key ID; the reference verifies both and produces no Ed25519 signature.
+The profile is experimental and selected explicitly; C2SP has assigned no ML-DSA-87 signature type. An ML-DSA-87 witness line carries a four-byte experimental key hint (draft section 2). An ML-DSA-87 log line carries the C2SP signed-note key ID under the reserved `0xff` marker (draft section 6), so an assigned type byte replaces one constant. The log's own checkpoint signature may be Ed25519 over the note text or ML-DSA-87 as the log's own checkpoint cosignature under that key ID; the reference verifies both and produces no Ed25519 signature.
 
 A verifier can also check a stored checkpoint offline against a C2SP `tlog-policy` file. `parseTlogPolicy` reads the listed logs, witnesses, groups and quorum, and `verifyCheckpointPolicy` returns the origin, size and root when a listed log signed and enough witnesses cosigned (draft section 7):
 
@@ -56,6 +56,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-tlog-proof-vectors.py
     python3 tools/verify-tlog-tiles-vectors.py
     python3 tools/verify-tlog-entries-vectors.py
+    python3 tools/verify-role-identifiers-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py
@@ -159,6 +160,6 @@ The combined-capacity vectors reconstruct a 1,048,576-byte POST from one 1,040,5
 
 ## Edition
 
-Content is identified by commit. The `edition` label in `draft.json` advances only when the CertConcord framework selects a new revision of this component, not with each pull request.
+Content is identified by commit. The `edition` label in `draft.json` advances only when the CertConcord framework selects a new revision of this component, not with each pull request. [Changes](CHANGES.md) lists what each public snapshot changes for a consumer.
 
 Original text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt), software under [Apache-2.0](LICENSE), and original synthetic vectors under [CC0](LICENSES/CC0-1.0.txt). Upstream material is referenced under its own terms. See [NOTICE](NOTICE) and [contributions](CONTRIBUTING.md).

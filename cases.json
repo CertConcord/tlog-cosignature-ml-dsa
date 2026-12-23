@@ -7686,6 +7686,181 @@
       "id": "tlog-entries-unrequested-for-empty-range",
       "expected": "TLOG_TILES_UNREQUESTED",
       "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "role-id-log-getMonitorCheckpoint-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-getMonitorCheckpoint-hint",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyCheckpointPolicy-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyCheckpointPolicy-hint",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyTlogProof-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyTlogProof-hint",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-assertCheckpointLogSignature-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-assertCheckpointLogSignature-hint",
+      "expected": "CHECKPOINT_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeCheckpoint-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeCheckpoint-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeRequest-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeRequest-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeResponse-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeResponse-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postSignSubtree-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postSignSubtree-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtree-hint",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtree-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtreeBytes-hint",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtreeBytes-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postAddCheckpoint-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postAddCheckpoint-key-id",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-getMonitorCheckpoint-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-getMonitorCheckpoint-key-id",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyCheckpointPolicy-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyCheckpointPolicy-key-id",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyTlogProof-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyTlogProof-key-id",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-selectMlDsa87Key-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-selectMlDsa87Key-key-id",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-both-identifiers-counted-once",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-both-identifiers-counted-once",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-limit-log-signature-relabelled-as-witness-is-not-detected",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-limit-witness-signature-relabelled-as-log-is-not-detected",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-signature-relabelled-as-log-refused-by-policy-origin",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
     }
   ]
 }

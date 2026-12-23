@@ -88,6 +88,7 @@
     "vectors/tlog-policy.json": "073d622f9d40bc72207e57450ebe7096a73af57809283c08da5da7968a0937af",
     "vectors/tlog-proof.json": "a3a4f6426bc852572ce657243461d22146068c5e53149aacfc1dc801d86ed766",
     "vectors/tlog-tiles.json": "4c80a33ba8a1167c9a4d56da01da49dd5b2307c60f927ab18d5b245748e4ed88",
-    "vectors/tlog-entries.json": "05a8705442c85c760d0a9405454b95c04315b5059f2d82e05854faf3ad444327"
+    "vectors/tlog-entries.json": "05a8705442c85c760d0a9405454b95c04315b5059f2d82e05854faf3ad444327",
+    "vectors/role-identifiers.json": "b9ec9e5d482562927e382a582a038bcfd0ec4d91f96b6d8082b9e885f257ad4d"
   }
 }
