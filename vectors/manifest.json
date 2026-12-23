@@ -90,6 +90,7 @@
     "vectors/tlog-tiles.json": "4c80a33ba8a1167c9a4d56da01da49dd5b2307c60f927ab18d5b245748e4ed88",
     "vectors/tlog-entries.json": "05a8705442c85c760d0a9405454b95c04315b5059f2d82e05854faf3ad444327",
     "vectors/role-identifiers.json": "b9ec9e5d482562927e382a582a038bcfd0ec4d91f96b6d8082b9e885f257ad4d",
-    "vectors/key-rotation.json": "5183089017378e8f0c3470c38ceeeeed3d3ddadff02072029311e1b362463dad"
+    "vectors/key-rotation.json": "5183089017378e8f0c3470c38ceeeeed3d3ddadff02072029311e1b362463dad",
+    "vectors/witness-key-overlap.json": "bcd076cf6df070927746fa4ff123e735d9b25897fdf08617ce447dedd4a11c3d"
   }
 }

@@ -71,6 +71,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-tlog-entries-vectors.py
       - run: .venv-cross/bin/python tools/verify-role-identifiers-vectors.py
       - run: .venv-cross/bin/python tools/verify-key-rotation-vectors.py
+      - run: .venv-cross/bin/python tools/verify-witness-key-overlap-vectors.py
       - run: .venv-cross/bin/python tools/verify-combined-capacity-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-signature-count-vectors.py
       - run: .venv-cross/bin/python tools/verify-mixed-parameter-set-vectors.py

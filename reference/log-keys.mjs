@@ -7,7 +7,7 @@ const failure = code => Object.assign(new Error(code), { code });
 // A native public Ed25519 key, or a native ML-DSA-44 or ML-DSA-87 key (public,
 // or private reduced to its public key). ML-DSA-44 log keys carry the C2SP key ID
 // under type 0x06 and ML-DSA-87 log keys under the reserved 0xff type; the name
-// must follow the C2SP name grammar. ML-DSA-44 keys are used only to verify.
+// must follow the C2SP name grammar. ML-DSA-44 log keys are used only to verify.
 function snapshotLogKey(name, publicKey) {
   let ed25519;
   try { ed25519 = snapshotEd25519LogKey(publicKey); } catch { ed25519 = null; }

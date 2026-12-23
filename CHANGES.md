@@ -2,6 +2,16 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: two witness keys in one response
+
+- `processAddCheckpoint` and `processAddCheckpointBytes` accept an optional `previousKey: { publicKey, sign }`, so a witness that changes its key can return the lines of the new and the old key in one response.
+- The old key may be ML-DSA-44 or ML-DSA-87; with an ML-DSA-44 key the component asks the caller's signer for an ML-DSA-44 cosignature, verifies it and returns it.
+- Without the setting, signer calls, responses, result codes and records are the same.
+- With the setting, a response has both lines or the call fails, and there is one record for both.
+- If both lines do not fit in the monitor checkpoint limits of 65 signature lines and 1,055,018 bytes, the result is 400 and no signer is called.
+- A signer that keeps its own record must allow the same checkpoint to be signed again, because the second signer can fail after the first has signed.
+- Remove `previousKey` after the last client and monitor admits the new key; `/sign-subtree` still uses one key.
+
 ## Draft 01 snapshot: order of a key change
 
 - Code, result codes, formats and the results of existing inputs are the same.

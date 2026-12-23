@@ -8016,6 +8016,151 @@
       "id": "key-rotation-state-refuses-earlier-time",
       "expected": "ADD_CHECKPOINT_CLOCK",
       "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "witness-overlap-mldsa44-to-mldsa87",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-mldsa87-to-mldsa87",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-without-previous-key",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-state-moves-once",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-63-log-lines",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-monitor-bytes-at-limit",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-64-log-lines",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-monitor-bytes-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-malformed-request",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-no-log-signature",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-log-key-not-admitted",
+      "expected": "HTTP_403",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-old-size-above-checkpoint",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-old-size-differs",
+      "expected": "HTTP_409",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-old-size-differs-before-monitor-limit",
+      "expected": "HTTP_409",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-conflicting-tree",
+      "expected": "HTTP_422",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-clock-behind-state",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-same-key-twice",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-key-is-mldsa87-log-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-key-is-mldsa44-log-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-same-key-hint",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-ed25519-previous-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-null-previous-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-key-without-signer",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-new-signature-over-other-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-over-other-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-with-other-time",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-by-new-key",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-with-other-length",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
     }
   ]
 }

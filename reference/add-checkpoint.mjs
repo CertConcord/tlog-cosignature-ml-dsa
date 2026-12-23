@@ -1,9 +1,9 @@
 import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
-import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
+import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, mlDsa87KeyID, subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
-import { maxMonitorCheckpointBytes, parseCheckpointEnvelope } from './transport.mjs';
+import { maxMonitorCheckpointBytes, maxMonitorSignatures, parseCheckpointEnvelope } from './transport.mjs';
 import { mlDsa44C2spKeyID, mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
 import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 
@@ -121,14 +121,59 @@ export function logSignatureStatus(checkpoint, logKeys, { at, maxFutureSkew = 30
   return { status: lines.length > 0 ? 'verified' : 'none', lines };
 }
 
+const spki = key => key.export({ type: 'spki', format: 'der' });
+
+// The key that this witness name used before `publicKey`, with its own signer. It
+// is an ML-DSA-44 or ML-DSA-87 key. A reader selects a line by name and key ID, so
+// the two IDs must differ.
+function admitPreviousKey(name, publicKey, previousKey) {
+  try {
+    requireValue(previousKey !== null && typeof previousKey === 'object' && !utilTypes.isProxy(previousKey), 'ADD_CHECKPOINT_POLICY');
+    const { publicKey: candidate, sign } = previousKey;
+    requireValue(typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
+    const mlDsa44 = isMlDsa44Key(candidate);
+    const previous = mlDsa44 ? admitMlDsa44PublicKey(candidate) : admitMlDsa87PublicKey(candidate);
+    const current = admitMlDsa87PublicKey(publicKey);
+    const keyID = mlDsa44 ? mlDsa44C2spKeyID(name, previous) : mlDsa87KeyID(name, previous);
+    requireValue(!spki(previous).equals(spki(current)) && !keyID.equals(mlDsa87KeyID(name, current)), 'ADD_CHECKPOINT_POLICY');
+    return Object.freeze({ publicKey: previous, sign, keyID, signatureLength: mlDsa44 ? 2420 : 4627,
+      verify: mlDsa44 ? verifyMlDsa44Cosignature : verifyCosignature });
+  } catch { throw failure('ADD_CHECKPOINT_POLICY'); }
+}
+
+const lineBytes = (name, signatureLength) => Buffer.byteLength(`\u2014 ${name} \n`) + 4 * Math.ceil((12 + signatureLength) / 3);
+
+// Calls one signer and returns its verified checkpoint cosignature line.
+function cosignatureLine(context, input, { publicKey, sign, keyID, signatureLength, verify: verifySignature }) {
+  const signed = sign(input);
+  let signature;
+  try {
+    requireValue(!utilTypes.isProxy(signed) && Buffer.isBuffer(signed) && utilTypes.isUint8Array(signed) &&
+      Reflect.apply(nativeByteLength, signed, []) === signatureLength, 'ADD_CHECKPOINT_SIGNER_SIGNATURE');
+    const backing = Reflect.apply(nativeBuffer, signed, []);
+    const offset = Reflect.apply(nativeByteOffset, signed, []);
+    const admitted = new NativeUint8Array(backing, offset, signatureLength);
+    signature = Buffer.alloc(signatureLength);
+    Reflect.apply(nativeSet, signature, [admitted]);
+  } catch {
+    throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
+  }
+  if (!verifySignature(context, signature, publicKey)) throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
+  const stamp = Buffer.alloc(8);
+  stamp.writeBigUInt64BE(context.timestamp);
+  return `— ${context.name} ${Buffer.concat([keyID, stamp, signature]).toString('base64')}\n`;
+}
+
 // A synchronous, stateless add-checkpoint exchange for an experimental
 // ML-DSA-87 witness. The caller owns origin admission, the latest cosigned
 // state, witness key custody and the HTTP server. A 200 result is a candidate:
 // the caller atomically compares origin, previousSize, previousRoot and
 // previousTimestamp, persists the new record, then releases the response. A
-// failed compare discards both.
+// failed compare discards both. While the witness changes its key, the optional
+// `previousKey: { publicKey, sign }` adds the cosignature of the old key. The
+// response then has both lines or the call fails, and there is one record.
 export function processAddCheckpointBytes(requestBytes, settings) {
-  const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
+  const { name, publicKey, at, logKeys, latest, sign, previousKey } = settings ?? {};
   if (typeof logKeys !== 'function' || typeof latest !== 'function' ||
       typeof sign !== 'function' || !Number.isSafeInteger(at) || at <= 0)
     throw failure('ADD_CHECKPOINT_POLICY');
@@ -146,14 +191,15 @@ export function processAddCheckpointBytes(requestBytes, settings) {
     if (error instanceof TypeError || error instanceof RangeError) return empty(400);
     throw error;
   }
-  return processAddCheckpoint(requestText, { name, publicKey, at, logKeys, latest, sign });
+  return processAddCheckpoint(requestText, { name, publicKey, at, logKeys, latest, sign, previousKey });
 }
 
 export function processAddCheckpoint(requestText, settings) {
-  const { name, publicKey, at, logKeys, latest, sign } = settings ?? {};
+  const { name, publicKey, at, logKeys, latest, sign, previousKey } = settings ?? {};
   requireValue(typeof logKeys === 'function' && typeof latest === 'function' && typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
   // A checkpoint cosignature carries the current time; zero denotes an arbitrary subtree.
   requireValue(Number.isSafeInteger(at) && at > 0, 'ADD_CHECKPOINT_POLICY');
+  const previous = previousKey === undefined ? null : admitPreviousKey(name, publicKey, previousKey);
   let request;
   try {
     request = parseAddCheckpointRequest(requestText);
@@ -167,6 +213,7 @@ export function processAddCheckpoint(requestText, settings) {
   const admittedLogKeys = snapshotLogKeys(keys, 'ADD_CHECKPOINT_POLICY');
   if (admittedLogKeys.some(key => key.algorithm === 'ml-dsa-87'))
     rejectWitnessAsLogKey(admittedLogKeys, admitMlDsa87PublicKey(publicKey), 'ADD_CHECKPOINT_POLICY');
+  if (previous) rejectWitnessAsLogKey(admittedLogKeys, previous.publicKey, 'ADD_CHECKPOINT_POLICY');
   const logStatus = logSignatureStatus(checkpoint, admittedLogKeys, { at });
   if (logStatus.status !== 'verified') return empty(403);
   if (oldSize > checkpoint.size) return empty(400);
@@ -191,26 +238,18 @@ export function processAddCheckpoint(requestText, settings) {
   const input = subtreeInput(context);
   const admittedWitnessKey = admitMlDsa87PublicKey(publicKey);
   const witnessKeyID = mlDsa87KeyID(name, admittedWitnessKey);
-  const signed = sign(input);
-  let signature;
-  try {
-    requireValue(!utilTypes.isProxy(signed) && Buffer.isBuffer(signed) && utilTypes.isUint8Array(signed) &&
-      Reflect.apply(nativeByteLength, signed, []) === 4627, 'ADD_CHECKPOINT_SIGNER_SIGNATURE');
-    const backing = Reflect.apply(nativeBuffer, signed, []);
-    const offset = Reflect.apply(nativeByteOffset, signed, []);
-    const admitted = new NativeUint8Array(backing, offset, 4627);
-    signature = Buffer.alloc(4627);
-    Reflect.apply(nativeSet, signature, [admitted]);
-  } catch {
-    throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
-  }
-  if (!verifyCosignature(context, signature, admittedWitnessKey)) throw failure('ADD_CHECKPOINT_SIGNER_SIGNATURE');
-  const stamp = Buffer.alloc(8);
-  stamp.writeBigUInt64BE(timestamp);
-  const line = `— ${name} ${Buffer.concat([witnessKeyID, stamp, signature]).toString('base64')}\n`;
-  // The monitor checkpoint keeps the verified log signatures and the returned cosignature.
-  const monitorNote = `${checkpoint.body}\n${logStatus.lines.join('')}${line}`;
-  return { status: 200, body: line, record: { origin: checkpoint.origin, previousSize: stateSize,
+  // The monitor checkpoint keeps the verified log signatures and the returned cosignatures.
+  const retained = `${checkpoint.body}\n${logStatus.lines.join('')}`;
+  // One witness line always fits the monitor limits; a second one may not.
+  if (previous && (logStatus.lines.length + 2 > maxMonitorSignatures ||
+      Buffer.byteLength(retained) + lineBytes(name, 4627) + lineBytes(name, previous.signatureLength) > maxMonitorCheckpointBytes))
+    return empty(400);
+  let body = cosignatureLine(context, input,
+    { publicKey: admittedWitnessKey, sign, keyID: witnessKeyID, signatureLength: 4627, verify: verifyCosignature });
+  // The second signer gets its own copy of the signed bytes.
+  if (previous) body += cosignatureLine(context, subtreeInput(context), previous);
+  const monitorNote = retained + body;
+  return { status: 200, body, record: { origin: checkpoint.origin, previousSize: stateSize,
     previousRoot: oldRoot, previousTimestamp: stateTimestamp, size: checkpoint.size,
     root: Buffer.from(checkpoint.root), timestamp, monitorNote } };
 }
