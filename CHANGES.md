@@ -2,6 +2,15 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: witness lines collected under a policy
+
+- `reference/witness-collect.mjs` is new; `collectWitnessLines` sends a log's checkpoint to the witnesses of a tlog-policy file and adds the lines that verify.
+- Witnesses with one submission URL get one request, and a URL gets a second request only after a 409 with a size that the checkpoint can prove.
+- The caller supplies `clock`, `readTile` and `signal`; when the signal fires, the call returns with the lines received so far.
+- One failed witness does not stop the others, and a quorum that is not met is a result with a record for each witness, not an error.
+- The result codes that begin with `WITNESS_` are new and come only from this function.
+- Results and codes of the existing functions are the same.
+
 ## Draft 01 snapshot: two witness keys in one response
 
 - `processAddCheckpoint` and `processAddCheckpointBytes` accept an optional `previousKey: { publicKey, sign }`, so a witness that changes its key can return the lines of the new and the old key in one response.

@@ -1,6 +1,6 @@
 // Reads C2SP tlog-policy files and applies them to a checkpoint offline.
 // Policy text: C2SP tlog-policy.md at 09f3e519fe79bcbdccadcf821182e3b488a14d71 (untagged).
-// Nothing here opens a URL, signs, or changes a wire format.
+// Nothing here opens a URL, signs, or changes a wire format. witness-collect.mjs opens witness URLs.
 import { createPublicKey } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { logSignatureStatus } from './add-checkpoint.mjs';
@@ -164,6 +164,13 @@ export function parseTlogPolicy(bytes) {
   return summary;
 }
 
+// For witness-collect.mjs only; not a public entry point. Returns the private copy.
+export function admittedPolicy(policy) {
+  const admitted = parsed.get(policy);
+  requireValue(admitted, 'TLOG_POLICY');
+  return admitted;
+}
+
 function quorumMet({ groups, quorum }, counted) {
   if (quorum === 'none') return true;
   // Members are defined before their group, so one pass in file order suffices.
@@ -177,8 +184,7 @@ function quorumMet({ groups, quorum }, counted) {
 // match a listed key must verify. A valid witness cosignature outside the time
 // window is reported in notCounted and does not refuse the checkpoint.
 export function verifyCheckpointPolicy(note, policy, { at, maxFutureSkew = 30, maxAge } = {}) {
-  const admitted = parsed.get(policy);
-  requireValue(admitted, 'TLOG_POLICY');
+  const admitted = admittedPolicy(policy);
   const seconds = value => Number.isSafeInteger(value) && value >= 0;
   requireValue(seconds(at) && seconds(maxFutureSkew) && (maxAge === undefined || seconds(maxAge)), 'TLOG_POLICY_TIME');
   requireValue(admitted.logs.length > 0, 'TLOG_POLICY_NO_LOG');

@@ -285,7 +285,7 @@ The reviewed editor delta separates checkpoint and subtree cosignature carriage,
 
 ## 7. Offline verification under a tlog-policy file
 
-C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups of witnesses and one quorum. It has no release tag, so this section follows the revision pinned in `sources.json` (09f3e519). `parseTlogPolicy` reads such a file and `verifyCheckpointPolicy` applies it to one checkpoint. Both work on local bytes. A URL in a policy is returned as text and is never opened.
+C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups of witnesses and one quorum. It has no release tag, so this section follows the revision pinned in `sources.json` (09f3e519). `parseTlogPolicy` reads such a file and `verifyCheckpointPolicy` applies it to one checkpoint. Both work on local bytes and open no URL. `collectWitnessLines` sends a checkpoint to the witness URLs of a policy, as the last part of this section describes.
 
 ### Verifier keys
 
@@ -297,7 +297,7 @@ C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups
 | ML-DSA-44, `0x06` | C2SP key ID | C2SP key ID |
 | ML-DSA-87, `0xff` and the identifier of section 6 | C2SP key ID of section 6 | key hint of section 2 |
 
-signed-note requires the name and ID of a verifier key to match those in the signature lines and only recommends a formula for the ID. An ML-DSA-87 witness line carries the key hint, so its verifier key carries the hint as well; `mlDsa87WitnessVerifierKey` produces it. An ML-DSA-87 key whose ID belongs to the other role fails as `VERIFIER_KEY_ID`. Every other key type, including the Ed25519 cosignature type `0x04`, fails as `VERIFIER_KEY_UNSUPPORTED`; malformed text fails as `VERIFIER_KEY`.
+signed-note requires the name and ID of a verifier key to match those in the signature lines and only recommends a formula for the ID. An ML-DSA-87 witness line carries the key hint, so its verifier key carries the hint as well; `mlDsa87WitnessVerifierKey` produces it. A client that computes the ID with the recommended formula, and does not take it from the verifier key, does not select an ML-DSA-87 witness line or refuses its verifier key. If C2SP assigns a type to ML-DSA-87, the ID for that type replaces the key hint of the witness line as well. An ML-DSA-87 key whose ID belongs to the other role fails as `VERIFIER_KEY_ID`. Every other key type, including the Ed25519 cosignature type `0x04`, fails as `VERIFIER_KEY_UNSUPPORTED`; malformed text fails as `VERIFIER_KEY`.
 
 ### Policy file
 
@@ -322,6 +322,44 @@ A witness line with an invalid signature, a wrong length or a zero timestamp ref
 Each witness counts once. A group has witnessed the checkpoint when at least its threshold of members have, and the quorum decides the result. `TLOG_POLICY_QUORUM_NOT_MET` carries the counted and uncounted witnesses. A successful result has the origin, size, root, quorum name, verified logs, and counted and uncounted witnesses; `quorumNone` is true when the policy requires no witness. Extension lines are not part of the result, because witness cosignatures do not cover them.
 
 The tlog-policy vectors contain 24 verifier keys, 64 policy files and 56 checkpoints. Ed25519 and log signatures come from the extension-log-line vectors and colliding keys from the key-ID collision vectors. The witness cosignatures are new; the ML-DSA-44 ones stand for external witnesses. Python expands each file, parses it, verifies the signatures and counts the quorum before it reads the expected outcome.
+
+### Collecting witness lines
+
+`collectWitnessLines(note, policy, { clock, maxFutureSkew, readTile, signal })` is for a log that needs witness cosignatures on a new checkpoint. It sends the checkpoint to the witnesses of the policy by `add-checkpoint`, adds the lines that verify, and applies the policy to the result.
+
+The checkpoint must have a valid signature of a listed log; otherwise the call fails before any request with the code that `verifyCheckpointPolicy` gives. It must not have a line of a listed witness key, which fails as `WITNESS_COLLECT_LISTED_LINE`: a checkpoint can have only one line for each name and key ID, so a second one would make it invalid. Settings of the wrong type fail as `WITNESS_COLLECT_SETTINGS` and an unusable clock value as `WITNESS_COLLECT_CLOCK`. A request holds the checkpoint text and the verified lines of listed log keys. All other lines stay in the result but are not sent.
+
+Witnesses with the same submission URL get one request, also if their key names differ. URLs are compared in the form in which the client opens them. Each URL gets at most two requests:
+
+1. The first request has old size zero.
+2. After a 409 with a size from one to the checkpoint size, a second request carries the consistency proof from that size. The proof is empty if the sizes are equal.
+
+The reported size is not trusted. It only selects the proof, which is built from hash tiles that match the signed root (section 9). `readTile(path)` supplies each tile and is called once for each path. If the log has already replaced a partial tile with the full one, the caller returns as many hashes from the start of the full tile as the path names.
+
+Each line is verified before it is added, because `verifyCheckpointPolicy` refuses a checkpoint with one bad line of a listed key, even if the other lines meet the quorum. A bad line of one key does not remove a valid line of another key in the same response. A response is limited to 65,536 bytes, which is about ten ML-DSA-87 lines for one URL. Redirects are not followed.
+
+`clock()` returns the current time in seconds. It is read when a response arrives and again for the final policy check, so a line that a witness signs long after the start is not refused as a future one. `signal` is required, because a witness might never answer. When it fires, the call returns with the lines received so far. The call does not stop at the quorum.
+
+A policy file gives no preference to the order of its lines. As a rule of this component, witness lines are added in that order, so the order of arrival does not change the result. A line that would exceed 64 signature lines or 1,048,576 bytes is left out.
+
+The result has the new checkpoint in `note`, the policy result in `verified`, the flag `quorumMet`, and one record for each witness of the policy. A quorum that is not met is a result, not an error. A record has the result `ADDED`, a code of the `add-checkpoint` client or of the tile functions, or one of these codes:
+
+| Code | Meaning |
+|---|---|
+| `WITNESS_NO_URL` | The policy gives no URL. |
+| `WITNESS_URL` | The URL is not usable. |
+| `WITNESS_NETWORK` | The exchange failed below HTTP. |
+| `WITNESS_ABORTED` | The signal fired first. |
+| `WITNESS_SIZE_ZERO` | The 409 reports size zero, which the request already had. |
+| `WITNESS_AHEAD` | The reported size is above the checkpoint size. |
+| `WITNESS_CONFLICT` | The second request also got a 409. |
+| `WITNESS_TILE` | `readTile` failed. |
+| `WITNESS_PROOF_LIMIT` | The proof has more than 63 hashes. |
+| `WITNESS_NO_SPACE` | The line does not fit in the checkpoint. |
+
+The function does not decide when the log publishes the checkpoint. It stores no state, does not repeat a failed exchange and sets no TLS policy.
+
+The witness-collect vectors contain 44 cases with scripted loopback witnesses. The quorum is met in 35 and not met in five, and four are refused before any request. Node replays the scripts and checks each request, tile read, record and checkpoint. Python derives the same results from the scripts and the stored signatures. The ML-DSA-44 and log lines come from the tlog-policy and key-rotation vectors, and the new witness signatures are ML-DSA-87.
 
 ## 8. Offline inclusion proofs in tlog-proof files
 

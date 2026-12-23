@@ -8161,6 +8161,226 @@
       "id": "witness-overlap-previous-signature-with-other-length",
       "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
       "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-collect-two-witnesses",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-mldsa44-and-mldsa87-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-keys-of-one-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-names-at-one-url",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-spellings-of-one-url",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-damaged-line-beside-valid-line",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-unlisted-line-in-response",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-unlisted-line-in-checkpoint",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-old-key-line-in-checkpoint",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-first-witness-answers-first",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-second-witness-answers-first",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-one",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-witnesses-need-one-tile",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-equals-checkpoint",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-zero",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-ahead",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-second-conflict",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-conflict-with-other-content-type",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-tile-read-fails",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-tile-of-another-tree",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-witness-signs-after-the-clock-advanced",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-witness-signs-in-the-future",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-zero-timestamp",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-http-error",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-redirect",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-connection-closed",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-response-over-65536-bytes",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-response-without-listed-line",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-witness-without-url",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-url-with-other-scheme",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-url-is-not-utf8",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-quorum-not-met",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-signal-with-silent-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-signal-before-start",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-signal-during-tile-read",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-one-free-line",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-free-lines",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-lines-fit-in-bytes",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-lines-reach-byte-limit",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-second-line-over-byte-limit",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-no-log-signature",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-log-signature-over-other-tree",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-listed-witness-line-in-checkpoint",
+      "expected": "WITNESS_COLLECT_LISTED_LINE",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-damaged-listed-line-in-checkpoint",
+      "expected": "WITNESS_COLLECT_LISTED_LINE",
+      "vector": "vectors/witness-collect.json"
     }
   ]
 }

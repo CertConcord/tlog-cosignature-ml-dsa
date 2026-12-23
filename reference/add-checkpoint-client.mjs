@@ -8,7 +8,8 @@ const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...
 const maxResponseBytes = 65536;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
-function endpoint(prefix) {
+// Shared with witness-collect.mjs; not a public entry point.
+export function addCheckpointEndpoint(prefix) {
   if (typeof prefix !== 'string') throw failure('ADD_CHECKPOINT_HTTP_URL');
   let url;
   try { url = new URL(prefix); } catch { throw failure('ADD_CHECKPOINT_HTTP_URL'); }
@@ -37,21 +38,20 @@ async function boundedText(response) {
   try { return strictUtf8.decode(Buffer.concat(chunks, total)); } catch { throw failure('ADD_CHECKPOINT_RESPONSE'); }
 }
 
-// Sends one add-checkpoint request to an admitted experimental ML-DSA-87
-// witness, or to an external ML-DSA-44 witness found by its C2SP 0x06 key ID.
-// Returns the verified cosignature line on 200 and the witness's recorded size
-// on 409; any other status is an error.
-export async function postAddCheckpoint(prefix, requestText, witness, { signal } = {}) {
-  const target = endpoint(prefix);
-  const { name, publicKey, at, maxFutureSkew = 30 } = witness ?? {};
-  if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
-    throw failure('ADD_CHECKPOINT_TIME');
-  const { checkpoint } = parseAddCheckpointRequest(requestText);
+// Shared with witness-collect.mjs; not a public entry point. Admits one witness key
+// and returns what selects and verifies its response line.
+export function admitResponseKey(name, publicKey) {
   if (c2spNameBytes(name) === null) throw failure('SUBTREE_NAME');
   const mlDsa44 = isMlDsa44Key(publicKey);
   const verificationKey = mlDsa44 ? admitMlDsa44PublicKey(publicKey)
     : utilTypes.isKeyObject(publicKey) ? admitMlDsa87PublicKey(publicKey) : undefined;
   const hint = mlDsa44 ? mlDsa44C2spKeyID(name, verificationKey) : mlDsa87KeyID(name, verificationKey ?? publicKey);
+  return { name, hint, verificationKey, verifyWitness: mlDsa44 ? verifyMlDsa44Cosignature : verifyCosignature };
+}
+
+// Shared with witness-collect.mjs; not a public entry point. Returns the body of a
+// 200 response, or the recorded size of a 409 response.
+export async function sendAddCheckpoint(target, requestText, signal) {
   const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'), redirect: 'manual', signal });
   if (response.status === 409) {
     const type = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
@@ -64,7 +64,12 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
     try { await response.body?.cancel(); } catch { /* retain the status error */ }
     throw failure('ADD_CHECKPOINT_HTTP_STATUS', { status: response.status });
   }
-  const body = await boundedText(response);
+  return { status: 200, body: await boundedText(response) };
+}
+
+// Shared with witness-collect.mjs; not a public entry point. Returns the verified
+// line of one admitted key. Lines of other keys are ignored, also malformed ones.
+export function responseLine(body, checkpoint, { name, hint, verificationKey, verifyWitness }, { at, maxFutureSkew }) {
   if (!body.endsWith('\n') || body.includes('\r')) throw failure('ADD_CHECKPOINT_RESPONSE');
   // Signatures from other keys are ignored, so only a line whose name and key ID
   // match the admitted witness is validated.
@@ -86,7 +91,21 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
   if (timestamp > BigInt(at) + BigInt(maxFutureSkew)) throw failure('ADD_CHECKPOINT_RESPONSE_TIME');
   const signature = Buffer.from(selected.payload.subarray(12));
   const context = { name, origin: checkpoint.origin, start: 0n, end: checkpoint.size, root: checkpoint.root, timestamp };
-  const verifyWitness = mlDsa44 ? verifyMlDsa44Cosignature : verifyCosignature;
   if (!verifyWitness(context, signature, verificationKey)) throw failure('ADD_CHECKPOINT_SIGNATURE');
   return { status: 200, line: selected.line, timestamp, signature };
+}
+
+// Sends one add-checkpoint request to an admitted experimental ML-DSA-87
+// witness, or to an external ML-DSA-44 witness found by its C2SP 0x06 key ID.
+// Returns the verified cosignature line on 200 and the witness's recorded size
+// on 409; any other status is an error.
+export async function postAddCheckpoint(prefix, requestText, witness, { signal } = {}) {
+  const target = addCheckpointEndpoint(prefix);
+  const { name, publicKey, at, maxFutureSkew = 30 } = witness ?? {};
+  if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
+    throw failure('ADD_CHECKPOINT_TIME');
+  const { checkpoint } = parseAddCheckpointRequest(requestText);
+  const key = admitResponseKey(name, publicKey);
+  const response = await sendAddCheckpoint(target, requestText, signal);
+  return response.status === 409 ? response : responseLine(response.body, checkpoint, key, { at, maxFutureSkew });
 }

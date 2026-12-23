@@ -27,8 +27,8 @@ function copyNativeSpan(value, length, code) {
 }
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const nameOK = value => c2spNameBytes(value) !== null;
-const maxCheckpointSignatures = 64;
-const maxCheckpointBytes = 1048576;
+export const maxCheckpointSignatures = 64;
+export const maxCheckpointBytes = 1048576;
 // A successful 1 MiB add-checkpoint POST has at least seven prefix bytes.
 // The retained note can add one 6,449-byte witness line: 4-byte line prefix,
 // 255-byte name, one space, 6,188 base64 characters and one LF.
