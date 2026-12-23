@@ -9121,6 +9121,351 @@
       "id": "witness-views-stored-log-line-is-damaged",
       "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
       "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "subtree-collect-three-witnesses",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-whole-tree-has-an-empty-proof",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-from-zero",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-one-entry",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-partial-tile-of-a-larger-tree",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-proof-of-63-hashes",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-proof-of-64-hashes",
+      "expected": "SUBTREE_COLLECT_PROOF_LIMIT",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-is-not-aligned",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-ends-after-the-checkpoint",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-ends-before-it-starts",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-no-log-line",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-log-line-is-in-the-future",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-second-log-line-is-damaged",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-log-is-not-listed",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-log-line-is-of-another-listed-log",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-line-of-an-unlisted-log-is-ignored",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-checkpoint-has-an-extension-line",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-fails",
+      "expected": "SUBTREE_COLLECT_TILE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-absent",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-flip",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-open",
+      "expected": "SUBTREE_COLLECT_ABORTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signal-before-the-start",
+      "expected": "SUBTREE_COLLECT_ABORTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-no-line-of-the-witness",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-is-damaged",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-has-timestamp-zero",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-is-in-the-future",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-is-in-time-after-the-tiles-are-read",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-policy-has-no-url",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-url-is-not-usable",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-status-404",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-status-422",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-connection-closes",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-over-the-limit",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-empty",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-is-damaged",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-is-short",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-range",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-origin",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-tree",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-witness",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-the-checkpoint-line",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-the-checkpoint-signature",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-the-checkpoint-signature-with-its-time",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-redirect-is-not-followed",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-of-three-meet-the-quorum",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-of-three-do-not-meet-the-quorum",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-quorum-none",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-keys-at-one-address",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-one-of-two-keys-at-one-address-gets-403",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-keys-of-one-witness-are-one-member",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signal-after-one-response",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-mldsa44-witness",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-quorum-met",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-quorum-not-met",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-no-signature",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-quorum-none",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-repeated-key",
+      "expected": "SUBTREE_SIGNATURES_DUPLICATE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-repeated-unlisted-key",
+      "expected": "SUBTREE_SIGNATURES_DUPLICATE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-unlisted-key",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-unlisted-key-with-damaged-signature",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-two-keys-of-one-witness-are-one-member",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-unlisted-origin",
+      "expected": "SUBTREE_SIGNATURES_ORIGIN",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-damaged-signature",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-short-signature",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-signature-of-other-key",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-other-range",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-other-root",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-range-is-not-aligned",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-mldsa44-witness",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
     }
   ]
 }

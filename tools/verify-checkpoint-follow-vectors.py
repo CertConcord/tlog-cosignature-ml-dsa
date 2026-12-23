@@ -111,8 +111,12 @@ def tile_path(level, index, width):
 
 
 def tiles_for(size, m):
+    return tiles_of(size, [(0, m), *proof_ranges(0, size, m)])
+
+
+def tiles_of(size, ranges):
     needed = set()
-    for lo, hi in [(0, size), (0, m), *proof_ranges(0, size, m)]:
+    for lo, hi in [(0, size), *ranges]:
         while lo < hi:
             step = hi - lo if (hi - lo) & (hi - lo - 1) == 0 else largest_split(hi - lo)
             level = (step.bit_length() - 1) // 8

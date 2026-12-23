@@ -361,6 +361,59 @@ The function does not decide when the log publishes the checkpoint. It stores no
 
 The witness-collect vectors contain 44 cases with scripted loopback witnesses. The quorum is met in 35 and not met in five, and four are refused before any request. Node replays the scripts and checks each request, tile read, record and checkpoint. Python derives the same results from the scripts and the stored signatures. The ML-DSA-44 and log lines come from the tlog-policy and key-rotation vectors, and the new witness signatures are ML-DSA-87.
 
+### Collecting subtree signatures
+
+A witness signs a subtree only on request, by `sign-subtree` (section 4). The reference checkpoint in the request must have exactly one signature, from a key of the witness that is asked. A checkpoint with the lines of several witnesses is therefore not a valid request to any of them, and each witness needs its own.
+
+`collectSubtreeSignatures(note, policy, { start, end, clock, maxFutureSkew, readTile, signal })` sends these requests for one subtree to the witnesses of a policy. `note` is a checkpoint that already has their lines, such as the result of `collectWitnessLines`. The caller selects the subtree. The checkpoint must have a valid signature of a listed log and no extension lines. It does not need to meet the quorum, which `verifyCheckpointPolicy` checks.
+
+These steps come before the first request, and a fault in one of them fails the call:
+
+1. The log signature is checked, with the code `SUBTREE_COLLECT_LOG_SIGNATURE`.
+2. The range must be a valid subtree that ends within the checkpoint, with the code `TLOG_TILES_RANGE`.
+3. `readTile(path)` supplies the tiles, once for each path. The subtree hash and its proof are built from tiles that match the signed root (section 9). A failed read gives `SUBTREE_COLLECT_TILE`, and a signal that fires before the reads end gives `SUBTREE_COLLECT_ABORTED`.
+4. The proof can have at most 63 hashes, the limit of a request, with the code `SUBTREE_COLLECT_PROOF_LIMIT`.
+
+Settings of the wrong type fail as `SUBTREE_COLLECT_SETTINGS`. An unusable clock value fails as `SUBTREE_COLLECT_CLOCK`, also if it occurs after a request.
+
+Each witness key then gets one request with the checkpoint text and the line of that key only. Two keys at one address get two requests. The line is verified right before its request, with the time that `clock()` returns then, because reading the tiles can take long. The response is a signature without a name, a key ID or a time. It is verified under the key that was asked, over the origin, the range and the subtree hash with timestamp zero, so the signature of another witness or a checkpoint signature is not accepted. Redirects are not followed and a failed exchange is not repeated. `signal` is required. When it fires during the requests, the signatures received so far are returned.
+
+The result has these fields:
+
+| Field | Content |
+|---|---|
+| `subtree` | The origin, the range and the subtree hash. |
+| `signatures` | The verified signatures in policy order, each with the policy name, key name, key ID and algorithm of its witness. |
+| `quorumMet`, `quorumNone` | The quorum of the policy applied to these signatures. |
+| `witnesses` | One record for each witness of the policy. |
+
+A record has the result `SIGNED`, a code of the `sign-subtree` client, or one of these codes:
+
+| Code | Meaning |
+|---|---|
+| `WITNESS_NO_URL` | The policy gives no URL. |
+| `WITNESS_URL` | The URL is not usable. |
+| `WITNESS_NO_LINE` | The checkpoint has no line of this key, so no request is possible. |
+| `WITNESS_NETWORK` | The exchange failed below HTTP. |
+| `WITNESS_ABORTED` | The signal fired first. |
+
+`SUBTREE_HTTP_STATUS` comes with the status. Support for `sign-subtree` is optional for a witness, and an unknown origin also gives 404, so a record states the status without a reason. The result has no time, because a subtree signature has none.
+
+The use of the quorum for subtree signatures is a rule of this component. The `tlog-policy` text specifies only how to validate a checkpoint. `quorumMet` does not replace the cosigner requirements of an MTC relying party.
+
+`verifySubtreeSignatures({ origin, start, end, root }, signatures, policy)` checks such signatures offline and gives the same quorum result. It checks signatures only: it does not show that the root belongs to a checkpoint or that a log signed one. Each signature names its key by `keyName` and `keyIDHex`. The rules follow those for the lines of a checkpoint:
+
+- An origin that is not the name of a listed log fails as `SUBTREE_SIGNATURES_ORIGIN`.
+- A listed key whose signature does not verify fails as `SUBTREE_SIGNATURE`, even if the other signatures meet the quorum.
+- Two signatures for one key name and key ID fail as `SUBTREE_SIGNATURES_DUPLICATE`.
+- A key that is not in the policy is not counted. It is listed in `notListed`, and its signature is not checked.
+
+A list of more than 64 signatures fails as `SUBTREE_SIGNATURES_LIMIT`, and other wrong input as `SUBTREE_SIGNATURES_INPUT`.
+
+A policy file admits only ML-DSA witness keys, and each of them can sign subtrees. An MTC standalone certificate needs more than these functions check. Its cosigner names have the form `oid/1.3.6.1.4.1.N`, and ML-DSA-87 cosigners are outside the `mtc-tlog` profile.
+
+The subtree-collect vectors contain 52 collections with scripted loopback witnesses and 17 offline checks. They include a subtree that is the whole tree, ranges that are not aligned or end after the checkpoint, proofs of 63 and 64 hashes, signatures for another range, origin, tree and witness, a witness that answers with its checkpoint signature, two keys at one address and a signal during the tile read and between two responses. Python derives each request, tile read, record and quorum. New signatures are ML-DSA-87; the ML-DSA-44 lines and signature come from the mldsa44-verify-only vectors.
+
 ## 8. Offline inclusion proofs in tlog-proof files
 
 C2SP `tlog-proof` puts the index of a log entry, its Merkle inclusion proof and a signed checkpoint in one text file. With that file, a leaf hash and a policy, a verifier can establish offline that the entry is in the log and that enough witnesses cosigned the tree. The format has no release tag; this section follows the revision pinned in `sources.json` (09f3e519).

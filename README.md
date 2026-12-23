@@ -40,12 +40,17 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
     const { note, quorumMet, witnesses } = await collectWitnessLines(checkpoint, policy,
       { clock: () => Math.floor(Date.now() / 1000), readTile, signal: AbortSignal.timeout(10000) });
 
+`reference/subtree-collect.mjs` asks the same witnesses for signatures of one subtree, with that checkpoint as the reference, and checks a set of such signatures offline (draft section 7):
+
+    const { subtree, signatures, quorumMet } = await collectSubtreeSignatures(note, policy, { start, end, clock, readTile, signal });
+    verifySubtreeSignatures(subtree, signatures, policy).quorumMet;
+
 `entriesFromTiles` reads log entries from the entry bundles of the same log and returns them only after each has matched its leaf hash in the tree:
 
     const { tiles, bundles } = requiredEntryFiles(size, start, end);
     const entries = entriesFromTiles({ size, root }, start, end, files);
 
-Only `collectWitnessLines` and `compareWitnessViews` open network connections.
+Only `collectWitnessLines`, `collectSubtreeSignatures` and `compareWitnessViews` open network connections.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -77,6 +82,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-witness-collect-vectors.py
     python3 tools/verify-checkpoint-follow-vectors.py
     python3 tools/verify-witness-views-vectors.py
+    python3 tools/verify-subtree-collect-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py

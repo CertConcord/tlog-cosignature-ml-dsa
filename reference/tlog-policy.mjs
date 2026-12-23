@@ -164,14 +164,15 @@ export function parseTlogPolicy(bytes) {
   return summary;
 }
 
-// For witness-collect.mjs and checkpoint-follow.mjs only; not a public entry point. Returns the private copy.
+// For the modules that take a policy; not a public entry point. Returns the private copy.
 export function admittedPolicy(policy) {
   const admitted = parsed.get(policy);
   requireValue(admitted, 'TLOG_POLICY');
   return admitted;
 }
 
-function quorumMet({ groups, quorum }, counted) {
+// Also for subtree-collect.mjs; not a public entry point.
+export function quorumMet({ groups, quorum }, counted) {
   if (quorum === 'none') return true;
   // Members are defined before their group, so one pass in file order suffices.
   const witnessed = new Set(counted);

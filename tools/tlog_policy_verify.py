@@ -137,11 +137,11 @@ def parse_policy(data):
     return logs, witnesses, groups, quorums[0]
 
 
-def ml_dsa_verifies(key, origin, size, node, payload):
+def ml_dsa_verifies(key, origin, size, node, payload, start=0):
     name, _, algorithm, raw = key
     stamp, signature = payload[:8], payload[8:]
     message = (b'subtree/v1\n\0' + bytes([len(name.encode())]) + name.encode() + stamp
-               + bytes([len(origin.encode())]) + origin.encode() + bytes(8) + size.to_bytes(8, 'big') + node)
+               + bytes([len(origin.encode())]) + origin.encode() + start.to_bytes(8, 'big') + size.to_bytes(8, 'big') + node)
     if len(signature) != SIG[algorithm]:
         return False
     try:

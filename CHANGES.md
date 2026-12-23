@@ -2,6 +2,16 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: subtree signatures from the witnesses of a policy
+
+- `reference/subtree-collect.mjs` is new; `collectSubtreeSignatures` asks each witness of a `tlog-policy` file for its signature of one subtree.
+- Each request has the line of one witness key only, so the checkpoint that `collectWitnessLines` returns can be used as it is.
+- The range, the tiles and the limit of 63 proof hashes are checked before the first request.
+- The result has the verified signatures in policy order, one record for each witness and the quorum result.
+- `verifySubtreeSignatures` checks such signatures offline; it does not show that the subtree belongs to a checkpoint.
+- The quorum for subtree signatures is a rule of this component and does not replace the cosigner requirements of an MTC relying party.
+- The existing functions and vectors are the same.
+
 ## Draft 01 snapshot: checkpoints that witnesses serve to monitors
 
 - `reference/witness-views.mjs` is new; `compareWitnessViews` requests the monitor checkpoint of each witness and compares all of them with the stored checkpoint and with each other.
