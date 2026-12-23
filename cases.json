@@ -6636,6 +6636,1056 @@
       "id": "tlog-proof-format-checkpoint-without-signature",
       "expected": "CHECKPOINT_ENCODING",
       "vector": "vectors/tlog-proof.json"
+    },
+    {
+      "id": "tlog-tiles-path-first",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-999",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-1000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-1234067",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-63",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-index-max",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-64",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-leading-zero",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-negative",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-extra-x000",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-short-element",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-four-digits",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-missing-x",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-last-with-x",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-upper-x",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-0",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-256",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-leading-zero",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-missing",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-index-above-max",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-entries",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-leading-slash",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-trailing-slash",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-trailing-newline",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-empty",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-too-long",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-1-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-2-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-2-index-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-255-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-255-index-254",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-510",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-511",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-65534",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-69999",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-3",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-old-300",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-old-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-old-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-65537",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-69999",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-4-6",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-4-7",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-128-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-256-512",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-512-700",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-65536-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-69888-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-300-300",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-70000-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-empty-tree",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-empty-tree-other-root",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-63-plus-1-first-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-63-plus-1-middle-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-63-plus-1-last-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-first-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-middle-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-last-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-62-plus-1-old-3",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-old-2-63-plus-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-old-2-56",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-end-above-size",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-index-equals-size",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-start-above-end",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-unaligned",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-unaligned-odd-span",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-no-entry-in-empty-tree",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-size-above-u64",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-width-112",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-width-17",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-width-1",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-root",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-parent-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-lower-tile-only",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-lower-tile-unused-hash",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-tiles-swapped",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-missing-partial",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-missing-parent",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-missing-leaf",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-one-hash-short",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-one-hash-long",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-one-byte-short",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-one-byte-long",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-empty-file",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-of-other-size",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-unrequested-full",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-of-full-tile",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-and-full",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-for-partial-changed-inside",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-full-for-partial-tail-a",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-full-for-partial-tail-b",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-unrequested-for-whole-tree",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-entries-path-first",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-partial",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-index-max",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-hash-tile",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-level",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-width-0",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-width-256",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-extra-x000",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-index-above-max",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-repeated",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-trailing-newline",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-1-range-0-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-255-range-0-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-256-range-0-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-256-range-255-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-0-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-256-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-255-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-3-4",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-250-260",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-0-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-256-512",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-100-550",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-300-600",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-599-600",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-255-513",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-65530-65540",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-69800-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-5-8",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-0-empty-at-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-empty-at-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-empty-at-300",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-empty-at-600",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-63-plus-1-tail",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-63-plus-1-middle",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-64-minus-1-tail",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-64-minus-1-middle",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-zero-and-longest-entries",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-longest-entry-in-tail",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-end-above-size",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-start-above-end",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-entry-in-empty-tree",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-size-above-u64",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entry-in-range",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entry-outside-range",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entry-in-partial-bundle",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entries-swapped",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-bundle-from-other-place",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-length-prefix",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-byte-cut",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-byte-added",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-entry-added",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-entry-missing",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-empty-bundle",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-missing-bundle",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-missing-tile",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-level-0-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-partial-level-0-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-parent-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-root",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-tile-length",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-unrequested-bundle",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-bundle-of-other-size",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-partial-and-full-bundle",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-length-prefix-well-formed",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-full-for-partial-tail-a",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-full-for-partial-tail-b",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-full-bundle-with-partial-tile",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-255-entries",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-257-entries",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-cut",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-changed-inside",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-unrequested-for-empty-range",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
     }
   ]
 }

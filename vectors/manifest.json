@@ -86,6 +86,8 @@
     "vectors/extension-log-line.json": "1a3feb3adddecbd7a139bdf92a59bd362ed8a4dbef116276e4dc4cea97d1aafb",
     "vectors/witness-timestamp-order.json": "5f3e68b8c5bdde7b93d7834b3189eb217daeb526dfd1388ce6d241a4a16acbb4",
     "vectors/tlog-policy.json": "073d622f9d40bc72207e57450ebe7096a73af57809283c08da5da7968a0937af",
-    "vectors/tlog-proof.json": "a3a4f6426bc852572ce657243461d22146068c5e53149aacfc1dc801d86ed766"
+    "vectors/tlog-proof.json": "a3a4f6426bc852572ce657243461d22146068c5e53149aacfc1dc801d86ed766",
+    "vectors/tlog-tiles.json": "4c80a33ba8a1167c9a4d56da01da49dd5b2307c60f927ab18d5b245748e4ed88",
+    "vectors/tlog-entries.json": "05a8705442c85c760d0a9405454b95c04315b5059f2d82e05854faf3ad444327"
   }
 }

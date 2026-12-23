@@ -18,7 +18,19 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
     const file = parseTlogProof(readFileSync('release.tlog-proof'));
     const { index, origin } = verifyTlogProof(file, tlogLeafHash(record), policy, { at });
 
-`formatTlogProof` writes such a file. None of these functions opens a network connection.
+`formatTlogProof` writes such a file. `reference/tlog-tiles.mjs` builds the proof for it from the hash tiles that a C2SP `tlog-tiles` log publishes, given the size and root of a verified checkpoint (draft section 9). The caller fetches the listed tiles and passes them as a `Map` from path to bytes:
+
+    const tiles = requiredTiles(size, index, index + 1n);
+    const { leafHash, proof } = inclusionProofFromTiles({ size, root }, index, files);
+
+`subtreeProofFromTiles` and `consistencyProofFromTiles` do the same for `/sign-subtree` and `add-checkpoint` requests.
+
+`entriesFromTiles` reads log entries from the entry bundles of the same log and returns them only after each has matched its leaf hash in the tree:
+
+    const { tiles, bundles } = requiredEntryFiles(size, start, end);
+    const entries = entriesFromTiles({ size, root }, start, end, files);
+
+None of these functions opens a network connection.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -42,6 +54,8 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-witness-timestamp-order-vectors.py
     python3 tools/verify-tlog-policy-vectors.py
     python3 tools/verify-tlog-proof-vectors.py
+    python3 tools/verify-tlog-tiles-vectors.py
+    python3 tools/verify-tlog-entries-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py

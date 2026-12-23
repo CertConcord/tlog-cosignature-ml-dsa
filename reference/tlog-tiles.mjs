@@ -1,0 +1,286 @@
+// Builds Merkle proofs offline from C2SP tlog-tiles hash tiles (tag tlog-tiles/v1.0.0)
+// and authenticates the entries of its entry bundles. The caller fetches the files. Nothing here opens a network connection or signs.
+import { createHash } from 'node:crypto';
+import { types as utilTypes } from 'node:util';
+import { validSubtreeProof } from './transport.mjs';
+
+const failure = (code, path) => Object.assign(new Error(code), path === undefined ? { code } : { code, path });
+const requireValue = (condition, code, path) => { if (!condition) throw failure(code, path); };
+const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
+const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;
+const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
+const NativeUint8Array = Uint8Array;
+const mapEntries = Map.prototype.entries;
+const emptyHash = createHash('sha256').digest();
+const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
+const isSize = value => typeof value === 'bigint' && value >= 0n && value <= 0xffffffffffffffffn;
+
+const tileWidth = 256;
+// A level 0 tile of the largest tree has an index below 2^56.
+const maxTileIndex = (1n << 56n) - 1n;
+// An entry with its uint16 length.
+const maxEntryBytes = 2 + 0xffff;
+
+// Copies `length` bytes, or returns null when the value has another length.
+function copyBytes(value, length) {
+  if (utilTypes.isProxy(value) || !utilTypes.isUint8Array(value) || Reflect.apply(nativeByteLength, value, []) !== length) return null;
+  const copy = Buffer.alloc(length);
+  copy.set(new NativeUint8Array(Reflect.apply(nativeBuffer, value, []), Reflect.apply(nativeByteOffset, value, []), length));
+  return copy;
+}
+
+function formatPath(folder, index, width) {
+  requireValue(typeof index === 'bigint' && index >= 0n && index <= maxTileIndex, 'TLOG_TILES_PATH');
+  requireValue(Number.isInteger(width) && width >= 1 && width <= tileWidth, 'TLOG_TILES_PATH');
+  const digits = String(index), padded = digits.padStart(Math.ceil(digits.length / 3) * 3, '0');
+  const elements = padded.match(/.{3}/g);
+  const last = elements.pop();
+  return `tile/${folder}/${elements.map(element => `x${element}/`).join('')}${last}${width === tileWidth ? '' : `.p/${width}`}`;
+}
+
+// Path of a hash tile relative to the URL prefix of the log.
+export function formatTilePath({ level, index, width = tileWidth }) {
+  requireValue(Number.isInteger(level) && level >= 0 && level <= 63, 'TLOG_TILES_PATH');
+  return formatPath(level, index, width);
+}
+
+// Path of an entry bundle.
+export function formatEntriesPath({ index, width = tileWidth }) {
+  return formatPath('entries', index, width);
+}
+
+export function parseTilePath(path) {
+  const match = typeof path === 'string' && path.length <= 64 &&
+    /^tile\/([0-9]{1,2})\/((?:x[0-9]{3}\/)*[0-9]{3})(?:\.p\/([0-9]{1,3}))?$/.exec(path);
+  requireValue(match && match[0] === path, 'TLOG_TILES_PATH');
+  const tile = { level: Number(match[1]), index: BigInt(match[2].replace(/[x/]/g, '')), width: match[3] === undefined ? tileWidth : Number(match[3]) };
+  // Leading zeros, a leading x000 element and widths 0 and 256 do not survive this.
+  requireValue(formatTilePath(tile) === path, 'TLOG_TILES_PATH');
+  return tile;
+}
+
+export function parseEntriesPath(path) {
+  requireValue(typeof path === 'string' && path.startsWith('tile/entries/'), 'TLOG_TILES_PATH');
+  const { index, width } = parseTilePath(path.replace('entries', '0'));
+  return { index, width };
+}
+
+// Largest power of two below n, for n > 1.
+const split = n => 1n << BigInt((n - 1n).toString(2).length - 1);
+const isPowerOfTwo = n => (n & (n - 1n)) === 0n;
+
+function checkRange(size, start, end) {
+  requireValue(isSize(size) && isSize(start) && isSize(end) && start <= end && end <= size, 'TLOG_TILES_RANGE');
+  if (end - start > 1n) {
+    const span = isPowerOfTwo(end - start) ? end - start : split(end - start) * 2n;
+    requireValue(start % span === 0n, 'TLOG_TILES_RANGE');
+  }
+}
+
+// Every hash below is the root of a leaf range [lo, hi). A range of 2^h leaves is
+// complete: it covers 2^(h mod 8) entries of one tile at level floor(h / 8).
+function* completeRanges(lo, hi) {
+  while (!isPowerOfTwo(hi - lo)) {
+    const middle = lo + split(hi - lo);
+    yield [lo, middle];
+    lo = middle;
+  }
+  yield [lo, hi];
+}
+
+// Ranges of the subtree consistency proof of [start, end) in [0, size), in proof
+// order (MTC draft-09 Section 4.4). `known` is false once the verifier no longer
+// has the hash of the part that is left.
+function proofRanges(lo, hi, start, end, known) {
+  if (lo === start && hi === end) return known ? [] : [[lo, hi]];
+  const middle = lo + split(hi - lo);
+  if (end <= middle) return [...proofRanges(lo, middle, start, end, known), [middle, hi]];
+  if (start >= middle) return [...proofRanges(middle, hi, start, end, known), [lo, middle]];
+  return [...proofRanges(middle, hi, middle, end, false), [lo, middle]];
+}
+
+const coordinates = (lo, hi) => {
+  const height = (hi - lo).toString(2).length - 1, level = Math.floor(height / 8);
+  const first = lo >> BigInt(8 * level);
+  return { level, index: first >> 8n, offset: Number(first & 255n), count: 1 << (height % 8) };
+};
+
+const widthAt = (size, level, index) => {
+  const width = (size >> BigInt(8 * level)) - index * 256n;
+  return width < 256n ? Number(width) : tileWidth;
+};
+
+// Tiles for the root, for some leaf ranges and for whole level 0 tiles, in the order
+// in which they are authenticated. The partial tiles of a tree hold exactly the
+// complete ranges that form its root. Every full tile has its hash in a parent tile,
+// so its ancestors up to a partial tile are needed too.
+function listTiles(size, ranges, leafTiles) {
+  const tiles = new Map();
+  const need = (level, index) => {
+    const tile = { level, index, width: widthAt(size, level, index) };
+    const path = formatTilePath(tile);
+    if (tiles.has(path)) return;
+    tiles.set(path, { ...tile, path });
+    if (tile.width === tileWidth) need(level + 1, index >> 8n);
+  };
+  for (const range of [[0n, size], ...ranges])
+    for (const [lo, hi] of completeRanges(...range)) {
+      const { level, index } = coordinates(lo, hi);
+      need(level, index);
+    }
+  for (const index of leafTiles) need(0, index);
+  const partialFirst = (a, b) => (a.width === tileWidth) - (b.width === tileWidth);
+  return [...tiles.values()].sort((a, b) => partialFirst(a, b) || b.level - a.level || (a.index < b.index ? -1 : 1));
+}
+
+function plan(size, start, end) {
+  checkRange(size, start, end);
+  // The proof is empty and the hash is that of the empty tree or of the whole tree.
+  if (start === end || (start === 0n && end === size)) return { tiles: [], proof: [] };
+  const proof = proofRanges(0n, size, start, end, true);
+  return { tiles: listTiles(size, [[start, end], ...proof], []), proof };
+}
+
+// Lists the tiles that prove [start, end) in a tree of `size` leaves. All of them
+// belong to that tree size.
+export function requiredTiles(size, start, end) {
+  return plan(size, start, end).tiles.map(tile => Object.freeze({ ...tile }));
+}
+
+// Copies a bundle and splits it into exactly `count` uint16 length-prefixed entries.
+function splitBundle(value, count, path) {
+  const length = utilTypes.isProxy(value) || !utilTypes.isUint8Array(value) ? 0 : Reflect.apply(nativeByteLength, value, []);
+  requireValue(length >= 2 * count && length <= maxEntryBytes * count, 'TLOG_TILES_ENTRIES', path);
+  const bytes = copyBytes(value, length), entries = [];
+  let at = 0;
+  for (let i = 0; i < count; i++) {
+    requireValue(at + 2 <= length, 'TLOG_TILES_ENTRIES', path);
+    const end = at + 2 + bytes.readUInt16BE(at);
+    entries.push(bytes.subarray(at + 2, end));
+    at = end;
+  }
+  // Also refuses a last entry that is cut.
+  requireValue(at === length, 'TLOG_TILES_ENTRIES', path);
+  return entries;
+}
+
+function admitFiles(tiles, bundles, supplied) {
+  requireValue(!utilTypes.isProxy(supplied) && utilTypes.isMap(supplied), 'TLOG_TILES_INPUT');
+  const wanted = new Map();
+  // A log may delete a partial file once the full one is available.
+  const want = (file, fullPath) => { wanted.set(file.path, file); wanted.set(fullPath, file); };
+  for (const tile of tiles) want(tile, formatTilePath({ level: tile.level, index: tile.index }));
+  for (const bundle of bundles) want(bundle, formatEntriesPath({ index: bundle.index }));
+  const data = new Map();
+  for (const [path, bytes] of Reflect.apply(mapEntries, supplied, [])) {
+    const tile = wanted.get(path);
+    requireValue(tile && !data.has(tile), 'TLOG_TILES_UNREQUESTED', path);
+    const count = path === tile.path ? tile.width : tileWidth;
+    if (tile.level === undefined) {
+      // Entries after the requested width are not authenticated and are dropped.
+      data.set(tile, splitBundle(bytes, count, path).slice(0, tile.width));
+      continue;
+    }
+    const copy = copyBytes(bytes, 32 * count);
+    requireValue(copy, 'TLOG_TILES_LENGTH', path);
+    // Hashes after the requested width are not authenticated and are dropped.
+    data.set(tile, copy.subarray(0, 32 * tile.width));
+  }
+  for (const file of [...tiles, ...bundles]) requireValue(data.has(file), 'TLOG_TILES_MISSING', file.path);
+  return data;
+}
+
+function admitRoot(size, root) {
+  const treeRoot = copyBytes(root, 32);
+  requireValue(treeRoot, 'TLOG_TILES_INPUT');
+  requireValue(size !== 0n || treeRoot.equals(emptyHash), 'TLOG_TILES_ROOT');
+  return treeRoot;
+}
+
+// Checks every tile against the root and returns the hash function for leaf ranges.
+function authenticateTiles(size, treeRoot, tiles, data) {
+  const byPlace = new Map(tiles.map(tile => [`${tile.level}/${tile.index}`, data.get(tile)]));
+  const inTile = (bytes, offset, count) => count === 1 ? Buffer.from(bytes.subarray(32 * offset, 32 * offset + 32))
+    : joinedHash(inTile(bytes, offset, count / 2), inTile(bytes, offset + count / 2, count / 2));
+  const hashOf = (lo, hi) => {
+    const parts = [...completeRanges(lo, hi)].map(range => {
+      const { level, index, offset, count } = coordinates(...range);
+      return inTile(byPlace.get(`${level}/${index}`), offset, count);
+    });
+    return parts.reduceRight((right, left) => joinedHash(left, right));
+  };
+  // First the partial tiles against the root. A mismatch cannot name one tile.
+  requireValue(hashOf(0n, size).equals(treeRoot), 'TLOG_TILES_ROOT');
+  // Then each full tile against its entry in a parent that is already checked.
+  for (const { level, index, width, path } of tiles) {
+    if (width !== tileWidth) continue;
+    const entry = inTile(byPlace.get(`${level + 1}/${index >> 8n}`), Number(index & 255n), 1);
+    requireValue(inTile(byPlace.get(`${level}/${index}`), 0, tileWidth).equals(entry), 'TLOG_TILES_ROOT', path);
+  }
+  return hashOf;
+}
+
+// `size` and `root` must come from a verified checkpoint. Returns the hash of
+// [start, end) and its subtree consistency proof.
+export function subtreeProofFromTiles({ size, root }, start, end, supplied) {
+  const { tiles, proof: ranges } = plan(size, start, end);
+  const treeRoot = admitRoot(size, root);
+  const data = admitFiles(tiles, [], supplied);
+  if (start === end) return { start, end, root: Buffer.from(emptyHash), proof: [] };
+  if (tiles.length === 0) return { start, end, root: treeRoot, proof: [] };
+  const hashOf = authenticateTiles(size, treeRoot, tiles, data);
+  const result = { start, end, root: hashOf(start, end), proof: ranges.map(range => hashOf(...range)) };
+  requireValue(validSubtreeProof(result, { size, root: treeRoot }), 'TLOG_TILES_ROOT');
+  return result;
+}
+
+// Inclusion proof of one entry, for a tlog-proof file.
+export function inclusionProofFromTiles({ size, root }, index, supplied) {
+  requireValue(isSize(index) && isSize(size) && index < size, 'TLOG_TILES_RANGE');
+  const leaf = subtreeProofFromTiles({ size, root }, index, index + 1n, supplied);
+  return { index, leafHash: leaf.root, proof: leaf.proof };
+}
+
+// Consistency proof from an earlier size, for an add-checkpoint request.
+export function consistencyProofFromTiles(tree, oldSize, supplied) {
+  const { root, proof } = subtreeProofFromTiles(tree, 0n, oldSize, supplied);
+  return { oldSize, oldRoot: root, proof };
+}
+
+function planEntries(size, start, end) {
+  requireValue(isSize(size) && isSize(start) && isSize(end) && start <= end && end <= size, 'TLOG_TILES_RANGE');
+  if (start === end) return { tiles: [], bundles: [] };
+  const bundles = [];
+  for (let index = start >> 8n; index <= (end - 1n) >> 8n; index++) {
+    const width = widthAt(size, 0, index);
+    bundles.push({ index, width, path: formatEntriesPath({ index, width }) });
+  }
+  return { tiles: listTiles(size, [], bundles.map(bundle => bundle.index)), bundles };
+}
+
+// Lists the hash tiles and entry bundles that authenticate the entries [start, end).
+// The range need not be a subtree. The caller bounds its length.
+export function requiredEntryFiles(size, start, end) {
+  const { tiles, bundles } = planEntries(size, start, end);
+  return { tiles: tiles.map(tile => Object.freeze({ ...tile })), bundles: bundles.map(bundle => Object.freeze({ ...bundle })) };
+}
+
+// `size` and `root` must come from a verified checkpoint. Returns the entries
+// [start, end) after every entry of every listed bundle has matched its leaf hash.
+export function entriesFromTiles({ size, root }, start, end, supplied) {
+  const { tiles, bundles } = planEntries(size, start, end);
+  const treeRoot = admitRoot(size, root);
+  const data = admitFiles(tiles, bundles, supplied);
+  if (start === end) return [];
+  const hashOf = authenticateTiles(size, treeRoot, tiles, data);
+  const result = [];
+  for (const bundle of bundles)
+    data.get(bundle).forEach((bytes, offset) => {
+      const index = bundle.index * 256n + BigInt(offset);
+      const leaf = createHash('sha256').update(Buffer.from([0])).update(bytes).digest();
+      if (!leaf.equals(hashOf(index, index + 1n))) throw Object.assign(failure('TLOG_TILES_ENTRY_HASH', bundle.path), { index });
+      if (index >= start && index < end) result.push({ index, entry: copyBytes(bytes, bytes.length) });
+    });
+  return result;
+}

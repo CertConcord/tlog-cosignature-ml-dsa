@@ -312,3 +312,52 @@ An inclusion proof for index `i` is the subtree consistency proof of `[i, i + 1)
 `formatTlogProof` writes a file from an index, hashes, a checkpoint and optional extra data. It checks the structure and that the index is below the checkpoint size. It does not verify the checkpoint signatures or the inclusion proof. Empty extra data is refused, since the format omits the line when there is none.
 
 The tlog-proof vectors contain 80 verifications, 36 parsed files and 11 formatted files. They cover every index of trees with 1 to 8 and 13 leaves, trees of 2^63, 2^63+1 and 2^64-1 leaves with chosen sibling hashes, altered leaves, indexes and proofs, and each error above. The checkpoints of size 7 and 13 come from the add-checkpoint vectors. The other log signatures are new ML-DSA-87 signatures. Python parses the files, applies the policy and checks inclusion with RFC 9162 Section 2.1.3.2.
+
+## 9. Proofs and entries from tlog-tiles files
+
+A C2SP `tlog-tiles` log publishes its Merkle tree as static files of up to 256 hashes. Entry bundles hold the log entries themselves. This section covers both kinds of file of the pinned `tlog-tiles` v1.0.0. From hash tiles and a verified checkpoint, the reference builds the inclusion proof of a `tlog-proof` file (section 8) and the proofs that `/sign-subtree` and `add-checkpoint` requests carry (section 4). It also returns log entries after it has checked them against the tree. It works on bytes that the caller has fetched, after HTTP content decoding. It opens no connection and signs nothing. Pruning is outside this section.
+
+### Tile paths
+
+`formatTilePath` and `parseTilePath` convert between a path such as `tile/0/x001/x234/067.p/112` and its level, index and width. The path is relative to the URL prefix of the log. A level is 0 to 63, and a partial width is 1 to 255. Leading zeros, a leading `x000` element and widths 0 and 256 fail as `TLOG_TILES_PATH`. An index is below 2^56, since no tree with a 64-bit size has a larger one.
+
+### Required tiles
+
+`requiredTiles` takes a tree size and a leaf range `[start, end)` and lists the tiles that the proof needs. The range must be a valid subtree within the tree; otherwise the error is `TLOG_TILES_RANGE`. An entry `i` is the range `[i, i + 1)`, and an earlier tree size `m` is the range `[0, m)`.
+
+Every listed tile belongs to the given tree size. The root of an earlier size is computed from these tiles as well, because `tlog-tiles` forbids fetching partial tiles that no verified checkpoint requires. The list is empty for an empty range and for the whole tree, whose proofs are empty.
+
+### Building a proof
+
+`subtreeProofFromTiles` takes the size and root of the tree, the range and the tiles. The size and root MUST come from a verified checkpoint; the function cannot check that. It returns the hash of the range and its subtree consistency proof. `inclusionProofFromTiles` and `consistencyProofFromTiles` are the forms for one entry and for an earlier size.
+
+Every hash of a result is authenticated against the root:
+
+1. The partial tiles of a tree hold exactly the hashes that form its root. The computed root must equal the given one.
+2. Each full tile must hash to its entry in a parent tile that has already been checked.
+
+A failure is `TLOG_TILES_ROOT`. In the second step the error has the `path` of the tile that does not match its parent. In the first step it has none, because the root does not show which tile is wrong. `TLOG_TILES_MISSING` and `TLOG_TILES_LENGTH` report a listed tile that is absent or has a wrong length, and `TLOG_TILES_UNREQUESTED` a tile that is not on the list.
+
+A log may delete a partial tile once the full tile is available. A full tile of 8,192 bytes is therefore accepted in place of a listed partial tile, under its own path. Only the hashes within the partial width are used. The others are not authenticated and do not affect the result.
+
+A proof can have more hashes than a request admits. The first entry of a tree with 2^63+1 leaves has a proof of 64 hashes, which a `tlog-proof` file can hold and a `/sign-subtree` request cannot. The functions of this section return such a proof, and the request encoder refuses it.
+
+The tlog-tiles vectors contain 28 paths and 109 proofs. Trees with up to 70,000 numbered records cover the tile boundaries at 256 and 65,536 leaves, and trees near 2^63 and 2^64 leaves use chosen tile entries. Changed, swapped, missing and unlisted tiles and wrong lengths have fixed errors. No new signature is involved. Python rebuilds each tile, computes the proofs of the record trees from the leaf hashes and verifies every proof with the steps of MTC draft-09 Section 4.4.3.
+
+### Reading entries
+
+`formatEntriesPath` and `parseEntriesPath` convert between a path such as `tile/entries/x001/x234/067.p/112` and its index and width, with the rules for tile paths above.
+
+`requiredEntryFiles` takes a tree size and a range `[start, end)` of entry indexes and lists the entry bundles that hold the range and the hash tiles that authenticate them. The range need not be a valid subtree. Every listed file belongs to the given tree size. An empty range needs no file.
+
+`entriesFromTiles` takes the size and root of a verified checkpoint, the range and the files. It returns each entry of the range with its index. It first checks the hash tiles against the root as described above. Then it compares the RFC 6962 leaf hash of every entry in the listed bundles with the level 0 tile. This includes the entries of a bundle that lie outside the range, although only the range is returned. Nothing is returned if any check fails.
+
+A bundle is a sequence of entries, each after its length as a big-endian uint16. An entry can be empty. A bundle with another number of entries than its width, a cut entry or bytes after the last entry fails as `TLOG_TILES_ENTRIES` with its `path`. An entry that does not match its leaf hash fails as `TLOG_TILES_ENTRY_HASH`, with the `path` of the bundle and the `index` of the entry.
+
+A full bundle is accepted in place of a listed partial one, as for hash tiles. It must hold exactly 256 well-formed entries. The entries after the partial width are not authenticated, are not returned and do not affect the result.
+
+A full bundle can have 16,777,472 bytes. The caller therefore has to limit the length of the range and the size of each HTTP response after decoding.
+
+A monitor that follows a log MUST also verify that each new checkpoint is consistent with the one it verified before. For an old size `m` and a new size `n`, it checks the proof from `consistencyProofFromTiles` against its stored root and then reads the entries `[m, n)`. Authentic entries under a new root alone do not show that the older entries are unchanged.
+
+The tlog-entries vectors contain 11 paths and 62 ranges in trees of 0 to 70,000 entries and of 2^63+1 and 2^64-1 leaves. They include ranges that start or end inside a bundle, entries of 0 and 65,535 bytes, a changed length after which the bundle still has 256 entries, and each error above. Python rebuilds every file and computes the roots of the smaller trees from the entries.
