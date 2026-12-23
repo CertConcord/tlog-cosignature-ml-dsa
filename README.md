@@ -45,6 +45,10 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
     const { subtree, signatures, quorumMet } = await collectSubtreeSignatures(note, policy, { start, end, clock, readTile, signal });
     verifySubtreeSignatures(subtree, signatures, policy).quorumMet;
 
+`reference/quorum-intersection.mjs` shows how many witness keys must sign two inconsistent checkpoints before both can pass one policy. Zero means that the log needs none (draft section 7):
+
+    const { minKeys, minNames, first, second } = quorumIntersection(policy);
+
 `entriesFromTiles` reads log entries from the entry bundles of the same log and returns them only after each has matched its leaf hash in the tree:
 
     const { tiles, bundles } = requiredEntryFiles(size, start, end);
@@ -83,6 +87,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-checkpoint-follow-vectors.py
     python3 tools/verify-witness-views-vectors.py
     python3 tools/verify-subtree-collect-vectors.py
+    python3 tools/verify-quorum-intersection-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py

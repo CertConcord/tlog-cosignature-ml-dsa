@@ -2,6 +2,16 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: intersection of two quorums of a policy
+
+- `reference/quorum-intersection.mjs` is new; `quorumIntersection` gives the least number of listed witness keys that must sign both of two inconsistent checkpoints before both can pass one `tlog-policy` file.
+- The value is zero for quorums such as two of four, where the log needs no witness that signs both.
+- The result includes two sets of witness keys that meet the quorum and have only that number in common.
+- `minNames` counts several keys of one witness once, or is null if the policy spreads them.
+- The numbers apply to readers with the same policy and do not show whether witnesses are independent.
+- Draft section 5 now says what listing the old and the new key of a witness does to a majority quorum.
+- The existing functions and vectors are the same.
+
 ## Draft 01 snapshot: subtree signatures from the witnesses of a policy
 
 - `reference/subtree-collect.mjs` is new; `collectSubtreeSignatures` asks each witness of a `tlog-policy` file for its signature of one subtree.

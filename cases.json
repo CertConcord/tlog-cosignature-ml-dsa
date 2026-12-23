@@ -9466,6 +9466,241 @@
       "id": "subtree-collect-offline-mldsa44-witness",
       "expected": "VERIFIED",
       "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "quorum-intersection-none",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-none-with-witnesses",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-one-witness",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-group-of-one",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-any-of-two",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-any-of-three",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-of-two",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-of-three",
+      "expected": "KEYS_3_NAMES_3",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-three",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-four",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-three-of-four",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-three-of-five",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-four-of-five",
+      "expected": "KEYS_3_NAMES_3",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-five",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-group-lists-members-in-other-order",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-levels-of-the-specification",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-levels-with-majorities",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-any-of-two-groups",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-three-groups",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-cheapest-group-is-last",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-of-three-groups",
+      "expected": "KEYS_5_NAMES_5",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-cheapest-group-is-in-the-middle",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-groups-of-one-around-a-group",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-group-and-witness",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-quorum-is-one-of-several-witnesses",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-unused-group",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-witness",
+      "expected": "KEYS_0_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-witness-in-a-majority",
+      "expected": "KEYS_0_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-each-witness",
+      "expected": "KEYS_0_NAMES_3",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-keys-of-one-witness",
+      "expected": "KEYS_2_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-witness-must-both-sign",
+      "expected": "KEYS_3_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fewest-names-need-another-pair",
+      "expected": "KEYS_2_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-nested-groups-of-one-name",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-name-as-members",
+      "expected": "KEYS_1_NAMES_null",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-one-name-in-two-groups",
+      "expected": "KEYS_0_NAMES_null",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-one-name-in-a-group-and-beside-it",
+      "expected": "KEYS_0_NAMES_null",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-second-key-is-outside-the-quorum",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-second-key-is-in-an-unused-group",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-spread-name-is-outside-the-quorum",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-witnesses-33",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-witnesses-32",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-witnesses-in-groups",
+      "expected": "KEYS_12_NAMES_12",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-nested-groups",
+      "expected": "KEYS_64_NAMES_64",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-passes-any-of-two",
+      "expected": "MET_AND_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-passes-a-majority-while-a-witness-changes-its-key",
+      "expected": "MET_AND_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-passes-a-majority-if-one-witness-signs-both",
+      "expected": "MET_AND_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-fails-a-majority-without-a-common-witness",
+      "expected": "MET_AND_TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-intersection.json"
     }
   ]
 }

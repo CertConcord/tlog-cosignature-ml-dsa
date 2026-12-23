@@ -255,7 +255,7 @@ The call fails with `ADD_CHECKPOINT_POLICY` before any signer runs if the two ke
 
 The setting covers `add-checkpoint` only. `/sign-subtree` uses one key, and its reference checkpoint carries exactly one signature, so the client sends the line of the key that it asks for.
 
-A tlog-policy file counts the witnesses that it defines, not key names. If it lists the old and new keys of one witness as two members of a group, that witness has two votes there. The policy is valid and `verifyCheckpointPolicy` applies it as written. To give the witness one vote, the policy author can put both keys in an `any` group and use that group as the member. Such a group still accepts the old key alone, so the author has to remove the old key at the end.
+A tlog-policy file counts the witnesses that it defines, not key names. If it lists the old and new keys of one witness as two members of a group, that witness has two votes there. The policy is valid and `verifyCheckpointPolicy` applies it as written. To give the witness one vote, the policy author can put both keys in an `any` group and use that group as the member. Such a group still accepts the old key alone, so the author has to remove the old key at the end. While both keys are listed, two sets that meet the quorum can also contain one of them each. For a quorum of two from three witnesses, this lowers the number of keys that two such sets must share from one to zero. A log then gets two inconsistent checkpoints through the policy if the new key does not continue the state of the old one. `quorumIntersection` (section 7) gives this number.
 
 The key-rotation vectors contain 31 cases. Nine combine the keys that sign a log checkpoint with those that a witness admits, each with the results of three monitors. Six check policies and proofs while a log changes its key. Seven count the two keys of one witness, four read a monitor checkpoint after a witness changed its key, and five check the state that the new witness key continues. The old keys are Ed25519 and ML-DSA-44 keys of the tlog-policy vectors with their stored signatures; every new signature is ML-DSA-87.
 
@@ -322,6 +322,41 @@ A witness line with an invalid signature, a wrong length or a zero timestamp ref
 Each witness counts once. A group has witnessed the checkpoint when at least its threshold of members have, and the quorum decides the result. `TLOG_POLICY_QUORUM_NOT_MET` carries the counted and uncounted witnesses. A successful result has the origin, size, root, quorum name, verified logs, and counted and uncounted witnesses; `quorumNone` is true when the policy requires no witness. Extension lines are not part of the result, because witness cosignatures do not cover them.
 
 The tlog-policy vectors contain 24 verifier keys, 64 policy files and 56 checkpoints. Ed25519 and log signatures come from the extension-log-line vectors and colliding keys from the key-ID collision vectors. The witness cosignatures are new; the ML-DSA-44 ones stand for external witnesses. Python expands each file, parses it, verifies the signatures and counts the quorum before it reads the expected outcome.
+
+### Intersection of two quorums
+
+A quorum can be met by different sets of witnesses. If two of these sets have no witness in common, a log can show one tree to the first set and another tree to the second. Both checkpoints then pass the policy, although no witness signed two inconsistent trees. The policy text does not forbid such a quorum, and the policy reader accepts it.
+
+`quorumIntersection(policy)` shows how far a policy excludes this. It needs no checkpoint and no network. The result has these fields:
+
+| Field | Content |
+|---|---|
+| `minKeys` | The least number of listed witness keys that two sets have in common if each of them meets the quorum. |
+| `minNames` | The same for key names, or null. |
+| `first`, `second` | Two sets that meet the quorum and have only `minKeys` keys in common. |
+| `common` | The keys that are in both sets. |
+| `quorumNone` | True for `quorum none`. The numbers are then zero and the lists are empty. |
+
+A log that signs two inconsistent checkpoints needs at least `minKeys` of the listed witness keys to sign both of them before both can pass the policy. With the value zero it needs none. Examples for witnesses with one key each:
+
+| Quorum | `minKeys` |
+|---|---|
+| Any of three | 0 |
+| Two of three | 1 |
+| Two of four | 0 |
+| Three of four | 2 |
+| All of three | 3 |
+
+The function gives numbers and no verdict. They have these limits:
+
+- They apply to readers that use the same policy. Two readers with different policies can accept checkpoints that have no witness in common.
+- They do not say that the witnesses are independent. One operator can have several keys, also under different names, and the policy file does not show it.
+
+A group with a threshold of k from n members shares at least 2k - n members between two sets, and the number is the sum for the members with the lowest numbers. This is exact, because a policy lists each name as a member at most once. Each entry of the lists has the policy name, key name, key ID and algorithm, in the order of the policy file. The two sets are the same for each call: among equal members, the one that the group line names first is taken first.
+
+Several keys of one key name belong to one witness, for example while it changes its key (section 5). `minNames` counts them once. It is exact if one member of the quorum, a witness or a group, holds all keys of that name that the quorum can reach and no other key. If a name is spread in another way, `minNames` is null. Keys that the quorum cannot reach have no effect. `first` and `second` belong to `minKeys` and can have more than `minNames` names in common. `minNames` is meaningful only if the new key continues the state of the old one, as section 5 requires. The function cannot check that.
+
+The quorum-intersection vectors contain 43 policies and four pairs of inconsistent checkpoints. The policies include the two levels of groups of the specification text, cheaper members at each place of a group, unused witnesses and groups, names with several keys, a pair that does not give `minNames`, and the limits of 64 witnesses and 64 groups. Three checkpoint pairs pass `verifyCheckpointPolicy` on both sides: two under policies with the value zero, and one with a witness that signed both. In the fourth pair no witness signed both, and one side fails the majority. Python compares all pairs of minimal sets for policies with up to 12 reachable keys and counts members in a table for the larger ones. The witness keys of the 43 policies are octets from SHAKE256 without a private key. The signatures of the checkpoint pairs are new and ML-DSA-87 only.
 
 ### Collecting witness lines
 
