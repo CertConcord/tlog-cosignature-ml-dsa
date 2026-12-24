@@ -21,7 +21,7 @@ const noteFailures = new Set(['TLOG_POLICY_LOG_SIGNATURE', 'TLOG_POLICY_LOG_SIGN
   'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_QUORUM_NOT_MET',
   'CHECKPOINT_SIGNATURE_LIMIT', 'CHECKPOINT_ENCODING']);
 // The exports other than compareCheckpoints and verifyInconsistency are for
-// witness-views.mjs only; they are not public entry points.
+// witness-views.mjs and witness-faults.mjs only; they are not public entry points.
 export function policyResult(note, policy, settings) {
   try { verifyCheckpointPolicy(note, policy, settings); return 'MET'; } catch (error) {
     if (!noteFailures.has(error?.code)) throw error;
@@ -30,8 +30,8 @@ export function policyResult(note, policy, settings) {
 }
 
 // The size and root are signed whether or not the time is acceptable or the note has
-// extension lines, so neither is looked at here.
-function logLineVerifies({ origin, size, root, body }, signature, { name, algorithm, publicKey }) {
+// extension lines, so neither is looked at here. The time zero is never valid.
+export function lineVerifies({ origin, size, root, body }, signature, { name, algorithm, publicKey }) {
   if (algorithm === 'ed25519') return signature.length === 64 && verify(null, Buffer.from(body, 'utf8'), publicKey, signature);
   const mlDsa87 = algorithm === 'ml-dsa-87';
   if (signature.length !== 8 + (mlDsa87 ? 4627 : 2420)) return false;
@@ -44,7 +44,7 @@ function logLineVerifies({ origin, size, root, body }, signature, { name, algori
 export function readSigned(note, { logs }, which) {
   const checkpoint = parseMonitorCheckpointEnvelope(note);
   const signers = logs.map(({ key }) => key).filter(key => key.name === checkpoint.origin && checkpoint.signatures.some(line =>
-    line.name === key.name && line.keyID.equals(key.keyID) && logLineVerifies(checkpoint, line.signature, key)));
+    line.name === key.name && line.keyID.equals(key.keyID) && lineVerifies(checkpoint, line.signature, key)));
   requireValue(signers.length > 0, 'CHECKPOINT_FOLLOW_LOG_SIGNATURE', { note: which });
   const { origin, size, root } = checkpoint;
   return { origin, size, root: Buffer.from(root),
@@ -60,7 +60,7 @@ function readPair(storedNote, receivedNote, admitted) {
 // The two signed statements alone show the fault: two roots for one size, or a tree of
 // size zero whose root is not the hash of the empty tree.
 export const isBrokenEmptyTree = ({ size, root }) => size === 0n && !root.equals(emptyHash);
-const needsNoProof = (a, b) => isBrokenEmptyTree(a) || isBrokenEmptyTree(b) ||
+export const needsNoProof = (a, b) => isBrokenEmptyTree(a) || isBrokenEmptyTree(b) ||
   (a.size === b.size && !a.root.equals(b.root));
 
 // Returns the root at the smaller size and its proof, from the tiles of the larger tree.
@@ -96,15 +96,16 @@ export async function compareCheckpoints(storedNote, receivedNote, policy, { at,
   return verdict(newer ? 'NEWER' : 'OLDER');
 }
 
-// Checks the evidence of an INCONSISTENT result without tiles, under the log keys of
-// the reader's own policy. A proof that fails shows nothing, because anyone can make
-// one. The evidence is a proof that holds for a root the log did not sign.
-export function verifyInconsistency(evidence, policy) {
-  const admitted = admittedPolicy(policy);
+export function readEvidence(evidence) {
   requireValue(evidence !== null && typeof evidence === 'object' && !utilTypes.isProxy(evidence), 'CHECKPOINT_FOLLOW_EVIDENCE');
   const { storedNote, receivedNote, computedRoot, proof } = evidence;
   requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof) && proof.length <= maxProofHashes, 'CHECKPOINT_FOLLOW_EVIDENCE');
-  const { stored, received } = readPair(storedNote, receivedNote, admitted);
+  return { storedNote, receivedNote, computedRoot, proof };
+}
+
+// A proof that fails shows nothing, because anyone can make one. The evidence is a proof
+// that holds for a root the smaller checkpoint does not have.
+export function requireInconsistency(stored, received, computedRoot, proof) {
   if (needsNoProof(stored, received)) requireValue(computedRoot === null && proof.length === 0, 'CHECKPOINT_FOLLOW_EVIDENCE');
   else {
     const [smaller, larger] = stored.size < received.size ? [stored, received] : [received, stored];
@@ -113,5 +114,14 @@ export function verifyInconsistency(evidence, policy) {
     requireValue(validSubtreeProof({ start: 0n, end: smaller.size, root, proof: hashes }, larger), 'CHECKPOINT_FOLLOW_EVIDENCE');
     requireValue(!root.equals(smaller.root), 'CHECKPOINT_FOLLOW_EVIDENCE');
   }
+}
+
+// Checks the evidence of an INCONSISTENT result without tiles, under the log keys of
+// the reader's own policy.
+export function verifyInconsistency(evidence, policy) {
+  const admitted = admittedPolicy(policy);
+  const { storedNote, receivedNote, computedRoot, proof } = readEvidence(evidence);
+  const { stored, received } = readPair(storedNote, receivedNote, admitted);
+  requireInconsistency(stored, received, computedRoot, proof);
   return { stored, received };
 }

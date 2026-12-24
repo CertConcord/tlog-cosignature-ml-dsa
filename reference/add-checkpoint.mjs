@@ -143,9 +143,9 @@ function admitPreviousKey(name, publicKey, previousKey) {
 
 const lineBytes = (name, signatureLength) => Buffer.byteLength(`\u2014 ${name} \n`) + 4 * Math.ceil((12 + signatureLength) / 3);
 
-// Calls one signer and returns its verified checkpoint cosignature line.
-function cosignatureLine(context, input, { publicKey, sign, keyID, signatureLength, verify: verifySignature }) {
-  const signed = sign(input);
+// Verifies what one signer returned and gives its checkpoint cosignature line. Exported
+// for add-checkpoint-commit.mjs only; not a public entry point.
+export function cosignatureLine(context, signed, { publicKey, keyID, signatureLength, verify: verifySignature }) {
   let signature;
   try {
     requireValue(!utilTypes.isProxy(signed) && Buffer.isBuffer(signed) && utilTypes.isUint8Array(signed) &&
@@ -173,6 +173,11 @@ function cosignatureLine(context, input, { publicKey, sign, keyID, signatureLeng
 // `previousKey: { publicKey, sign }` adds the cosignature of the old key. The
 // response then has both lines or the call fails, and there is one record.
 export function processAddCheckpointBytes(requestBytes, settings) {
+  return withRequestText(requestBytes, settings, processAddCheckpoint, empty);
+}
+
+// Decodes the request octets and runs `next` with the text and the captured settings.
+function withRequestText(requestBytes, settings, next, refuse) {
   const { name, publicKey, at, logKeys, latest, sign, previousKey } = settings ?? {};
   if (typeof logKeys !== 'function' || typeof latest !== 'function' ||
       typeof sign !== 'function' || !Number.isSafeInteger(at) || at <= 0)
@@ -180,7 +185,7 @@ export function processAddCheckpointBytes(requestBytes, settings) {
   if (utilTypes.isProxy(requestBytes) || !utilTypes.isUint8Array(requestBytes))
     throw failure('ADD_CHECKPOINT_REQUEST_BYTES');
   const length = Reflect.apply(nativeByteLength, requestBytes, []);
-  if (length > maxRequestBytes) return empty(400);
+  if (length > maxRequestBytes) return refuse(400);
   let requestText;
   try {
     const backing = Reflect.apply(nativeBuffer, requestBytes, []);
@@ -188,13 +193,32 @@ export function processAddCheckpointBytes(requestBytes, settings) {
     requestText = strictUtf8.decode(new NativeUint8Array(backing, offset, length));
   }
   catch (error) {
-    if (error instanceof TypeError || error instanceof RangeError) return empty(400);
+    if (error instanceof TypeError || error instanceof RangeError) return refuse(400);
     throw error;
   }
-  return processAddCheckpoint(requestText, { name, publicKey, at, logKeys, latest, sign, previousKey });
+  return next(requestText, { name, publicKey, at, logKeys, latest, sign, previousKey });
 }
 
 export function processAddCheckpoint(requestText, settings) {
+  const { answer, candidate } = prepareAddCheckpoint(requestText, settings);
+  if (answer) return answer;
+  const { context, signers, retained, record } = candidate;
+  let body = '';
+  for (const signer of signers) {
+    const { sign, input } = signer;
+    body += cosignatureLine(context, sign(input), signer);
+  }
+  return { status: 200, body, record: { ...record, monitorNote: retained + body } };
+}
+
+// All steps before the first signature: `answer` is a final result without a signature, and
+// `candidate` has the inputs of the signers. Exported for add-checkpoint-commit.mjs only;
+// not a public entry point.
+export const prepareAddCheckpointBytes = (requestBytes, settings) =>
+  withRequestText(requestBytes, settings, prepareAddCheckpoint, status => ({ answer: empty(status) }));
+
+function prepareAddCheckpoint(requestText, settings) {
+  const refuse = status => ({ answer: empty(status) });
   const { name, publicKey, at, logKeys, latest, sign, previousKey } = settings ?? {};
   requireValue(typeof logKeys === 'function' && typeof latest === 'function' && typeof sign === 'function', 'ADD_CHECKPOINT_POLICY');
   // A checkpoint cosignature carries the current time; zero denotes an arbitrary subtree.
@@ -204,19 +228,19 @@ export function processAddCheckpoint(requestText, settings) {
   try {
     request = parseAddCheckpointRequest(requestText);
   } catch (error) {
-    if (typeof error?.code === 'string') return empty(400);
+    if (typeof error?.code === 'string') return refuse(400);
     throw error;
   }
   const { oldSize, proof, checkpoint } = request;
   const keys = logKeys(checkpoint.origin);
-  if (keys === null) return empty(404);
+  if (keys === null) return refuse(404);
   const admittedLogKeys = snapshotLogKeys(keys, 'ADD_CHECKPOINT_POLICY');
   if (admittedLogKeys.some(key => key.algorithm === 'ml-dsa-87'))
     rejectWitnessAsLogKey(admittedLogKeys, admitMlDsa87PublicKey(publicKey), 'ADD_CHECKPOINT_POLICY');
   if (previous) rejectWitnessAsLogKey(admittedLogKeys, previous.publicKey, 'ADD_CHECKPOINT_POLICY');
   const logStatus = logSignatureStatus(checkpoint, admittedLogKeys, { at });
-  if (logStatus.status !== 'verified') return empty(403);
-  if (oldSize > checkpoint.size) return empty(400);
+  if (logStatus.status !== 'verified') return refuse(403);
+  if (oldSize > checkpoint.size) return refuse(400);
   const state = latest(checkpoint.origin);
   const stateSize = state?.size;
   requireValue(state && typeof stateSize === 'bigint' && stateSize >= 0n && stateSize <= 0xffffffffffffffffn,
@@ -226,9 +250,9 @@ export function processAddCheckpoint(requestText, settings) {
   requireValue(typeof stateTimestamp === 'bigint' && stateTimestamp >= 0n && stateTimestamp <= 0xffffffffffffffffn &&
     (stateTimestamp > 0n || stateSize === 0n), 'ADD_CHECKPOINT_POLICY');
   const oldRoot = stateRoot(state, stateSize);
-  if (oldSize !== stateSize) return { status: 409, body: `${stateSize}\n`, contentType: 'text/x.tlog.size' };
-  if (checkpoint.size === 0n && !checkpoint.root.equals(canonicalEmptyRoot)) return empty(422);
-  if (!verifyConsistency(oldSize, checkpoint.size, oldRoot, checkpoint.root, proof)) return empty(422);
+  if (oldSize !== stateSize) return { answer: { status: 409, body: `${stateSize}\n`, contentType: 'text/x.tlog.size' } };
+  if (checkpoint.size === 0n && !checkpoint.root.equals(canonicalEmptyRoot)) return refuse(422);
+  if (!verifyConsistency(oldSize, checkpoint.size, oldRoot, checkpoint.root, proof)) return refuse(422);
 
   const timestamp = BigInt(at);
   // A checkpoint cosignature states the largest tree observed as of its time, so
@@ -243,15 +267,13 @@ export function processAddCheckpoint(requestText, settings) {
   // One witness line always fits the monitor limits; a second one may not.
   if (previous && (logStatus.lines.length + 2 > maxMonitorSignatures ||
       Buffer.byteLength(retained) + lineBytes(name, 4627) + lineBytes(name, previous.signatureLength) > maxMonitorCheckpointBytes))
-    return empty(400);
-  let body = cosignatureLine(context, input,
-    { publicKey: admittedWitnessKey, sign, keyID: witnessKeyID, signatureLength: 4627, verify: verifyCosignature });
+    return refuse(400);
+  const signers = [{ input, publicKey: admittedWitnessKey, sign, keyID: witnessKeyID, signatureLength: 4627, verify: verifyCosignature }];
   // The second signer gets its own copy of the signed bytes.
-  if (previous) body += cosignatureLine(context, subtreeInput(context), previous);
-  const monitorNote = retained + body;
-  return { status: 200, body, record: { origin: checkpoint.origin, previousSize: stateSize,
+  if (previous) signers.push({ ...previous, input: subtreeInput(context) });
+  return { candidate: { context, signers, retained, record: { origin: checkpoint.origin, previousSize: stateSize,
     previousRoot: oldRoot, previousTimestamp: stateTimestamp, size: checkpoint.size,
-    root: Buffer.from(checkpoint.root), timestamp, monitorNote } };
+    root: Buffer.from(checkpoint.root), timestamp } } };
 }
 
 // Path of the tlog-witness monitor checkpoint for an origin, relative to the monitoring prefix.

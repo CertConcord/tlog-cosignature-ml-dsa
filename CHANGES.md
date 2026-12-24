@@ -2,6 +2,19 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: witness state stored before the signature, and witness faults
+
+- `commitThenSign` in `reference/add-checkpoint-commit.mjs` is new; it answers an `add-checkpoint` request and signs only after the new state is stored.
+- If a signer signs and its answer is lost, this function refuses a tree that contradicts the signed one.
+- `sign` can return a promise, for a signer in another process or in hardware.
+- The state is read again after the signature; if a larger size is stored by then, the answer is a 409 with that size and no cosignature.
+- The store needs a third method, `publish`, for the monitor checkpoint; `noteStored` is true only if the store confirms that it took the note.
+- After a signer fault, a 409 can give the size of a checkpoint without a released cosignature; a client that continues from it gets one.
+- `commitAddCheckpoint` is the same and is enough for a signer in the same process.
+- `witnessFaults` in `reference/witness-faults.mjs` is new; it lists the witness keys of a policy that signed two checkpoints, with `INCONSISTENT_TREES` or `SMALLER_LATER` if their two statements cannot both be true.
+- It works offline and without a log signature, and a line that does not verify leaves out that key only.
+- The other functions and the existing vectors are the same.
+
 ## Draft 01 snapshot: witness state stored before the answer
 
 - `reference/add-checkpoint-commit.mjs` is new; `commitAddCheckpoint` answers an `add-checkpoint` request for a witness whose state is in an asynchronous store.

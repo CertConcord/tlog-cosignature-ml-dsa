@@ -45,6 +45,11 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
     const { subtree, signatures, quorumMet } = await collectSubtreeSignatures(note, policy, { start, end, clock, readTile, signal });
     verifySubtreeSignatures(subtree, signatures, policy).quorumMet;
 
+`reference/witness-faults.mjs` names the listed witness keys that signed two checkpoints of one log whose statements cannot both be true: two inconsistent trees, or a smaller size at a later time (draft section 9). It works offline and needs no log signature:
+
+    const { witnesses } = witnessFaults({ storedNote, receivedNote, computedRoot: null, proof: [] }, policy);
+    // Each entry has keyName, keyIDHex, stored, received and faults. For a fork, pass the evidence of compareCheckpoints.
+
 `reference/quorum-intersection.mjs` shows how many witness keys must sign two inconsistent checkpoints before both can pass one policy. Zero means that the log needs none (draft section 7):
 
     const { minKeys, minNames, first, second } = quorumIntersection(policy);
@@ -52,6 +57,10 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
 `reference/add-checkpoint-commit.mjs` answers `add-checkpoint` requests for a witness that keeps its state in a database or another asynchronous store. A cosignature is returned only after the new state is stored (draft section 4):
 
     const { status, body, contentType } = await commitAddCheckpoint(requestBytes, { name, publicKey, logKeys, sign, clock }, store);
+
+If the signer is in another process or in hardware, `commitThenSign` stores the state before it signs, and `sign` can return a promise. It releases no cosignature if a larger size is stored when the signer answers:
+
+    const { status, body, contentType, noteStored } = await commitThenSign(requestBytes, { name, publicKey, logKeys, sign, clock }, store);
 
 `entriesFromTiles` reads log entries from the entry bundles of the same log and returns them only after each has matched its leaf hash in the tree:
 
@@ -93,6 +102,8 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-subtree-collect-vectors.py
     python3 tools/verify-quorum-intersection-vectors.py
     python3 tools/verify-add-checkpoint-commit-vectors.py
+    python3 tools/verify-commit-then-sign-vectors.py
+    python3 tools/verify-witness-faults-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py

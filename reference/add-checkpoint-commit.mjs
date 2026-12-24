@@ -1,8 +1,9 @@
 // Answers add-checkpoint requests of a witness whose state is in an asynchronous store.
 // A 200 is returned only after the store has replaced the record that was compared.
+// commitAddCheckpoint signs before that write and commitThenSign after it.
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
-import { processAddCheckpointBytes } from './add-checkpoint.mjs';
+import { cosignatureLine, prepareAddCheckpointBytes, processAddCheckpointBytes } from './add-checkpoint.mjs';
 import { copyBytes } from './tlog-tiles.mjs';
 
 export const maxCommitAttempts = 16;
@@ -30,7 +31,10 @@ async function readRecord(read, origin) {
 // of `previous`, or if there is none and `previous` is null. It gives true once the record
 // is durable and false if the state is another one. The compare and the write are atomic
 // for all processes that use the witness key.
-export async function commitAddCheckpoint(requestBytes, settings, store) {
+//
+// `exchange` runs a request against one state. Its result has a `record` if a write must
+// come before the answer. The result is returned after that write, or without one.
+async function commitState(requestBytes, settings, store, exchange) {
   const { name, publicKey, logKeys, sign, previousKey, clock, attempts = 4 } = settings ?? {};
   requireValue(typeof clock === 'function' && Number.isInteger(attempts) && attempts >= 1 && attempts <= maxCommitAttempts &&
     typeof store?.read === 'function' && typeof store.replace === 'function', 'ADD_CHECKPOINT_POLICY');
@@ -38,25 +42,70 @@ export async function commitAddCheckpoint(requestBytes, settings, store) {
   // The caller can change its buffer while the store works.
   const bytes = utilTypes.isProxy(requestBytes) ? null : copyBytes(requestBytes, requestBytes?.byteLength);
   requireValue(bytes !== null, 'ADD_CHECKPOINT_REQUEST_BYTES');
-  const exchange = latest => processAddCheckpointBytes(bytes, { name, publicKey, at: clock(), logKeys, latest, sign, previousKey });
+  const run = latest => exchange(bytes, { name, publicKey, at: clock(), logKeys, latest, sign, previousKey });
 
   // This pass ends where the state is needed, so a request without a valid log signature
   // never reaches the store.
   const stateNeeded = new Error('state needed');
   let origin;
-  try { return exchange(value => { origin = value; throw stateNeeded; }); }
+  try { return run(value => { origin = value; throw stateNeeded; }); }
   catch (error) { if (error !== stateNeeded) throw error; }
 
   for (let attempt = 0; attempt < attempts; attempt++) {
     const previous = await readRecord(read, origin);
-    const { record, ...answer } = exchange(() => previous ?? { size: 0n, timestamp: 0n });
-    if (answer.status !== 200) return answer;
-    const { size, root, timestamp, monitorNote } = record;
+    const result = run(() => previous ?? { size: 0n, timestamp: 0n });
+    if (!result.record) return result;
     let replaced;
-    try { replaced = await replace(origin, previous, { origin, size, root, timestamp, monitorNote }); }
+    try { replaced = await replace(origin, previous, result.record); }
     catch { throw failure('ADD_CHECKPOINT_STORE'); }
-    if (replaced === true) return answer;
+    if (replaced === true) return result;
     requireValue(replaced === false, 'ADD_CHECKPOINT_STORE');
   }
   throw failure('ADD_CHECKPOINT_BUSY');
+}
+
+// The store gets its own copy of the root.
+const stateOf = ({ origin, size, root, timestamp }) => ({ origin, size, root: Buffer.from(root), timestamp });
+
+export async function commitAddCheckpoint(requestBytes, settings, store) {
+  const { answer } = await commitState(requestBytes, settings, store, (bytes, options) => {
+    const { record, ...answer } = processAddCheckpointBytes(bytes, options);
+    return { answer, record: record && { ...stateOf(record), monitorNote: record.monitorNote } };
+  });
+  return answer;
+}
+
+// Signs only a state that is stored, so every signature that a signer makes is covered by
+// the store, also one whose answer is lost. `sign` can return a promise and is called once
+// for each key after the write. The state is read again after the last signature, and the
+// cosignature is not released if a larger size is stored then. The record for `replace` has
+// no `monitorNote`; the note goes to `store.publish(origin, record, monitorNote)`, which
+// writes it unless the log has a note of a larger size or a later time. A 200 has
+// `noteStored`, true if publish gave true.
+export async function commitThenSign(requestBytes, settings, store) {
+  requireValue(typeof store?.publish === 'function' && typeof store.read === 'function', 'ADD_CHECKPOINT_POLICY');
+  const publish = store.publish.bind(store), read = store.read.bind(store);
+  const { answer, candidate } = await commitState(requestBytes, settings, store, (bytes, options) => {
+    const prepared = prepareAddCheckpointBytes(bytes, options);
+    return prepared.answer ? prepared : { ...prepared, record: stateOf(prepared.candidate.record) };
+  });
+  if (answer) return answer;
+  const { context, signers, retained, record } = candidate;
+  let body = '';
+  for (const signer of signers) {
+    const { sign, input } = signer;
+    let signed;
+    try { signed = await sign(input); } catch { throw failure('ADD_CHECKPOINT_SIGNER'); }
+    body += cosignatureLine(context, signed, signer);
+  }
+  // Another request can have stored and released a larger size while the signers worked. A
+  // state that does not cover the written one is a fault of the store.
+  const latest = await readRecord(read, record.origin);
+  requireValue(latest !== null && latest.size >= record.size && latest.timestamp >= record.timestamp, 'ADD_CHECKPOINT_STORE');
+  if (latest.size > record.size) return { status: 409, body: `${latest.size}\n`, contentType: 'text/x.tlog.size' };
+  requireValue(latest.root.equals(record.root), 'ADD_CHECKPOINT_STORE');
+  // The stored state covers the signatures, so a fault of the note does not hold them back.
+  let noteStored = false;
+  try { noteStored = await publish(record.origin, stateOf(record), retained + body) === true; } catch { /* reported by noteStored */ }
+  return { status: 200, body, noteStored };
 }

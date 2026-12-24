@@ -199,54 +199,54 @@ def text(answer):
     return answer.get('code') or str(answer['status']) + ('_' + answer['body'].strip() if answer['status'] == 409 else '')
 
 
-assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 50
-for case in vector['cases']:
-    run = Witness(case)
-    for step in case['steps']:
-        name, *rest = step.split(' ')
-        if name == 'time':
-            run.now = int(rest[0])
-        else:
-            run.step(name, *rest)
-    answers = {name: call['answer'] for name, call in run.calls.items()}
-    assert answers == case['answers'], (case['id'], answers)
-    assert case['expected'] == '_AND_'.join(map(text, answers.values())), case['id']
-    assert {name: call['signed'] for name, call in run.calls.items()} == case['signerCalls'], case['id']
-    assert [{'origin': origin, 'size': str(record['size']), 'rootHex': record['rootHex'], 'timestamp': str(record['timestamp']), 'monitorNoteSha256': note_hash(record, call)}
-            for origin, record, call in run.history] == case['history'], case['id']
-    assert not run.broken(), (case['id'], run.broken())
-
-
-# Random orders of the store calls of up to four requests of one log, with faults.
+# The requests of the random orders.
 POOL = ['5-n5', '5-n7', '5-n13', '5-n13-other', '5-n20', '7-n13', '13-n13']
 
+if __name__ == '__main__':
+    assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 50
+    for case in vector['cases']:
+        run = Witness(case)
+        for step in case['steps']:
+            name, *rest = step.split(' ')
+            if name == 'time':
+                run.now = int(rest[0])
+            else:
+                run.step(name, *rest)
+        answers = {name: call['answer'] for name, call in run.calls.items()}
+        assert answers == case['answers'], (case['id'], answers)
+        assert case['expected'] == '_AND_'.join(map(text, answers.values())), case['id']
+        assert {name: call['signed'] for name, call in run.calls.items()} == case['signerCalls'], case['id']
+        assert [{'origin': origin, 'size': str(record['size']), 'rootHex': record['rootHex'], 'timestamp': str(record['timestamp']), 'monitorNoteSha256': note_hash(record, call)}
+                for origin, record, call in run.history] == case['history'], case['id']
+        assert not run.broken(), (case['id'], run.broken())
 
-def random_run(source, rule):
-    item = {'initial': [['n5', at - 60]], 'requests': {name: {'request': source.choice(POOL), 'attempts': source.randint(1, 4)} for name in 'abcd'[:source.randint(2, 4)]}}
-    run = Witness(item, rule)
-    while waiting := [name for name, call in run.calls.items() if call['answer'] is None]:
-        if source.random() < 0.3:
-            run.now += 1
-        name = source.choice(waiting)
-        kind = run.calls[name]['next']
-        faults = ['throw', 'old'] if kind == 'read' else ['throw', 'write-then-throw']
-        run.step(name, kind, source.choice(faults) if source.random() < 0.2 else None)
-    return run
+    # Random orders of the store calls of up to four requests of one log, with faults.
 
+    def random_run(source, rule):
+        item = {'initial': [['n5', at - 60]], 'requests': {name: {'request': source.choice(POOL), 'attempts': source.randint(1, 4)} for name in 'abcd'[:source.randint(2, 4)]}}
+        run = Witness(item, rule)
+        while waiting := [name for name, call in run.calls.items() if call['answer'] is None]:
+            if source.random() < 0.3:
+                run.now += 1
+            name = source.choice(waiting)
+            kind = run.calls[name]['next']
+            faults = ['throw', 'old'] if kind == 'read' else ['throw', 'write-then-throw']
+            run.step(name, kind, source.choice(faults) if source.random() < 0.2 else None)
+        return run
 
-RUNS, broken = 5000, {}
-for rule in (None, 'no compare', 'answer first', 'compare the size only', 'error is success'):
-    source, broken[rule] = random.Random(20261223), {}
-    released = 0
-    for _ in range(RUNS):
-        run = random_run(source, rule)
-        released += len(run.released)
-        for kind in run.broken():
-            broken[rule][kind] = broken[rule].get(kind, 0) + 1
-    assert released > 4000, rule
-assert broken[None] == {}, broken[None]
-assert {'fork', 'size', 'unrecorded'} <= broken['no compare'].keys() and {'fork', 'size', 'unrecorded'} <= broken['answer first'].keys()
-# Equal sizes hide only the time of a refresh, because an equal size has an equal root here.
-assert broken['compare the size only'].keys() == {'time'} and 'unrecorded' in broken['error is success']
-print(f"add-checkpoint commit vectors verified: {len(vector['cases'])} cases, {len(vector['lines'])} witness lines; {RUNS} random orders keep the property;",
-      '; '.join(f'{rule}: {sum(kinds.values())} faults' for rule, kinds in broken.items() if rule))
+    RUNS, broken = 5000, {}
+    for rule in (None, 'no compare', 'answer first', 'compare the size only', 'error is success'):
+        source, broken[rule] = random.Random(20261223), {}
+        released = 0
+        for _ in range(RUNS):
+            run = random_run(source, rule)
+            released += len(run.released)
+            for kind in run.broken():
+                broken[rule][kind] = broken[rule].get(kind, 0) + 1
+        assert released > 4000, rule
+    assert broken[None] == {}, broken[None]
+    assert {'fork', 'size', 'unrecorded'} <= broken['no compare'].keys() and {'fork', 'size', 'unrecorded'} <= broken['answer first'].keys()
+    # Equal sizes hide only the time of a refresh, because an equal size has an equal root here.
+    assert broken['compare the size only'].keys() == {'time'} and 'unrecorded' in broken['error is success']
+    print(f"add-checkpoint commit vectors verified: {len(vector['cases'])} cases, {len(vector['lines'])} witness lines; {RUNS} random orders keep the property;",
+          '; '.join(f'{rule}: {sum(kinds.values())} faults' for rule, kinds in broken.items() if rule))

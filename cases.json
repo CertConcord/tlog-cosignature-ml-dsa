@@ -9951,6 +9951,486 @@
       "id": "add-checkpoint-commit-clock-moves-back-between-attempts",
       "expected": "200_AND_ADD_CHECKPOINT_CLOCK",
       "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "commit-then-sign-growth",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-first-record",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-first-record-is-the-empty-tree",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-refresh",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-time-is-chosen-before-the-write",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-changed-log-signature",
+      "expected": "403",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-no-old-line",
+      "expected": "400",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-changed-proof",
+      "expected": "422",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-other-old-size",
+      "expected": "409_5",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-clock-behind-the-record",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-inconsistent-trees",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-sizes",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-same-request-twice",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-attempts-used-up",
+      "expected": "200_AND_ADD_CHECKPOINT_BUSY",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-answer-lost-then-another-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-refresh-of-a-tree-without-a-released-signature",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-first-record-and-the-signer-fails",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_409_5_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signature-is-short",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signature-is-a-string",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signature-of-another-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-does-not-answer",
+      "expected": "WAITING_sign_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-answers-after-a-larger-tree",
+      "expected": "409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-answers-after-a-refresh",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-larger-tree-without-a-released-signature",
+      "expected": "409_13_AND_ADD_CHECKPOINT_SIGNER",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-read-after-the-signature-fails",
+      "expected": "ADD_CHECKPOINT_STORE_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-earlier-note-after-the-later-signer-fails",
+      "expected": "200_AND_ADD_CHECKPOINT_SIGNER",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-notes-in-order",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-smaller-note-comes-last",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-refresh-note-comes-before-the-earlier-one",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-notes-of-two-logs",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-publish-fails",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-publish-returns-one",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-and-a-larger-tree-before-the-old-one",
+      "expected": "409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-the-old-one-fails",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-the-new-one-fails",
+      "expected": "ADD_CHECKPOINT_SIGNER",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-lose-the-comparison",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-read-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-replace-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-replace-writes-and-fails",
+      "expected": "ADD_CHECKPOINT_STORE_AND_409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "witness-faults-fork-with-one-common-key",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-without-a-common-key",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-with-two-common-keys-in-policy-order",
+      "expected": "w1:INCONSISTENT_TREES w3:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-in-one-second",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-at-a-tile-boundary",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-two-roots-for-one-size",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-empty-tree-with-another-root",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-empty-tree-with-another-root-signed-twice",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-without-a-proof",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-one-second-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-notes-exchanged",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-empty-tree-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-two-sizes-in-one-second",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-larger-size-later",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-larger-size-after-the-empty-tree",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-from-another-key",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-only-one-key-goes-back",
+      "expected": "w1:SMALLER_LATER w2:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-without-a-proof-smaller-size-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-in-the-future",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-with-an-extension-line",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-both-faults",
+      "expected": "w1:INCONSISTENT_TREES+SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-both-faults-notes-exchanged",
+      "expected": "w1:INCONSISTENT_TREES+SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-both-faults-for-one-of-two-keys",
+      "expected": "w1:INCONSISTENT_TREES+SMALLER_LATER w2:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-refresh",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-refresh-notes-exchanged",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-same-bytes",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-is-of-other-checkpoints",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-is-of-another-larger-tree",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-is-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-computed-root-is-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-without-a-computed-root",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-computed-root-without-a-proof",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-shows-one-tree",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-shows-one-tree-smaller-size-later",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-for-one-size",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-for-a-refresh",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-damaged-line-of-one-key",
+      "expected": "w2:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-damaged-line-of-the-only-key",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-line-with-time-zero",
+      "expected": "w2:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-line-of-another-checkpoint",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-no-log-line",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-damaged-log-line",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-key-is-not-listed",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-old-and-new-key-of-one-name",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-old-and-new-key-each-sign-both",
+      "expected": "w1:SMALLER_LATER w1-new:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-key-outside-the-quorum",
+      "expected": "w4:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-quorum-none",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-checkpoints-of-two-logs",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-log-is-not-in-the-policy",
+      "expected": "WITNESS_FAULTS_ORIGIN",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-on-both-sides",
+      "expected": "d:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-on-one-side",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-in-the-future",
+      "expected": "d:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-line-damaged",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-line-short",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-line-with-time-zero",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
     }
   ]
 }

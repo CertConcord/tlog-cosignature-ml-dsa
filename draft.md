@@ -221,7 +221,7 @@ The exported `verifyConsistency` helper returns `false` when the old root, new r
 
 ### Storing the new state before the answer
 
-The pinned `tlog-witness` text requires a witness to persist the new checkpoint before it responds, and to compare the old size and persist the new checkpoint atomically. Without this, two requests that arrive together can both get a cosignature. The witness then goes back to a smaller tree, or signs two trees that contradict each other. The answers alone do not show the fault.
+The pinned `tlog-witness` text requires a witness to persist the new checkpoint before it responds, and to compare the old size and persist the new checkpoint atomically. Without this, two requests that arrive together can both get a cosignature. The witness then goes back to a smaller tree, or signs two trees that contradict each other. One answer alone does not show the fault. If someone has both cosigned checkpoints, `witnessFaults` (section 9) can show it.
 
 `commitAddCheckpoint(requestBytes, settings, store)` does these steps around `processAddCheckpointBytes` for a store that answers asynchronously. It returns `{ status, body }`, with `contentType` for a 409. The caller supplies two methods:
 
@@ -250,9 +250,35 @@ The store must meet these conditions:
 - A method that can hang ends its own call with an error. The function sets no time limit.
 - A monitor checkpoint is served from the stored record only.
 
-The witness signs before the write, as in `processAddCheckpoint`. The signature of a request that loses the comparison, or whose write fails, is in no answer and no error. The store receives it in `record` and must discard it with a refused write. A signer that keeps its own list of signatures can therefore have one that no client received, also for a tree that contradicts the stored one. While the witness changes its key (section 5), both lines are made before the write, and both are returned or neither.
+The witness signs before the write, as in `processAddCheckpoint`. The signature of a request that loses the comparison, or whose write fails, is in no answer and no error. The store receives it in `record` and must discard it with a refused write. A signer that keeps its own list of signatures can therefore have one that no client received, also for a tree that contradicts the stored one; `commitThenSign` below avoids this. While the witness changes its key (section 5), both lines are made before the write, and both are returned or neither.
 
 The commit vectors contain 50 cases with a fixed order of the store calls. They cover each status, two and three requests at the same time, two inconsistent trees, equal requests, two logs, a changing clock, faults of the store and the limit of attempts. Node replays each order and checks the answers, the signer calls and the writes. Python derives the same results with its own model. It also runs 5,000 random orders with faults and checks that all released signatures are of consistent trees and that the stored size and time never decrease. The new signatures are ML-DSA-87.
+
+### Storing the new state before the signature
+
+A signer in another process or in hardware can sign and lose its answer. With `commitAddCheckpoint` the state is then still the old one. If a tree that contradicts the signed one comes next, the witness signs it as well and returns a 200. The pinned `tlog-cosignature` text requires that all trees of one log that a cosigner signs are consistent with each other. It has no exception for a signature that no client received.
+
+`commitThenSign(requestBytes, settings, store)` stores the new state first and signs after it. A witness whose signer is outside the process, or keeps its own list of signatures, uses this function. `commitAddCheckpoint` is enough for a signer in the same process, and its store needs one method less. The settings, the statuses, `attempts` and the conditions for `read` and `replace` are the same, with these differences:
+
+- `sign` can return a promise. It is called once for each key after `replace` returned true, and it is never called for a write that was refused or failed.
+- The timestamp is chosen before the write, so the stored record and the signature have the same one.
+- The record that `replace` gets has no `monitorNote`, because there is no signature yet. The store must keep the note that it has.
+- `read` is called again after the signatures are verified. If the stored size is then larger than the signed one, the answer is a 409 with the stored size, and no cosignature is released.
+- `publish(origin, record, monitorNote)` is called after that read. It must give true only if it stored the note.
+
+The second `read` must give the new state or a later one. A `read` that fails, or gives no record, a smaller size, an earlier time or another root of the same size, gives `ADD_CHECKPOINT_STORE` and no cosignature. A later record of the same tree, as after a refresh, does not hold the cosignature back.
+
+The function does not check how the store orders the notes. `publish` must store the note unless the log already has a note of a larger size or a later time. It must compare with the stored note and not with the state, because a later request can move the state and get no signature. The note of the earlier request must then still be stored.
+
+A 200 also has `noteStored`. It is false if `publish` failed or did not return true. The cosignature is returned in this case too, because the stored state covers it, and `tlog-witness` lets a witness delay its monitor checkpoint. A server can report a store that never takes a note.
+
+A signer that fails gives `ADD_CHECKPOINT_SIGNER`, and a signature that does not verify gives `ADD_CHECKPOINT_SIGNER_SIGNATURE`. The stored state stays at the new checkpoint. It is then the latest checkpoint that the witness committed to sign, and a 409 gives its size, although no client has a cosignature for it yet. A client that continues from this size with the same tree gets the cosignature. A tree that contradicts it is refused. While the witness changes its key, no line is returned without the other.
+
+The `tlog-cosignature` text also requires that a cosigner which has generated a checkpoint cosignature of one size generates no smaller one for that log later. The function releases no cosignature of a smaller size than the stored state at the second `read`. It does not order the signers, so a slow signer can still make a signature that is not released, after another request got one of a larger size. A caller whose signer must not make such a signature must finish one request for a log before it starts the next, across all processes that use the key.
+
+The function sets no time limit. A signer that does not answer holds its own request only. Until the first note of a log is stored, `processMonitorCheckpoint` answers 404 if its `lookup` gives null.
+
+The commit-then-sign vectors contain 40 cases with a fixed order of the store and signer calls. They cover a lost signer answer followed by another tree, wrong signatures, a state that grows while a signer works, two keys, notes that arrive in another order and faults of the store. The requests come from the commit vectors. Node replays each order. Python derives the same results with its own model and runs 5,000 random orders with faults. It checks that all signatures made are of consistent trees, that the stored state covers each one when it is made, that no cosignature is released after a read that gives a larger size, and that the stored note never goes back. The new signatures are ML-DSA-87.
 
 ## 5. Downgrade and transition
 
@@ -382,7 +408,7 @@ A log that signs two inconsistent checkpoints needs at least `minKeys` of the li
 | Three of four | 2 |
 | All of three | 3 |
 
-The function gives numbers and no verdict. They have these limits:
+The function gives numbers and no verdict. For a fork that was found, `witnessFaults` (section 9) names the keys. The numbers have these limits:
 
 - They apply to readers that use the same policy. Two readers with different policies can accept checkpoints that have no witness in common.
 - They do not say that the witnesses are independent. One operator can have several keys, also under different names, and the policy file does not show it.
@@ -595,6 +621,31 @@ Anything else fails as `CHECKPOINT_FOLLOW_EVIDENCE`. A proof that does not hold 
 The two functions open no connection, store nothing and send no report.
 
 The checkpoint-follow vectors contain 49 comparisons and 38 evidence checks. The trees have 0 to 70,000 records, or 2^63+1 equal entries. The forks include damaged, old and missing witness lines, log timestamps in the future, a changed witness list, two log keys and a line of another listed log. Python rebuilds the trees, derives every result, tile read and proof, and checks the evidence from its own fields. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.
+
+### Witness keys that signed both checkpoints
+
+A checkpoint cosignature makes two statements in the pinned `tlog-cosignature` text: the tree is consistent with all other views of the log that the cosigner observed, and at the signed time it is the largest consistent tree that the cosigner observed. Two cosignatures of one key can therefore contradict each other. `verifyInconsistency` does not look at witness lines. A checkpoint of a smaller size with a later time gives `OLDER`, and both checkpoints can satisfy the policy.
+
+`witnessFaults(evidence, policy)` lists the witness keys of the policy that have a valid line in both notes, in the order of the policy. `evidence` has the form that `verifyInconsistency` takes. Each entry has the policy name, key name, key ID and algorithm, the size, root and signed time of each side, and `faults`:
+
+| Fault | Meaning |
+|---|---|
+| `INCONSISTENT_TREES` | The evidence shows that no tree has both checkpoints, and the key signed both. |
+| `SMALLER_LATER` | The line with the later time has the smaller size. |
+
+One key can have both. An entry with no fault means only that these two lines do not show one.
+
+- If two sizes differ and there is no proof, `computedRoot` is null and `proof` is empty. Then only the times are compared, and a fork is not reported. A proof that is given must hold as in `verifyInconsistency`. Otherwise the call fails as `CHECKPOINT_FOLLOW_EVIDENCE` and names no key.
+- Equal times with different sizes are not `SMALLER_LATER`, because the times have whole seconds. Two lines for one size and root have no fault, whatever their times are. This includes an empty tree with a wrong root that one key signed twice.
+- A line of a listed key that does not verify, or has the time zero, leaves out that key only. `verifyCheckpointPolicy` refuses a checkpoint with such a line; here a damaged line must not hide the other keys. A line with a time in the future counts, because the statement is signed.
+- The keys of one name are not joined, since the function cannot know whether a new key continued the state of the old one (section 5). A witness that changes its key and then signs a smaller tree with the new one is therefore not named.
+- A listed key counts also if the quorum cannot reach it.
+
+A log signature is not required, because the line of a witness covers the origin, size and root. Without one the result says nothing about the log. The origin must be the same in both notes, or the call fails as `CHECKPOINT_FOLLOW_ORIGIN`, and it must be the name of a log in the policy, or the error is `WITNESS_FAULTS_ORIGIN`.
+
+A fault is a property of two signed statements of a key. It does not show who used the key or why. `SMALLER_LATER` is also the result if the clock of the witness was set back between a smaller and a larger tree. If a fork passes one policy on both sides, at least `minKeys` keys (section 7) have `INCONSISTENT_TREES`.
+
+The witness-faults vectors contain 56 pairs. They cover both faults alone and together, exchanged notes, proofs of other checkpoints, damaged lines, two keys of one name, keys outside the quorum and ML-DSA-44 lines. Python verifies the lines and proofs and derives each entry from its own fields. It also compares 20,000 random policies with the bound of section 7. New signatures are ML-DSA-87; the ML-DSA-44 lines come from an earlier vector.
 
 ### Comparing the checkpoints that witnesses serve
 
