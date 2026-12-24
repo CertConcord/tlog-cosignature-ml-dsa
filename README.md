@@ -49,6 +49,10 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
 
     const { minKeys, minNames, first, second } = quorumIntersection(policy);
 
+`reference/add-checkpoint-commit.mjs` answers `add-checkpoint` requests for a witness that keeps its state in a database or another asynchronous store. A cosignature is returned only after the new state is stored (draft section 4):
+
+    const { status, body, contentType } = await commitAddCheckpoint(requestBytes, { name, publicKey, logKeys, sign, clock }, store);
+
 `entriesFromTiles` reads log entries from the entry bundles of the same log and returns them only after each has matched its leaf hash in the tree:
 
     const { tiles, bundles } = requiredEntryFiles(size, start, end);
@@ -88,6 +92,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-witness-views-vectors.py
     python3 tools/verify-subtree-collect-vectors.py
     python3 tools/verify-quorum-intersection-vectors.py
+    python3 tools/verify-add-checkpoint-commit-vectors.py
     python3 tools/verify-add-state-snapshot-vectors.py
     python3 tools/verify-add-state-domain-vectors.py
     python3 tools/verify-add-state-root-vectors.py

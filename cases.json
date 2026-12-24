@@ -9701,6 +9701,256 @@
       "id": "quorum-intersection-fork-fails-a-majority-without-a-common-witness",
       "expected": "MET_AND_TLOG_POLICY_QUORUM_NOT_MET",
       "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "add-checkpoint-commit-growth",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-record",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-record-is-the-empty-tree",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-growth-from-the-empty-tree",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-refresh",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-time-is-read-after-the-record",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-no-old-line",
+      "expected": "400",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-unknown-log",
+      "expected": "404",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-changed-log-signature",
+      "expected": "403",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-old-size-above-the-checkpoint",
+      "expected": "400",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-other-old-size",
+      "expected": "409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-old-size-without-a-record",
+      "expected": "409_0",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-changed-proof",
+      "expected": "422",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-sizes-larger-first",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-sizes-smaller-first",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-client-continues-after-the-conflict",
+      "expected": "200_AND_409_7_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-inconsistent-trees",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-inconsistent-trees-other-first",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-requests-one-after-the-other",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-same-growth-twice",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-same-first-request-twice",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-first-requests",
+      "expected": "200_AND_409_5",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-empty-tree-twice",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-refreshes",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-refresh-with-an-earlier-time-comes-second",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-refresh-then-growth",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-three-requests-the-middle-one-first",
+      "expected": "409_13_AND_200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-logs",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-record-of-another-log",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-keys",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-keys-lose-the-comparison",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-keys-store-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-returns-no-value",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-writes-and-returns-one",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-writes-and-fails-then-the-client-repeats",
+      "expected": "ADD_CHECKPOINT_STORE_AND_409_13_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-writes-and-fails-then-another-tree",
+      "expected": "ADD_CHECKPOINT_STORE_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-second-read-fails",
+      "expected": "200_AND_ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-other-origin",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-short-root",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-number-size",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-zero-time",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-zero-size-other-root",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-no-value",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-old-record-four-times",
+      "expected": "200_AND_ADD_CHECKPOINT_BUSY",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-one-attempt",
+      "expected": "200_AND_ADD_CHECKPOINT_BUSY",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-fourth-attempt-succeeds",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-clock-behind-the-record",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-clock-moves-back-between-attempts",
+      "expected": "200_AND_ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/add-checkpoint-commit.json"
     }
   ]
 }

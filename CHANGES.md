@@ -2,6 +2,16 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: witness state stored before the answer
+
+- `reference/add-checkpoint-commit.mjs` is new; `commitAddCheckpoint` answers an `add-checkpoint` request for a witness whose state is in an asynchronous store.
+- A 200 is returned only after the store has compared the old record and made the new one durable.
+- A request that loses to another one is processed again with the new state, four times by default, and then fails with `ADD_CHECKPOINT_BUSY`.
+- A fault of the store or a wrong record gives `ADD_CHECKPOINT_STORE` and never a cosignature.
+- The caller supplies the store; its compare and write must be atomic and durable for all processes that use the witness key.
+- The witness still signs before the write, so a signer can have made a signature that no client received.
+- The existing functions and vectors are the same.
+
 ## Draft 01 snapshot: intersection of two quorums of a policy
 
 - `reference/quorum-intersection.mjs` is new; `quorumIntersection` gives the least number of listed witness keys that must sign both of two inconsistent checkpoints before both can pass one `tlog-policy` file.

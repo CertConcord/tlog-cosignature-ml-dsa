@@ -77,6 +77,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-witness-views-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-collect-vectors.py
       - run: .venv-cross/bin/python tools/verify-quorum-intersection-vectors.py
+      - run: .venv-cross/bin/python tools/verify-add-checkpoint-commit-vectors.py
       - run: .venv-cross/bin/python tools/verify-combined-capacity-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-signature-count-vectors.py
       - run: .venv-cross/bin/python tools/verify-mixed-parameter-set-vectors.py

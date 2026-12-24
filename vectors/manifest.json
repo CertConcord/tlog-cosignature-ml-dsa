@@ -96,6 +96,7 @@
     "vectors/checkpoint-follow.json": "5d240f244f8cea1becd864693bb785808d3514962318c19b2a50b622b474f2eb",
     "vectors/witness-views.json": "febe1d00655548881470c143cccd8040c5e760d03bc22dc3802f88c051c58bca",
     "vectors/subtree-collect.json": "60f414b07cab206b248559f568e1a7cc6212a1bb5f91f99088d6d4a3e4a192a6",
-    "vectors/quorum-intersection.json": "b8582421d22dd207032a35013867fbbddacdec7f4ec8cfea1048964ba0d961d1"
+    "vectors/quorum-intersection.json": "b8582421d22dd207032a35013867fbbddacdec7f4ec8cfea1048964ba0d961d1",
+    "vectors/add-checkpoint-commit.json": "38a1603a83c5124f0f3811d4c02c4fd009dff8e0e00c356841761c37c97173fc"
   }
 }
