@@ -66,16 +66,35 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-extension-log-line-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-timestamp-order-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-policy-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-policy-mldsa87-log-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-policy-octets-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-proof-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-tiles-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-entries-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tile-client-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-append-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-removable-files-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-previous-key-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-repeat-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-record-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-late-signature-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-removed-file-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-publish-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-restore-vectors.py
+      - run: .venv-cross/bin/python tools/verify-witness-restore-vectors.py
       - run: .venv-cross/bin/python tools/verify-role-identifiers-vectors.py
       - run: .venv-cross/bin/python tools/verify-key-rotation-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-key-overlap-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-vectors.py
+      - run: .venv-cross/bin/python tools/verify-witness-collect-overlap-vectors.py
+      - run: .venv-cross/bin/python tools/verify-witness-collect-keep-lines-vectors.py
+      - run: .venv-cross/bin/python tools/verify-witness-collect-clock-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-follow-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-views-vectors.py
+      - run: .venv-cross/bin/python tools/verify-time-limits-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-collect-vectors.py
+      - run: .venv-cross/bin/python tools/verify-subtree-previous-key-vectors.py
       - run: .venv-cross/bin/python tools/verify-quorum-intersection-vectors.py
       - run: .venv-cross/bin/python tools/verify-add-checkpoint-commit-vectors.py
       - run: .venv-cross/bin/python tools/verify-commit-then-sign-vectors.py

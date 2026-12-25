@@ -69,6 +69,23 @@ for name, line in vector['lines'].items():
     assert ml_dsa_valid(key, line['checkpoint'], payload) != line.get('damaged', False), name
 
 
+def subproof(m, leaves, known=True):
+    """SUBPROOF of RFC 6962, section 2.1.2."""
+    if m == len(leaves):
+        return [] if known else [merkle(leaves)]
+    k = 1 << (len(leaves) - 1).bit_length() - 1
+    if m <= k:
+        return subproof(m, leaves[:k], known) + [merkle(leaves[k:])]
+    return subproof(m - k, leaves[k:], False) + [merkle(leaves[:k])]
+
+
+def merkle(leaves):
+    if len(leaves) == 1:
+        return leaves[0]
+    k = 1 << (len(leaves) - 1).bit_length() - 1
+    return sha(b'\1' + merkle(leaves[:k]) + merkle(leaves[k:]))
+
+
 def line_result(key, lines, checkpoint, now, accept_bad):
     """The line of one key in a response, or the code that refuses it."""
     found = [line for line in lines if split(line)[:2] == key[:2]]
@@ -86,7 +103,7 @@ def line_result(key, lines, checkpoint, now, accept_bad):
 
 
 def derive(case, group_by_name=False, start_time=False, whole_response=False, arrival_order=False, accept_bad=False,
-           accept_listed=False, no_space_limit=False, trust_size=False):
+           accept_listed=False, no_space_limit=False, trust_size=False, change=None):
     origin, size, tree = checkpoints[case['checkpoint']]
     body = f'{origin}\n{size}\n{b64(tree)}\n'
     fill = case.get('fill', {'count': 0})
@@ -105,7 +122,8 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
     requests, tile_reads = {server: [] for server in case['replies']}, []
     refused = lambda code: {'expected': code, 'requests': requests, 'tileReads': tile_reads}
     identities = {split(row)[:2] for row in rows}
-    if not accept_listed and identities & {key[:2] for key in witnesses.values()}:
+    keep = case.get('keepLines', False)
+    if not accept_listed and not keep and identities & {key[:2] for key in witnesses.values()}:
         return refused('WITNESS_COLLECT_LISTED_LINE')
     try:
         shared.check_note(note, policy, {'at': start, 'maxFutureSkew': skew})
@@ -113,12 +131,20 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
         return refused(str(error))
     signed = [row for log in logs for row in rows if split(row)[:2] == log[:2]]
 
+    # The lines of listed witnesses in the note, and those of them that are not asked again.
+    present = {name: row for name, key in witnesses.items() for row in rows if keep and split(row)[:2] == key[:2]}
+    kept = {name for name, row in present.items() if int.from_bytes(split(row)[2][:8], 'big') <= start + skew or change == 'a future line is kept'}
+    if change == 'every witness is asked':
+        kept = set()
     groups, reports = {}, {name: {'name': name.decode('latin-1')} for name in witnesses}
     for line in lines:
         words = line.split()
         if words[0] != 'witness':
             continue
         name = words[1].encode('latin-1')
+        if name in kept:
+            reports[name]['result'] = 'KEPT'
+            continue
         if len(words) == 3:
             reports[name]['result'] = 'WITNESS_NO_URL'
             continue
@@ -158,25 +184,27 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
             kind, value = 'error', {'result': 'WITNESS_ABORTED'}
         else:
             kind, value = ask(0, [])
-        if kind == 'conflict':
-            recorded = value
-            if recorded == 0:
-                kind, value = 'error', {'result': 'WITNESS_SIZE_ZERO', 'latestSize': '0'}
-            elif recorded > size and not trust_size:
-                kind, value = 'error', {'result': 'WITNESS_AHEAD', 'latestSize': str(recorded)}
-            else:
-                proof, problem = [], None
-                if recorded < size:
-                    if 'tile/0/000.p/2' not in tile_reads:
-                        tile_reads.append('tile/0/000.p/2')
-                    problem = {'fails': 'WITNESS_TILE', 'open': 'WITNESS_ABORTED', 'other': 'TLOG_TILES_ROOT'}.get(case.get('tile'))
-                    proof = [leaf[1]]
+        old, limit = 0, 2 if change == 'two requests' else case.get('attempts', 4)
+        while kind == 'conflict':
+            recorded, asked = value, len(requests[server])
+            fault = ('WITNESS_SIZE_ZERO' if asked == 1 and recorded == 0
+                     else 'WITNESS_AHEAD' if recorded > size and not trust_size
+                     else 'WITNESS_CONFLICT' if asked == limit or recorded <= old and change != 'a size that does not grow is asked again' else None)
+            if fault:
+                kind, value = 'error', {'result': fault, 'latestSize': str(recorded)}
+                break
+            if old == 0 or change != 'the first reported size is kept':
+                old = recorded
+            proof, tile = [], f'tile/0/000.p/{size}'
+            if 0 < old < size:
+                if tile not in tile_reads:
+                    tile_reads.append(tile)
+                problem = {'fails': 'WITNESS_TILE', 'open': 'WITNESS_ABORTED', 'other': 'TLOG_TILES_ROOT'}.get(case.get('tile'))
                 if problem:
                     kind, value = 'error', {'result': problem}
-                else:
-                    kind, value = ask(recorded, proof)
-                    if kind == 'conflict':
-                        kind, value = 'error', {'result': 'WITNESS_CONFLICT', 'latestSize': str(value)}
+                    break
+                proof = subproof(old, leaf[:size])
+            kind, value = ask(old, proof)
         if kind == 'error':
             for name in members:
                 reports[name].update(value)
@@ -196,10 +224,16 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
     count, length = len(rows), len(note.encode())
     for name in order:
         line = received[name][0]
+        if name in present and change != 'a new line is always appended':
+            rows[rows.index(present[name])] = line
+            note = f"{body}\n{''.join(rows)}"
+            reports[name]['result'] = 'ADDED'
+            continue
         if not no_space_limit and (count == 64 or length + len(line.encode()) > 1048576):
             reports[name]['result'] = 'WITNESS_NO_SPACE'
             continue
-        note, count, length = note + line, count + 1, length + len(line.encode())
+        rows.append(line)
+        note, count, length = f"{body}\n{''.join(rows)}", count + 1, length + len(line.encode())
         reports[name]['result'] = 'ADDED'
     try:
         code, counted, _, _ = shared.check_note(note, policy, {'at': later, 'maxFutureSkew': skew})
@@ -213,22 +247,23 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
 FIELDS = ('expected', 'requests', 'tileReads', 'noteSha256', 'counted', 'witnesses')
 stored_result = lambda case: {field: case[field] for field in FIELDS if field in case}
 short = lambda case: case['id'].removeprefix('witness-collect-')
-assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 44
-for case in vector['cases']:
-    outcome = derive(case)
-    assert outcome == stored_result(case), (case['id'], outcome, stored_result(case))
+if __name__ == '__main__':
+    assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 44
+    for case in vector['cases']:
+        outcome = derive(case)
+        assert outcome == stored_result(case), (case['id'], outcome, stored_result(case))
 
-changed = lambda **rule: {short(case) for case in vector['cases'] if derive(case, **rule) != stored_result(case)}
-controls = {
-    'one request for each key name': (changed(group_by_name=True), {'two-names-at-one-url', 'two-spellings-of-one-url', 'damaged-line-beside-valid-line'}),
-    'the start time for every response': (changed(start_time=True), {'witness-signs-after-the-clock-advanced'}),
-    'a bad line drops the response': (changed(whole_response=True), {'damaged-line-beside-valid-line'}),
-    'lines in the order of arrival': (changed(arrival_order=True), {'second-witness-answers-first'}),
-    'a damaged line is added': (changed(accept_bad=True), {'damaged-line-beside-valid-line'}),
-    'a listed line in the checkpoint is accepted': (changed(accept_listed=True), {'listed-witness-line-in-checkpoint', 'damaged-listed-line-in-checkpoint'}),
-    'no limit of lines and bytes': (changed(no_space_limit=True), {'one-free-line', 'second-line-over-byte-limit'}),
-    'a size ahead of the checkpoint is retried': (changed(trust_size=True), {'recorded-size-ahead'}),
-}
-for control, (actual, expected) in controls.items():
-    assert actual == expected, (control, sorted(actual))
-print('witness collect vectors verified: 44 cases;', '; '.join(f'{control}: {len(actual)} changed' for control, (actual, _) in controls.items()))
+    changed = lambda **rule: {short(case) for case in vector['cases'] if derive(case, **rule) != stored_result(case)}
+    controls = {
+        'one request for each key name': (changed(group_by_name=True), {'two-names-at-one-url', 'two-spellings-of-one-url', 'damaged-line-beside-valid-line'}),
+        'the start time for every response': (changed(start_time=True), {'witness-signs-after-the-clock-advanced'}),
+        'a bad line drops the response': (changed(whole_response=True), {'damaged-line-beside-valid-line'}),
+        'lines in the order of arrival': (changed(arrival_order=True), {'second-witness-answers-first'}),
+        'a damaged line is added': (changed(accept_bad=True), {'damaged-line-beside-valid-line'}),
+        'a listed line in the checkpoint is accepted': (changed(accept_listed=True), {'listed-witness-line-in-checkpoint', 'damaged-listed-line-in-checkpoint'}),
+        'no limit of lines and bytes': (changed(no_space_limit=True), {'one-free-line', 'second-line-over-byte-limit'}),
+        'a size ahead of the checkpoint is retried': (changed(trust_size=True), {'recorded-size-ahead'}),
+    }
+    for control, (actual, expected) in controls.items():
+        assert actual == expected, (control, sorted(actual))
+    print('witness collect vectors verified: 44 cases;', '; '.join(f'{control}: {len(actual)} changed' for control, (actual, _) in controls.items()))

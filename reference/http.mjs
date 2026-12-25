@@ -1,6 +1,7 @@
 import { types as utilTypes } from 'node:util';
+import { admitPreviousKey } from './add-checkpoint.mjs';
 import { subtreeInput, verifyCosignature } from './extension.mjs';
-import { encodeSubtreeResponse, parseSubtreeRequest, parseSubtreeResponse, verifySubtreeRequestForHttp } from './transport.mjs';
+import { copiedSignature, parseCheckpointEnvelope, parseSubtreeRequest, verifySubtreeRequestForClient, verifySubtreeRequestForHttp } from './transport.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
 const empty = status => ({ status, body: '' });
@@ -32,27 +33,38 @@ export function processSignSubtreeBytes(requestBytes, settings) {
     if (error instanceof TypeError || error instanceof RangeError) return empty(400);
     throw error;
   }
-  const { name, publicKey, at, maxFutureSkew } = settings;
-  return processSignSubtree(requestText, { name, publicKey, at, maxFutureSkew, originKnown, sign });
+  const { name, publicKey, at, maxFutureSkew, previousKey } = settings;
+  return processSignSubtree(requestText, { name, publicKey, at, maxFutureSkew, originKnown, sign, previousKey });
 }
 
 // A synchronous, stateless /sign-subtree exchange. The caller owns origin
 // admission, witness key custody, durable state and the actual HTTP server.
+// While the witness changes its key, the optional `previousKey: { publicKey, sign }`
+// also serves a request whose checkpoint line is by the old key. The key of that one
+// line signs the response, so a line of one key never gets a signature of the other.
 export function processSignSubtree(requestText, settings) {
-  const { name, publicKey, at, maxFutureSkew, originKnown, sign } = settings;
+  const { name, publicKey, at, maxFutureSkew, originKnown, sign, previousKey } = settings;
   if (typeof originKnown !== 'function' || typeof sign !== 'function') throw failure('SUBTREE_POLICY');
+  let previous = null;
+  if (previousKey !== undefined) {
+    try { previous = admitPreviousKey(name, publicKey, previousKey); } catch { throw failure('SUBTREE_POLICY'); }
+  }
 
+  let line;
   try {
-    parseSubtreeRequest(requestText);
+    [line] = parseCheckpointEnvelope(parseSubtreeRequest(requestText).checkpoint).signatures;
   } catch (error) {
     if (typeof error?.code === 'string') return empty(400);
     throw error;
   }
 
+  // The key ID selects the key. The checks below compare the name and verify the line.
+  const old = previous !== null && line.keyID.equals(previous.keyID);
   let request, admittedKey;
   try {
-    ({ request, publicKey: admittedKey } = verifySubtreeRequestForHttp(requestText,
-      { name, publicKey, at, maxFutureSkew }));
+    ({ request, publicKey: admittedKey } = old
+      ? verifySubtreeRequestForClient(requestText, { name, publicKey: previous.publicKey, at, maxFutureSkew })
+      : verifySubtreeRequestForHttp(requestText, { name, publicKey, at, maxFutureSkew }));
   } catch (error) {
     if (error?.code === 'SUBTREE_PROOF') return empty(422);
     if (error?.code === 'SUBTREE_CHECKPOINT_EXTENSIONS') return empty(400);
@@ -66,8 +78,9 @@ export function processSignSubtree(requestText, settings) {
 
   const context = { name, origin: request.origin, start: request.start, end: request.end,
     root: request.root, timestamp: 0n };
-  const body = encodeSubtreeResponse(sign(subtreeInput(context)));
-  const emittedSignature = parseSubtreeResponse(body);
-  if (!verifyCosignature(context, emittedSignature, admittedKey)) throw failure('SUBTREE_SIGNER_SIGNATURE');
-  return { status: 200, body };
+  const signer = old ? previous : { sign, signatureLength: 4627, verify: verifyCosignature };
+  const { sign: signInput, signatureLength, verify } = signer;
+  const signature = copiedSignature(signInput(subtreeInput(context)), signatureLength);
+  if (!verify(context, signature, admittedKey)) throw failure('SUBTREE_SIGNER_SIGNATURE');
+  return { status: 200, body: signature.toString('base64') + '\n' };
 }

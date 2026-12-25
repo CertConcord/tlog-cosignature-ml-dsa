@@ -1,5 +1,5 @@
-// Runs the cases of vectors/witness-collect.json over loopback HTTP. Used by the
-// vector builder and the Node test only.
+// Runs the cases of the four witness-collect vector files over loopback HTTP. Used by the
+// vector builders and the Node tests only.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -21,11 +21,14 @@ export const lineOf = (vector, id) => vector.lines[id]?.text ?? rotation.lines[i
 export function buildNote(vector, { checkpoint, lines, fill = { count: 0 } }) {
   const filler = Array.from({ length: fill.count }, (_, index) =>
     `\u2014 filler.example/${index}${index === fill.count - 1 ? 'x'.repeat(fill.pad ?? 0) : ''} ${Buffer.alloc(index === fill.count - 1 && fill.bytes ? fill.bytes : 5, index + 1).toString('base64')}\n`);
-  return `${checkpointBody(checkpoints[checkpoint])}\n${lines.map(id => lineOf(vector, id)).join('')}${filler.join('')}`;
+  return `${checkpointBody((vector.checkpoints ?? checkpoints)[checkpoint])}\n${lines.map(id => lineOf(vector, id)).join('')}${filler.join('')}`;
 }
 
 // The only tile of the tree with two records.
 const tile = Buffer.concat(['a', 'b'].map(id => createHash('sha256').update(`\0${rotation.records[id]}`).digest()));
+// The only tile of a corpus with its own tree of up to 255 records.
+export const recordTile = ({ recordPrefixAscii, recordCount }) => Buffer.concat(Array.from({ length: recordCount }, (_, i) =>
+  createHash('sha256').update(`\0${recordPrefixAscii}${i}`).digest()));
 const never = () => new Promise(() => {});
 
 // fetch refuses these ports, and a system can assign one of them to a test server.
@@ -38,9 +41,13 @@ export async function listen(server) {
   }
 }
 
+// `attempts`, `keepLines` and `maxFutureSkew` of a case are the settings of those names. A silent reply with `abort` fires the signal.
+// `clock` lists what each read of the clock gives, where 'throws' is an error, and a reply with `afterClockReads` waits for that many reads.
 export async function runCase(vector, item) {
+  const caseTile = vector.recordCount ? recordTile(vector) : tile;
   const abort = new AbortController();
-  const requests = {}, answered = {}, tileReads = [], servers = {};
+  const requests = {}, answered = {}, tileReads = [], servers = {}, waiting = [];
+  let reads = 0;
   const finished = id => (answered[id] ??= Promise.withResolvers());
   for (const id of Object.keys(item.replies)) {
     requests[id] = [];
@@ -51,7 +58,8 @@ export async function runCase(vector, item) {
       const reply = item.replies[id][requests[id].length] ?? { status: 500 };
       requests[id].push(sha(Buffer.concat(parts)));
       if (reply.after) await finished(reply.after).promise;
-      if (reply.silent) { finished(id).resolve(); return; }
+      if (reads < reply.afterClockReads) await new Promise(resolve => waiting.push([reply.afterClockReads, resolve]));
+      if (reply.silent) { finished(id).resolve(); if (reply.abort) abort.abort(); return; }
       if (reply.close) { request.socket.destroy(); return; }
       const headers = reply.status === 409 ? { 'content-type': reply.type ?? 'text/x.tlog.size' } : reply.location ? { location: address(reply.location) } : {};
       const body = reply.lines ? reply.lines.map(line => lineOf(vector, line)).join('') : 'x'.repeat(reply.length ?? 0) + (reply.body ?? '');
@@ -67,22 +75,26 @@ export async function runCase(vector, item) {
     .replace(/<octet:([0-9a-f]{2})>/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/<([a-z0-9-]+)>/g, (_, id) => verifierKeyOf(vector, id)) + '\n').join('');
   if (item.abort === 'start') abort.abort();
-  let reads = 0;
   // The clock is read once at the start and once for each response.
   const clock = () => {
     reads++;
     if (reads === item.abortAfterResponses + 1) setImmediate(() => abort.abort());
+    for (const [count, resolve] of waiting) if (reads >= count) resolve();
+    if (item.clock) {
+      if (item.clock[reads - 1] === 'throws') throw Object.assign(new Error('clock'), { code: 'CASE_CLOCK' });
+      return item.clock[reads - 1];
+    }
     return reads === 1 ? vector.at : item.later ?? vector.at;
   };
   const readTile = path => {
     tileReads.push(path);
     if (item.tile === 'fails') throw new Error('tile store');
     if (item.tile === 'open') { setImmediate(() => abort.abort()); return never(); }
-    return item.tile === 'other' ? Buffer.alloc(tile.length) : tile;
+    return item.tile === 'other' ? Buffer.alloc(caseTile.length) : caseTile;
   };
-  const common = () => ({ requests, tileReads });
+  const common = () => ({ requests, tileReads, ...(item.clock ? { clockReads: reads } : {}) });
   try {
-    const result = await collectWitnessLines(buildNote(vector, item), parseTlogPolicy(Buffer.from(text, 'latin1')), { clock, readTile, signal: abort.signal });
+    const result = await collectWitnessLines(buildNote(vector, item), parseTlogPolicy(Buffer.from(text, 'latin1')), { clock, readTile, attempts: item.attempts, keepLines: item.keepLines, maxFutureSkew: item.maxFutureSkew, signal: abort.signal });
     return { expected: result.quorumMet ? 'QUORUM_MET' : 'QUORUM_NOT_MET', ...common(), noteSha256: sha(result.note),
       counted: result.verified?.witnesses.map(({ name }) => name.toString()) ?? null,
       witnesses: result.witnesses.map(({ name, result: code, status, latestSize }) => ({ name: name.toString(), result: code,

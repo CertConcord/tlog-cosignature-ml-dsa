@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "scope": "Partial files whose full file is listed only under a path of another form",
+  "source": {
+    "tiles": "c2spTiles"
+  },
+  "cases": [
+    {
+      "id": "tlog-removable-files-paths-full-tile-with-an-element-of-zeros",
+      "size": "65536",
+      "paths": [
+        "tile/0/000.p/5",
+        "tile/0/x000/000"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-paths-full-tile-with-a-slash-in-front",
+      "size": "65536",
+      "paths": [
+        "tile/0/000.p/5",
+        "/tile/0/000"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-paths-older-form-with-the-tile-height",
+      "size": "65536",
+      "paths": [
+        "tile/8/0/000.p/5",
+        "tile/8/0/000"
+      ],
+      "expected": "VALID",
+      "removable": []
+    }
+  ]
+}

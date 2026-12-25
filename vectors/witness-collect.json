@@ -965,6 +965,7 @@
         "group q any w1 w2",
         "quorum q"
       ],
+      "attempts": 2,
       "replies": {
         "w1": [
           {

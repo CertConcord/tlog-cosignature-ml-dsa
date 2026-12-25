@@ -1,5 +1,7 @@
-// Builds Merkle proofs offline from C2SP tlog-tiles hash tiles (tag tlog-tiles/v1.0.0)
-// and authenticates the entries of its entry bundles. The caller fetches the files. Nothing here opens a network connection or signs.
+// Builds Merkle proofs offline from C2SP tlog-tiles hash tiles (tag tlog-tiles/v1.0.0),
+// authenticates the entries of its entry bundles and makes the files that a log writes
+// for new entries. The caller fetches and stores the files. Nothing here opens a network
+// connection or signs.
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { validSubtreeProof } from './transport.mjs';
@@ -14,6 +16,7 @@ const NativeUint8Array = Uint8Array;
 const mapEntries = Map.prototype.entries;
 const emptyHash = createHash('sha256').digest();
 const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
+const leafHash = entry => createHash('sha256').update(Buffer.from([0])).update(entry).digest();
 const isSize = value => typeof value === 'bigint' && value >= 0n && value <= 0xffffffffffffffffn;
 
 const tileWidth = 256;
@@ -23,7 +26,7 @@ const maxTileIndex = (1n << 56n) - 1n;
 const maxEntryBytes = 2 + 0xffff;
 
 // Copies `length` bytes, or returns null when the value has another length. Exported
-// for checkpoint-follow.mjs only; not a public entry point.
+// for other files of this component only; not a public entry point.
 export function copyBytes(value, length) {
   if (utilTypes.isProxy(value) || !utilTypes.isUint8Array(value) || Reflect.apply(nativeByteLength, value, []) !== length) return null;
   const copy = Buffer.alloc(length);
@@ -166,11 +169,11 @@ function splitBundle(value, count, path) {
   return entries;
 }
 
-function admitFiles(tiles, bundles, supplied) {
+function admitFiles(tiles, bundles, supplied, acceptFull = true) {
   requireValue(!utilTypes.isProxy(supplied) && utilTypes.isMap(supplied), 'TLOG_TILES_INPUT');
   const wanted = new Map();
   // A log may delete a partial file once the full one is available.
-  const want = (file, fullPath) => { wanted.set(file.path, file); wanted.set(fullPath, file); };
+  const want = (file, fullPath) => { wanted.set(file.path, file); if (acceptFull) wanted.set(fullPath, file); };
   for (const tile of tiles) want(tile, formatTilePath({ level: tile.level, index: tile.index }));
   for (const bundle of bundles) want(bundle, formatEntriesPath({ index: bundle.index }));
   const data = new Map();
@@ -199,18 +202,23 @@ function admitRoot(size, root) {
   return treeRoot;
 }
 
+// The hash over `count` entries of a tile, for a power of two.
+const inTile = (bytes, offset, count) => count === 1 ? Buffer.from(bytes.subarray(32 * offset, 32 * offset + 32))
+  : joinedHash(inTile(bytes, offset, count / 2), inTile(bytes, offset + count / 2, count / 2));
+
+// The hash function for leaf ranges, from tiles by level and index.
+const rangeHash = byPlace => (lo, hi) => {
+  const parts = [...completeRanges(lo, hi)].map(range => {
+    const { level, index, offset, count } = coordinates(...range);
+    return inTile(byPlace.get(`${level}/${index}`), offset, count);
+  });
+  return parts.reduceRight((right, left) => joinedHash(left, right));
+};
+
 // Checks every tile against the root and returns the hash function for leaf ranges.
 function authenticateTiles(size, treeRoot, tiles, data) {
   const byPlace = new Map(tiles.map(tile => [`${tile.level}/${tile.index}`, data.get(tile)]));
-  const inTile = (bytes, offset, count) => count === 1 ? Buffer.from(bytes.subarray(32 * offset, 32 * offset + 32))
-    : joinedHash(inTile(bytes, offset, count / 2), inTile(bytes, offset + count / 2, count / 2));
-  const hashOf = (lo, hi) => {
-    const parts = [...completeRanges(lo, hi)].map(range => {
-      const { level, index, offset, count } = coordinates(...range);
-      return inTile(byPlace.get(`${level}/${index}`), offset, count);
-    });
-    return parts.reduceRight((right, left) => joinedHash(left, right));
-  };
+  const hashOf = rangeHash(byPlace);
   // First the partial tiles against the root. A mismatch cannot name one tile.
   requireValue(hashOf(0n, size).equals(treeRoot), 'TLOG_TILES_ROOT');
   // Then each full tile against its entry in a parent that is already checked.
@@ -260,6 +268,13 @@ function planEntries(size, start, end) {
   return { tiles: listTiles(size, [], bundles.map(bundle => bundle.index)), bundles };
 }
 
+// Compares each entry of a bundle with its leaf hash and returns the entries with indexes.
+const checkBundle = (bundle, data, hashOf) => data.get(bundle).map((bytes, offset) => {
+  const index = bundle.index * 256n + BigInt(offset);
+  if (!leafHash(bytes).equals(hashOf(index, index + 1n))) throw Object.assign(failure('TLOG_TILES_ENTRY_HASH', bundle.path), { index });
+  return { index, bytes };
+});
+
 // Lists the hash tiles and entry bundles that authenticate the entries [start, end).
 // The range need not be a subtree. The caller bounds its length.
 export function requiredEntryFiles(size, start, end) {
@@ -277,11 +292,98 @@ export function entriesFromTiles({ size, root }, start, end, supplied) {
   const hashOf = authenticateTiles(size, treeRoot, tiles, data);
   const result = [];
   for (const bundle of bundles)
-    data.get(bundle).forEach((bytes, offset) => {
-      const index = bundle.index * 256n + BigInt(offset);
-      const leaf = createHash('sha256').update(Buffer.from([0])).update(bytes).digest();
-      if (!leaf.equals(hashOf(index, index + 1n))) throw Object.assign(failure('TLOG_TILES_ENTRY_HASH', bundle.path), { index });
+    for (const { index, bytes } of checkBundle(bundle, data, hashOf))
       if (index >= start && index < end) result.push({ index, entry: copyBytes(bytes, bytes.length) });
-    });
   return result;
+}
+
+function planAppend(size) {
+  requireValue(isSize(size), 'TLOG_TILES_RANGE');
+  const index = size >> 8n, width = Number(size & 255n);
+  return { tiles: size === 0n ? [] : listTiles(size, [], []), bundles: width === 0 ? [] : [{ index, width, path: formatEntriesPath({ index, width }) }] };
+}
+
+// Lists the files that an append to a tree of `size` entries continues: the partial tile
+// of every level and the partial entry bundle.
+export function requiredAppendFiles(size) {
+  const { tiles, bundles } = planAppend(size);
+  return { tiles: tiles.map(tile => Object.freeze({ ...tile })), bundles: bundles.map(bundle => Object.freeze({ ...bundle })) };
+}
+
+// Lists which of the files at `paths` a log can remove: the partial files whose full file is at
+// one of `paths` too and belongs to a tree of `size` entries. `size` must be that of the
+// checkpoint that clients read. The size of the stored state can be larger, and then the files
+// that checkLogState needs after a restore can be in the result (draft section 9). Other paths
+// are left out. Nothing here removes a file.
+export function removablePartialFiles(size, paths) {
+  requireValue(isSize(size), 'TLOG_TILES_RANGE');
+  requireValue(!utilTypes.isProxy(paths) && Array.isArray(paths), 'TLOG_TILES_INPUT');
+  const present = new Set(Array.from(paths));
+  return [...present].filter(path => {
+    requireValue(typeof path === 'string', 'TLOG_TILES_INPUT');
+    const bundle = path.startsWith('tile/entries/');
+    let file;
+    try { file = bundle ? parseEntriesPath(path) : parseTilePath(path); } catch { return false; }
+    const { level = 0, index, width } = file;
+    return width < tileWidth && (index + 1n) << BigInt(8 * level + 8) <= size &&
+      present.has(bundle ? formatEntriesPath({ index }) : formatTilePath({ level, index }));
+  });
+}
+
+// Copies new entries and names a bad one by its index from `size`. Exported for
+// tlog-commit.mjs only; not a public entry point.
+export function admitEntries(size, entries) {
+  requireValue(!utilTypes.isProxy(entries) && Array.isArray(entries), 'TLOG_TILES_INPUT');
+  const { length } = entries, copies = [];
+  requireValue(isSize(size + BigInt(length)), 'TLOG_TILES_RANGE');
+  for (let i = 0; i < length; i++) {
+    const entry = entries[i], bytes = !utilTypes.isProxy(entry) && utilTypes.isUint8Array(entry) ? Reflect.apply(nativeByteLength, entry, []) : Infinity;
+    if (bytes > 0xffff) throw Object.assign(failure('TLOG_TILES_ENTRIES'), { index: size + BigInt(i) });
+    copies.push(copyBytes(entry, bytes));
+  }
+  return copies;
+}
+
+// `size` and `root` must be those of the last checkpoint that the log signed, or of a state
+// that it stored before the public files. Checks the files of requiredAppendFiles against
+// them, and returns the size and root of the tree with the new entries and its new files. A
+// file comes after the files that it refers to: the entry bundles, then the hash tiles from
+// level 0 up. The caller stores all of them before it signs a checkpoint.
+export function appendEntries({ size, root }, entries, supplied) {
+  const { tiles, bundles } = planAppend(size);
+  const added = admitEntries(size, entries), treeRoot = admitRoot(size, root);
+  // A full file at the place of a partial one means that a larger tree was written.
+  const data = admitFiles(tiles, bundles, supplied, false);
+  if (size > 0n) {
+    const hashOf = authenticateTiles(size, treeRoot, tiles, data);
+    for (const bundle of bundles) checkBundle(bundle, data, hashOf);
+  }
+  if (added.length === 0) return { size, root: treeRoot, files: [] };
+
+  const newSize = size + BigInt(added.length), files = [], byPlace = new Map();
+  // Continues the items of the partial file and cuts them at multiples of 256.
+  const cut = (items, index) => Array.from({ length: Math.ceil(items.length / tileWidth) }, (_, i) =>
+    ({ index: index + BigInt(i), items: items.slice(tileWidth * i, tileWidth * (i + 1)) }));
+  const framed = entry => {
+    const length = Buffer.alloc(2);
+    length.writeUInt16BE(entry.length);
+    return [length, entry];
+  };
+  for (const { index, items } of cut([...bundles.flatMap(bundle => data.get(bundle)), ...added], size >> 8n))
+    files.push({ path: formatEntriesPath({ index, width: items.length }), bytes: Buffer.concat(items.flatMap(framed)) });
+
+  let hashes = added.map(leafHash);
+  for (let level = 0; level < 8; level++) {
+    const old = data.get(tiles.find(tile => tile.level === level)) ?? Buffer.alloc(0), next = [];
+    const oldHashes = Array.from({ length: old.length / 32 }, (_, i) => old.subarray(32 * i, 32 * i + 32));
+    for (const { index, items } of cut([...oldHashes, ...hashes], size >> BigInt(8 * level + 8))) {
+      const bytes = Buffer.concat(items), width = items.length;
+      if (hashes.length > 0) files.push({ path: formatTilePath({ level, index, width }), bytes });
+      // Only a full tile has a hash at the level above.
+      if (width === tileWidth) next.push(inTile(bytes, 0, tileWidth));
+      else byPlace.set(`${level}/${index}`, bytes);
+    }
+    hashes = next;
+  }
+  return { size: newSize, root: rangeHash(byPlace)(0n, newSize), files };
 }

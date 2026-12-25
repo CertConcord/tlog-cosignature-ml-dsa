@@ -74,7 +74,7 @@ await add('two-witnesses-need-one-tile', { policy: two, replies: { w1: [conflict
 await add('recorded-size-equals-checkpoint', { policy: two, replies: { ...good, w2: [conflict(2), ok('w2')] } }, met, [yes, yes], { requests: { w2: 2 }, tileReads: 0 });
 await add('recorded-size-zero', { policy: either, replies: { ...good, w2: [conflict(0)] } }, met, [yes, 'WITNESS_SIZE_ZERO'], { requests: { w2: 1 } });
 await add('recorded-size-ahead', { policy: either, replies: { ...good, w2: [conflict(9)] } }, met, [yes, 'WITNESS_AHEAD'], { requests: { w2: 1 }, tileReads: 0 });
-await add('second-conflict', { policy: either, replies: { ...good, w2: [conflict(1), conflict(2)] } }, met, [yes, 'WITNESS_CONFLICT'], { requests: { w2: 2 } });
+await add('second-conflict', { policy: either, attempts: 2, replies: { ...good, w2: [conflict(1), conflict(2)] } }, met, [yes, 'WITNESS_CONFLICT'], { requests: { w2: 2 } });
 await add('conflict-with-other-content-type', { policy: either, replies: { ...good, w2: [{ ...conflict(1), type: 'text/plain' }] } }, met, [yes, 'ADD_CHECKPOINT_CONFLICT_BODY']);
 await add('tile-read-fails', { policy: either, tile: 'fails', replies: { ...good, w2: [conflict(1)] } }, met, [yes, 'WITNESS_TILE'], { requests: { w2: 1 }, tileReads: 1 });
 await add('tile-of-another-tree', { policy: either, tile: 'other', replies: { ...good, w2: [conflict(1)] } }, met, [yes, 'TLOG_TILES_ROOT'], { requests: { w2: 1 } });

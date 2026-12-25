@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "scope": "tlog-policy files with control octets and with the octets of white space outside ASCII",
+  "source": "C2SP tlog-policy.md at 09f3e519fe79bcbdccadcf821182e3b488a14d71",
+  "sourceVectors": {
+    "vectors/tlog-policy.json": "073d622f9d40bc72207e57450ebe7096a73af57809283c08da5da7968a0937af"
+  },
+  "vkeys": {
+    "log-ed": "extension.example/log+adc5841d+AddamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea",
+    "d44": "witness.example/d44+a631d0d7+BsK+wfbGpvZTe6rCYSVEcl475Sh/9MJ+dSxlP9ZHdOjgDM+RSTdQTkcFwv4av28QeY0azDN+J9QU3YvNQ2MgfQWG7DodUz2wP9CQpW5efpw/o8MlYnctIYJojoKM21cMg5eOret80OMpy+mYnORXF0W94QxJIQki9yaK3zy6L2m/hTsjoWVS/gv6FBhRRGfuaty39iktkd+F0sVpFf2Sv0y3+3vxXH+3018HwkySqs+rVMTreqCQupWn2fBgZIz1wsLZajlHP+q5fyjxpAB3mStewJRtjyUMWPHH6Q/HgKVL9HOQpXgT0pjHeESkbebHj7msR86dXlxMwfA3z+Ogm6jeytX1jifwjSTDgTxt8h4b+yP+6Zv5D5Ex/lB//KOB02A4E+vN067iaQdQC3nM8Cdld0SqowK+9RFq8m36K81Wcf5Bf2YWxZ/xiDBAmy/ebvLR2ndKfSoLEsZxEAUtPo2c7+ZJoq0rR2DUQre9fyqLTotH3RSAXQUz5k4rgdqiUA9QAUtLAOB0IdRO5TdlydgDgiaS6Ecpn1aJQPR0SpYyzYi5N3Yl9LkobUtgic/C/7p/oxml83xvLfOmFC+OukqyXHKlvyQX6AmgkmrhHEhA9khbP2onf3/muleVr3YUytohAg4JLiUCvruZpwAvvaFf5HFAtFqRrVizpN3X+accmnUdfK9SJAm/JhHBshzLRuzpabK+FczG1G7mtLnkU2MwtVlpSWBD/Lg9+gIwtRpOwDiXaKqSY13/AsVoOBNotcQzRfpQ1KlHBVEdKyFhPcalj8yWhmEdJfsU03tJIpSBYqPCPHedFAk6PxJp9UGzmiXBKEjTxSaTQAWw0+geufbar9H/mWcX7L0rpVaAuBr/8pFwpLvVS2JtIoHEL6viOSXwjiAgSgUCJKZ8/P7BloaNlJGwWVllDRZxWcR+iBNOlSXrkTmNND07fSCgRT0upyhPsYhlbmMZZKupVX4oKIVOsLUyJUNYnYe8gBOm9NqTDSOTW8K3vzyOmdTyfFDPsCQDxHCd1glhfqbX8pIfr3WAdqBsocGNwKeUtfA2Jlql/uBLd10DH9g+QmVOa6wnZI/NiCm2w+NVpLfEgbMYIK60N2k8jRi3GF1NbpWE/W7/ZlfWGWwYbT27cLCt2gE34886B3OGGqIsZ0IrKiLhHylzEc6RSDHjqUJjZ/1iG0VQPQZogg/n25Ex23EG4SIF47Zc+shnBncXvmLzqP6B+YFtGMV2eVVqfhEns6YT933Y2H0izbbI9rA7Fndmxzq4lfKDWH3+NdYJ9cGp9mx7rg6UrHiOhPxfqd8Acjrq4PdeJKRlHUrNxS5arSo4K4OwRovc08d4nrxWp0uevrH/eMPjZZxfAK2EdWfnbV1B/z48gSC+xGg1z/mLx4+JUwueHRvp5jBundxKNhnVzbE9jrFEhlYdG3CNQUFha/pNUxRc2mPR6q6g/y1Rrn66a4yuBo+/MqTq9prqpqEiJwJ3Ci6ZWXoxT7IxjYQEb0KGVZPPzMTScbO9reB04vGQD/4tKQ1eaZupj2vzAOVdeoZcy66bJPiw04iWgmPFaS+BPg1PQpp6iRNzA+3s1SXaWL6jlbIp5GFrHoudT6gEWDhLFhxjhs6qHe7b84E4zVUjVQlisyRbcjjnJ27tG3yZVU9nrHa19LmE+JFYSIttL+RXtzg7FgfQcjEDBb/ZTWt8UNQIzujGyUvpMQENmZE8yIi6MVV5llX9VCZKlUtyGWiJinE="
+  },
+  "cases": [
+    {
+      "id": "tlog-policy-octets-control-in-a-comment",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "# a\u0001b",
+          "witness A <d44>",
+          "quorum A"
+        ]
+      },
+      "policySha256": "721cbe9595bd84ae946a105183a42f06e49ec20a6b6918e42cdae75d472de329",
+      "expected": "TLOG_POLICY_ENCODING"
+    },
+    {
+      "id": "tlog-policy-octets-control-in-a-name",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "witness A\u001fB <d44>",
+          "quorum A\u001fB"
+        ]
+      },
+      "policySha256": "4d3b4e191364334da1f96bf6a44de4e517575c703528e3b77a63e7bf2bc84c19",
+      "expected": "TLOG_POLICY_ENCODING"
+    },
+    {
+      "id": "tlog-policy-octets-control-0b-as-a-separator",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "witness A\u000b<d44>",
+          "quorum none"
+        ]
+      },
+      "policySha256": "0edc277c56f6d1e63dbff36986904e2c757dc65f683f4d2d1d273859e36e2d2d",
+      "expected": "TLOG_POLICY_ENCODING"
+    },
+    {
+      "id": "tlog-policy-octets-control-0c-as-a-separator",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "witness A\f<d44>",
+          "quorum none"
+        ]
+      },
+      "policySha256": "b18b607f6bda0af3c7b133c7b56d089009346fcea7540ead1ab5872dc0836d70",
+      "expected": "TLOG_POLICY_ENCODING"
+    },
+    {
+      "id": "tlog-policy-octets-control-1f-as-a-separator",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "witness A\u001f<d44>",
+          "quorum none"
+        ]
+      },
+      "policySha256": "259211e09d5541c8b0dd3ab021078d6225dd5f6aee8ab988223c53df65a05f75",
+      "expected": "TLOG_POLICY_ENCODING"
+    },
+    {
+      "id": "tlog-policy-octets-a0-as-a-separator",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "witness A <d44>",
+          "quorum none"
+        ]
+      },
+      "policySha256": "192a8c8d660b507e059fd7b88a1c87a0b864f4cc8a16e04899aa0ec5d3242830",
+      "expected": "TLOG_POLICY_SYNTAX"
+    },
+    {
+      "id": "tlog-policy-octets-c285-as-a-separator",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "witness AÂ<d44>",
+          "quorum none"
+        ]
+      },
+      "policySha256": "a16f1a6f157b5e3cbdfef86c33452b11701f087ad974a68b5b11a5b39b03a7dc",
+      "expected": "TLOG_POLICY_SYNTAX"
+    },
+    {
+      "id": "tlog-policy-octets-e38080-alone-on-a-line",
+      "policy": {
+        "lines": [
+          "log <log-ed>",
+          "ã",
+          "witness A <d44>",
+          "quorum A"
+        ]
+      },
+      "policySha256": "f2b75508cd90171e6308e9f66b4497b409de445a2226ff2154473946a456b08f",
+      "expected": "TLOG_POLICY_SYNTAX"
+    },
+    {
+      "id": "tlog-policy-octets-log-url-ends-with-c285",
+      "policy": {
+        "lines": [
+          "log <log-ed> https://log.example/xÂ",
+          "witness A <d44>",
+          "quorum A"
+        ]
+      },
+      "policySha256": "d7387e80453a841ee71477f151337ca610a43de5f5719daf8b5bd31d6b0ac32b",
+      "expected": "VALID",
+      "logUrlHex": "68747470733a2f2f6c6f672e6578616d706c652f78c285"
+    },
+    {
+      "id": "tlog-policy-octets-log-url-ends-with-c2a0",
+      "policy": {
+        "lines": [
+          "log <log-ed> https://log.example/xÂ ",
+          "witness A <d44>",
+          "quorum A"
+        ]
+      },
+      "policySha256": "1910f153b361ed61c799b4ae3f8065752aa8b4276245ab57309f44d9471fae86",
+      "expected": "VALID",
+      "logUrlHex": "68747470733a2f2f6c6f672e6578616d706c652f78c2a0"
+    },
+    {
+      "id": "tlog-policy-octets-log-url-ends-with-e38080",
+      "policy": {
+        "lines": [
+          "log <log-ed> https://log.example/xã",
+          "witness A <d44>",
+          "quorum A"
+        ]
+      },
+      "policySha256": "a5d4598031c3a164de57068e2e86430cd66f8b51d0595f04c6246f909ac4e525",
+      "expected": "VALID",
+      "logUrlHex": "68747470733a2f2f6c6f672e6578616d706c652f78e38080"
+    }
+  ]
+}

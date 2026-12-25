@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "scope": "The stored state of a tiled log after a restore, with partial files that were removed before",
+  "source": {
+    "tiles": "c2spTiles",
+    "checkpoint": "c2spCheckpoint",
+    "cosignature": "c2spCosignature",
+    "signedNote": "c2spNote"
+  },
+  "sourceVectors": {
+    "vectors/tlog-restore.json": "86524f584035fdabe2073ed158bd19141e1345b90789e465ed3622049b3086cc"
+  },
+  "cases": [
+    {
+      "id": "tlog-restore-files-removed-by-the-published-size",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "303",
+      "expected": "BEHIND",
+      "result": "BEHIND",
+      "largest": {
+        "size": "303",
+        "rootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997",
+        "note": 0
+      },
+      "next": {
+        "size": "303",
+        "rootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997"
+      },
+      "conflicts": [],
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/47"
+      ],
+      "removed": []
+    },
+    {
+      "id": "tlog-restore-files-removed-by-the-state-size",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "600",
+      "expected": "TLOG_TILES_MISSING",
+      "code": "TLOG_TILES_MISSING",
+      "path": "tile/0/001.p/47",
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/47"
+      ],
+      "removed": [
+        "tile/entries/001.p/44",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/47",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/49",
+        "tile/0/001.p/49"
+      ]
+    },
+    {
+      "id": "tlog-restore-files-removed-by-the-published-size-and-no-state",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": null,
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "303",
+      "expected": "BEHIND",
+      "result": "BEHIND",
+      "largest": {
+        "size": "303",
+        "rootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997",
+        "note": 0
+      },
+      "next": {
+        "size": "303",
+        "rootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997"
+      },
+      "conflicts": [],
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/47"
+      ],
+      "removed": []
+    },
+    {
+      "id": "tlog-restore-files-removed-by-the-state-size-and-no-state",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": null,
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "600",
+      "expected": "TLOG_TILES_MISSING",
+      "code": "TLOG_TILES_MISSING",
+      "path": "tile/0/001.p/47",
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/47"
+      ],
+      "removed": [
+        "tile/entries/001.p/44",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/47",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/49",
+        "tile/0/001.p/49"
+      ]
+    },
+    {
+      "id": "tlog-restore-files-removed-by-the-published-size-and-a-witness-is-ahead",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        },
+        {
+          "checkpoint": "a305",
+          "lines": [
+            "log-a305"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "303",
+      "expected": "BEHIND",
+      "result": "BEHIND",
+      "largest": {
+        "size": "305",
+        "rootHex": "337f21d880ad6aaaa11eea23556c0f7196bf461b77379999ab6e6f257bf00d7b",
+        "note": 1
+      },
+      "next": {
+        "size": "305",
+        "rootHex": "337f21d880ad6aaaa11eea23556c0f7196bf461b77379999ab6e6f257bf00d7b"
+      },
+      "conflicts": [],
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/49",
+        "tile/entries/001.p/49"
+      ],
+      "removed": []
+    },
+    {
+      "id": "tlog-restore-files-removed-by-the-state-size-and-a-witness-is-ahead",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        },
+        {
+          "checkpoint": "a305",
+          "lines": [
+            "log-a305"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "600",
+      "expected": "TLOG_TILES_MISSING",
+      "code": "TLOG_TILES_MISSING",
+      "path": "tile/0/001.p/49",
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/49"
+      ],
+      "removed": [
+        "tile/entries/001.p/44",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/47",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/49",
+        "tile/0/001.p/49"
+      ]
+    },
+    {
+      "id": "tlog-restore-files-removed-after-the-larger-checkpoint-is-published",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "a600",
+          "lines": [
+            "log-a600"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "600",
+      "expected": "BEHIND",
+      "result": "BEHIND",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": 0
+      },
+      "next": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad"
+      },
+      "conflicts": [],
+      "reads": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/88",
+        "tile/0/001",
+        "tile/entries/002.p/88"
+      ],
+      "removed": [
+        "tile/entries/001.p/44",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/47",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/49",
+        "tile/0/001.p/49"
+      ]
+    },
+    {
+      "id": "tlog-restore-files-removed-by-the-state-size-and-no-restore",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a600"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "removedBySize": "600",
+      "expected": "CURRENT",
+      "result": "CURRENT",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": null
+      },
+      "next": null,
+      "conflicts": [],
+      "reads": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/88",
+        "tile/0/001"
+      ],
+      "removed": [
+        "tile/entries/001.p/44",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/47",
+        "tile/0/001.p/47",
+        "tile/entries/001.p/49",
+        "tile/0/001.p/49"
+      ]
+    }
+  ]
+}

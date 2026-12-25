@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "scope": "The stored state of a tiled log after a restore, compared again without the state to find a fork of the checkpoints",
+  "source": {
+    "tiles": "c2spTiles",
+    "checkpoint": "c2spCheckpoint",
+    "cosignature": "c2spCosignature",
+    "signedNote": "c2spNote"
+  },
+  "sourceVectors": {
+    "vectors/tlog-restore.json": "86524f584035fdabe2073ed158bd19141e1345b90789e465ed3622049b3086cc"
+  },
+  "cases": [
+    {
+      "id": "tlog-restore-state-of-a-smaller-checkpoint-and-a-fork-of-the-checkpoints",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a303"
+      },
+      "notes": [
+        {
+          "checkpoint": "x303",
+          "lines": [
+            "log-x303"
+          ]
+        },
+        {
+          "checkpoint": "a305",
+          "lines": [
+            "log-a305"
+          ]
+        }
+      ],
+      "written": [
+        "a305"
+      ],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "305",
+        "rootHex": "337f21d880ad6aaaa11eea23556c0f7196bf461b77379999ab6e6f257bf00d7b",
+        "note": 1
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": null,
+          "evidence": null
+        }
+      ],
+      "reads": []
+    },
+    {
+      "id": "tlog-restore-fork-of-the-checkpoints-without-the-state",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": null,
+      "notes": [
+        {
+          "checkpoint": "x303",
+          "lines": [
+            "log-x303"
+          ]
+        },
+        {
+          "checkpoint": "a305",
+          "lines": [
+            "log-a305"
+          ]
+        }
+      ],
+      "written": [
+        "a305"
+      ],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "305",
+        "rootHex": "337f21d880ad6aaaa11eea23556c0f7196bf461b77379999ab6e6f257bf00d7b",
+        "note": 1
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": 0,
+          "evidence": {
+            "notes": [
+              0,
+              1
+            ],
+            "computedRootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997",
+            "proof": [
+              "8824b567e12022d069ef1caf545f28e5779061ba72c2eea5ee65ef06817b4f3e",
+              "a2fa8d2a92de4fce6d997fc02815e92818d5a0f499b12a19fd6415809f33a785",
+              "bd79aa1799d13df2f98857105a43cd50ba4c56a106ec1d9fe88d2204051a0caa",
+              "63fcedcb7f53f3fde966f49bbbadc4f2ac8ed03b2075b7039fb004019b47c093",
+              "bfd4d69c19f089ce4cf48aea0e3b601d2f26806d39547e2c5db8bd6bd10a2886",
+              "df3a28e78c7924d66732fc5a22257df5f4fdb61ccdba1707166eb6bd22ba875f",
+              "de2f37af5fcd6582e6864029b47e2db712c3b584a631f532d30d45db4fdb4f4b",
+              "e18b3d077a73e1bf6049b6366cc3e527f7c6ab30c29a694b37271b4ab81c5659"
+            ]
+          }
+        }
+      ],
+      "reads": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/49"
+      ]
+    }
+  ]
+}

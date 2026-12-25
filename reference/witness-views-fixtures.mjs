@@ -12,7 +12,8 @@ export const viewNote = (vector, { fill = 0, fillOctets = 0, ...side }) => noteO
 const label = source => source === null ? 'stored' : source.toString();
 const flip = bytes => { const copy = Buffer.from(bytes); copy[0] ^= 1; return copy; };
 
-export async function runViews(vector, item) {
+// `change.clock` gives the time of each read, counted from 1.
+export async function runViews(vector, item, change = {}) {
   const abort = new AbortController(), requests = {}, servers = {}, tileReads = [];
   const address = id => `http://127.0.0.1:${servers[id].address().port}`;
   for (const [id, reply] of Object.entries(item.servers)) {
@@ -37,7 +38,7 @@ export async function runViews(vector, item) {
   // The clock is read once for each response with a checkpoint or a 404.
   const clock = () => {
     if (++responses === item.abortAfterResponses) setImmediate(() => abort.abort());
-    return vector.at;
+    return change.clock ? change.clock(responses) : vector.at;
   };
   const readTile = async (path, { source, size, root }) => {
     tileReads.push(`${label(source)} ${path}`);

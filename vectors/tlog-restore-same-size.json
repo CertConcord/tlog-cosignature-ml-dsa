@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "scope": "The stored state of a tiled log after a restore, with two roots of one size below the largest tree",
+  "source": {
+    "tiles": "c2spTiles",
+    "checkpoint": "c2spCheckpoint",
+    "cosignature": "c2spCosignature",
+    "signedNote": "c2spNote"
+  },
+  "sourceVectors": {
+    "vectors/tlog-restore.json": "86524f584035fdabe2073ed158bd19141e1345b90789e465ed3622049b3086cc"
+  },
+  "cases": [
+    {
+      "id": "tlog-restore-two-smaller-checkpoints-under-a-larger-checkpoint",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "x305",
+          "lines": [
+            "log-x305"
+          ]
+        },
+        {
+          "checkpoint": "a305",
+          "lines": [
+            "log-a305"
+          ]
+        },
+        {
+          "checkpoint": "a600",
+          "lines": [
+            "log-a600"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": 2
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": 1,
+          "evidence": {
+            "notes": [
+              1,
+              0
+            ],
+            "computedRootHex": null,
+            "proof": []
+          }
+        }
+      ],
+      "reads": []
+    },
+    {
+      "id": "tlog-restore-checkpoint-and-state-under-a-larger-checkpoint",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "x303"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        },
+        {
+          "checkpoint": "a600",
+          "lines": [
+            "log-a600"
+          ]
+        }
+      ],
+      "written": [
+        "a600"
+      ],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": 1
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": null,
+          "evidence": null
+        }
+      ],
+      "reads": []
+    },
+    {
+      "id": "tlog-restore-two-smaller-checkpoints-under-a-larger-checkpoint-without-files",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a300"
+      },
+      "notes": [
+        {
+          "checkpoint": "x305",
+          "lines": [
+            "log-x305"
+          ]
+        },
+        {
+          "checkpoint": "a305",
+          "lines": [
+            "log-a305"
+          ]
+        },
+        {
+          "checkpoint": "a600",
+          "lines": [
+            "log-a600"
+          ]
+        }
+      ],
+      "written": [],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": 2
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": 1,
+          "evidence": {
+            "notes": [
+              1,
+              0
+            ],
+            "computedRootHex": null,
+            "proof": []
+          }
+        }
+      ],
+      "reads": []
+    },
+    {
+      "id": "tlog-restore-checkpoint-and-state-under-a-larger-checkpoint-without-files",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "x303"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        },
+        {
+          "checkpoint": "a600",
+          "lines": [
+            "log-a600"
+          ]
+        }
+      ],
+      "written": [],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": 1
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": null,
+          "evidence": null
+        }
+      ],
+      "reads": []
+    },
+    {
+      "id": "tlog-restore-two-smaller-checkpoints-under-a-larger-state-without-files",
+      "policy": [
+        "log <log>",
+        "quorum none"
+      ],
+      "state": {
+        "tree": "a600"
+      },
+      "notes": [
+        {
+          "checkpoint": "a303",
+          "lines": [
+            "log-a303"
+          ]
+        },
+        {
+          "checkpoint": "x305",
+          "lines": [
+            "log-x305"
+          ]
+        },
+        {
+          "checkpoint": "y305",
+          "lines": [
+            "log-y305"
+          ]
+        }
+      ],
+      "written": [],
+      "expected": "INCONSISTENT",
+      "result": "INCONSISTENT",
+      "largest": {
+        "size": "600",
+        "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+        "note": null
+      },
+      "next": null,
+      "conflicts": [
+        {
+          "note": 2,
+          "evidence": {
+            "notes": [
+              2,
+              1
+            ],
+            "computedRootHex": null,
+            "proof": []
+          }
+        }
+      ],
+      "reads": []
+    }
+  ]
+}

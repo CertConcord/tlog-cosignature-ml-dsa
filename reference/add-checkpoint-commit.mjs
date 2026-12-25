@@ -1,6 +1,7 @@
 // Answers add-checkpoint requests of a witness whose state is in an asynchronous store.
 // A 200 is returned only after the store has replaced the record that was compared.
-// commitAddCheckpoint signs before that write and commitThenSign after it.
+// commitAddCheckpoint signs before that write and commitThenSign after it. After a restore of
+// the store, call `checkWitnessState` of witness-restore.mjs before the next request.
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { cosignatureLine, prepareAddCheckpointBytes, processAddCheckpointBytes } from './add-checkpoint.mjs';
@@ -14,7 +15,8 @@ const isUint64 = value => typeof value === 'bigint' && value >= 0n && value <= 0
 
 // The store is outside this module, so its record is checked like input. No error has
 // the error of the store as its cause: that one can hold the unreleased signature.
-async function readRecord(read, origin) {
+// Exported for witness-restore.mjs only.
+export async function readRecord(read, origin) {
   try {
     const value = await read(origin);
     if (value === null) return null;

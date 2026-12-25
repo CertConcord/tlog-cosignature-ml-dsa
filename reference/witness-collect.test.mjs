@@ -41,7 +41,8 @@ test('settings and clock values are checked', async () => {
   const rotation = JSON.parse(read('vectors/key-rotation.json'));
   const policy = parseTlogPolicy(Buffer.from(`log ${verifierKey(rotation.keys['rotation-log'])}\nquorum none\n`));
   const { signal } = new AbortController(), settings = { clock: () => vector.at, readTile: () => assert.fail(), signal };
-  for (const change of [{ signal: undefined }, { signal: {} }, { clock: vector.at }, { readTile: undefined }, { maxFutureSkew: -1 }])
+  for (const change of [{ signal: undefined }, { signal: {} }, { clock: vector.at }, { readTile: undefined }, { maxFutureSkew: -1 },
+    ...[1, 0, -1, 17, 2.5, NaN, '4', 4n, null].map(attempts => ({ attempts })), ...[null, 1, 'true'].map(keepLines => ({ keepLines }))])
     await assert.rejects(collectWitnessLines(note, policy, { ...settings, ...change }), { code: 'WITNESS_COLLECT_SETTINGS' });
   await assert.rejects(collectWitnessLines(note, policy), { code: 'WITNESS_COLLECT_SETTINGS' });
   for (const at of [-1, 1.5, '1700000100', undefined])

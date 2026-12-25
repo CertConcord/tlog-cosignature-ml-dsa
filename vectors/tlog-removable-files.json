@@ -1,0 +1,402 @@
+{
+  "schemaVersion": 1,
+  "scope": "The partial files of a tiled log that can be removed",
+  "source": {
+    "tiles": "c2spTiles"
+  },
+  "cases": [
+    {
+      "id": "tlog-removable-files-empty-log",
+      "size": "0",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/000.p/5",
+        "tile/entries/000.p/5"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-no-paths",
+      "size": "300",
+      "paths": [],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-first-tile-is-not-full",
+      "size": "255",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-first-tile-is-full",
+      "size": "256",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255",
+        "tile/1/000.p/1"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-several-widths",
+      "size": "300",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/000.p/1",
+        "tile/entries/000.p/1",
+        "tile/0/000.p/9",
+        "tile/entries/000.p/9",
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44",
+        "tile/1/000.p/1"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/000.p/1",
+        "tile/entries/000.p/1",
+        "tile/0/000.p/9",
+        "tile/entries/000.p/9",
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-smaller-width-of-the-last-tile",
+      "size": "300",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/001.p/40",
+        "tile/entries/001.p/40",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-published-size",
+      "size": "250",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/000.p/200",
+        "tile/entries/000.p/200",
+        "tile/0/000.p/250",
+        "tile/entries/000.p/250",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44",
+        "tile/1/000.p/1"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-state-size",
+      "size": "300",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "tile/0/000.p/200",
+        "tile/entries/000.p/200",
+        "tile/0/000.p/250",
+        "tile/entries/000.p/250",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44",
+        "tile/1/000.p/1"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/000.p/200",
+        "tile/entries/000.p/200",
+        "tile/0/000.p/250",
+        "tile/entries/000.p/250"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-full-files-are-absent",
+      "size": "300",
+      "paths": [
+        "tile/0/000.p/250",
+        "tile/entries/000.p/250",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-full-tile-only",
+      "size": "300",
+      "paths": [
+        "tile/0/000",
+        "tile/0/000.p/250",
+        "tile/entries/000.p/250"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/000.p/250"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-full-bundle-only",
+      "size": "300",
+      "paths": [
+        "tile/entries/000",
+        "tile/0/000.p/250",
+        "tile/entries/000.p/250"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/entries/000.p/250"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-second-tile-one-below",
+      "size": "511",
+      "paths": [
+        "tile/0/001",
+        "tile/entries/001",
+        "tile/0/001.p/200",
+        "tile/entries/001.p/200"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-second-tile",
+      "size": "512",
+      "paths": [
+        "tile/0/001",
+        "tile/entries/001",
+        "tile/0/001.p/200",
+        "tile/entries/001.p/200"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/001.p/200",
+        "tile/entries/001.p/200"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-level-1-one-below",
+      "size": "65535",
+      "paths": [
+        "tile/1/000",
+        "tile/1/000.p/255",
+        "tile/0/255",
+        "tile/entries/255",
+        "tile/0/255.p/255",
+        "tile/entries/255.p/255"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-level-1",
+      "size": "65536",
+      "paths": [
+        "tile/1/000",
+        "tile/1/000.p/255",
+        "tile/0/255",
+        "tile/entries/255",
+        "tile/0/255.p/255",
+        "tile/entries/255.p/255",
+        "tile/2/000.p/1"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/1/000.p/255",
+        "tile/0/255.p/255",
+        "tile/entries/255.p/255"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-level-2-one-below",
+      "size": "16777215",
+      "paths": [
+        "tile/2/000",
+        "tile/2/000.p/255"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-level-2",
+      "size": "16777216",
+      "paths": [
+        "tile/2/000",
+        "tile/2/000.p/255"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/2/000.p/255"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-index-with-more-elements",
+      "size": "4294967296",
+      "paths": [
+        "tile/0/x001/x234/067",
+        "tile/entries/x001/x234/067",
+        "tile/0/x001/x234/067.p/8",
+        "tile/entries/x001/x234/067.p/8",
+        "tile/0/x016/x777/216",
+        "tile/entries/x016/x777/216",
+        "tile/0/x016/x777/216.p/8",
+        "tile/entries/x016/x777/216.p/8"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/x001/x234/067.p/8",
+        "tile/entries/x001/x234/067.p/8"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-largest-size",
+      "size": "18446744073709551615",
+      "paths": [
+        "tile/7/000",
+        "tile/7/000.p/255",
+        "tile/6/254",
+        "tile/6/254.p/3",
+        "tile/6/255",
+        "tile/6/255.p/3",
+        "tile/0/x072/x057/x594/x037/x927/934",
+        "tile/entries/x072/x057/x594/x037/x927/934",
+        "tile/0/x072/x057/x594/x037/x927/934.p/4",
+        "tile/entries/x072/x057/x594/x037/x927/934.p/4",
+        "tile/0/x072/x057/x594/x037/x927/935",
+        "tile/entries/x072/x057/x594/x037/x927/935",
+        "tile/0/x072/x057/x594/x037/x927/935.p/4",
+        "tile/entries/x072/x057/x594/x037/x927/935.p/4"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/6/254.p/3",
+        "tile/0/x072/x057/x594/x037/x927/934.p/4",
+        "tile/entries/x072/x057/x594/x037/x927/934.p/4"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-level-above-every-tree",
+      "size": "18446744073709551615",
+      "paths": [
+        "tile/8/000",
+        "tile/8/000.p/1",
+        "tile/63/000",
+        "tile/63/000.p/1"
+      ],
+      "expected": "VALID",
+      "removable": []
+    },
+    {
+      "id": "tlog-removable-files-path-given-twice",
+      "size": "256",
+      "paths": [
+        "tile/0/000.p/5",
+        "tile/0/000",
+        "tile/0/000.p/5"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/000.p/5"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-order-of-the-paths",
+      "size": "256",
+      "paths": [
+        "tile/entries/000.p/7",
+        "tile/0/000",
+        "tile/0/000.p/9",
+        "tile/entries/000",
+        "tile/0/000.p/2"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/entries/000.p/7",
+        "tile/0/000.p/9",
+        "tile/0/000.p/2"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-paths-that-are-no-files-of-the-log",
+      "size": "300",
+      "paths": [
+        "tile/0/000",
+        "tile/entries/000",
+        "checkpoint",
+        "",
+        "tile/0/000.p/0",
+        "tile/0/000.p/256",
+        "tile/0/000.p/05",
+        "tile/0/0.p/5",
+        "tile/0/x000/000.p/5",
+        "tile/00/000.p/5",
+        "tile/64/000.p/5",
+        "/tile/0/000.p/5",
+        "tile/0/000.p/5/",
+        "tile/0/000.p/5\n",
+        "log/tile/0/000.p/5",
+        "tile/0/000.p",
+        "tile/0/000.p/5/../9",
+        "tile/entries/000.p/300",
+        "tile/entries/0/000.p/5",
+        "Tile/0/000.p/5",
+        "tile\\0\\000.p\\5",
+        "issuer/000.p/5",
+        "tile/0/000.p/5"
+      ],
+      "expected": "VALID",
+      "removable": [
+        "tile/0/000.p/5"
+      ]
+    },
+    {
+      "id": "tlog-removable-files-path-that-is-no-text",
+      "size": "300",
+      "paths": [
+        "tile/0/000",
+        5
+      ],
+      "expected": "TLOG_TILES_INPUT"
+    },
+    {
+      "id": "tlog-removable-files-paths-are-no-list",
+      "size": "300",
+      "paths": "tile/0/000.p/5",
+      "expected": "TLOG_TILES_INPUT"
+    },
+    {
+      "id": "tlog-removable-files-negative-size",
+      "size": "-1",
+      "paths": [],
+      "expected": "TLOG_TILES_RANGE"
+    },
+    {
+      "id": "tlog-removable-files-size-of-65-bits",
+      "size": "18446744073709551616",
+      "paths": [],
+      "expected": "TLOG_TILES_RANGE"
+    }
+  ]
+}

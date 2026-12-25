@@ -2,6 +2,54 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: the time limit of a sign-subtree request
+
+- The draft now gives the time limit of the checkpoint in a `/sign-subtree` request: a signature later than `at` plus `maxFutureSkew` is refused, with 30 seconds if the setting is not given. The code already did this and is unchanged.
+
+## Draft 01 snapshot: appends to a tiled log, their repetition after a lost result or a stop, its published checkpoint, a change of its key, restored states of a log or a witness, and overlapping or continued collections of witness lines
+
+- `appendEntries` in `reference/tlog-tiles.mjs` is new; it takes new log entries and gives the new root and the `tlog-tiles` files to store for them.
+- `requiredAppendFiles` lists the old files that it needs; they are checked against the last root, and a full file where a partial one is required is refused.
+- `commitAppend` in `reference/tlog-commit.mjs` is new; it stores the new state with the new files in one step, then writes the public files and signs the checkpoint with the ML-DSA-87 log key.
+- Two calls at the same time do not overwrite files of each other, and a later call finishes the files of one that stopped.
+- Each error of `commitAppend` says whether the new entries are in the log, are not, or whether this is unknown; a call without entries finishes an append whose entries are in the log.
+- An `UNKNOWN` error of `commitAppend` has `previous`, the state that the entries were to follow; a call with the same entries and `repeat: { previous }` adds them only if they are not in the log at that place.
+- `commitAppend` accepts an optional `record(previous)`, which stores that state before each write; a process that stopped repeats the call from the last recorded state and does not add its entries twice.
+- If `record` does not return true, the state is not written and the error is `TLOG_COMMIT_RECORD`.
+- Without `record`, a process that stops during a call cannot tell whether its entries are in the log, and a `previous` from an earlier error can then be out of date; a call from it can add the entries twice.
+- If a larger state is stored before the signature is complete, `commitAppend` succeeds with `checkpoint: null` and publishes nothing, because the checkpoint of the larger size covers the entries.
+- A slow log signer can still sign a smaller size after a larger one, and `commitAppend` does not release that signature; to prevent it, finish one call before the next one starts.
+- If appends always overlap, each one gets `checkpoint: null` and no checkpoint is published; finish one call before the next one starts, or make a call without entries while no append runs.
+- `commitAppend` accepts an optional `previousKey: { publicKey, sign }`; while a log changes its ML-DSA-87 key, each checkpoint then has a line of the new and the old key with one time.
+- If one of the two keys fails, `commitAppend` publishes nothing; an old key that is an ML-DSA-44 or Ed25519 key is refused.
+- During a change of the log key, list both log keys in the policies for `publishCheckpoint` and `collectWitnessLines`.
+- `removablePartialFiles` in `reference/tlog-tiles.mjs` is new; it names the partial files that a log can remove because their full files belong to the published checkpoint.
+- Pass it the size of the published checkpoint, not that of the state; otherwise a log whose state store is restored can miss the files that it has to continue from.
+- `createTileReader` in `reference/tile-client.mjs` is new; it fetches hash tiles and entry bundles from the prefix of a log and takes the full file if the log answers 404 or 410 for a partial one.
+- Its `readTile` fits `compareCheckpoints`, `compareWitnessViews`, `collectWitnessLines`, `collectSubtreeSignatures` and `checkWitnessState`; it checks no hash, and these functions do.
+- Answer 404 or 410 for a partial file that the log removed; another status, also 403, is an error for this reader.
+- If an old file is missing and a larger state is stored, `commitAppend` starts again from that state, up to `attempts`; if the state is the same, the error is still `TLOG_TILES_MISSING`.
+- `publishCheckpoint` in `reference/tlog-publish.mjs` is new; it writes the checkpoint that clients read and joins the witness lines of two checkpoints of one tree.
+- After a checkpoint that satisfies the policy is published, `publishCheckpoint` writes only ones that satisfy it and have no smaller size; `publish` of `commitAppend` can call it.
+- `publishCheckpoint` does not check that a larger checkpoint is consistent with the stored one, so it does not find a fork over two sizes; `compareCheckpoints` shows it to a client that has the earlier checkpoint.
+- `checkLogState` in `reference/tlog-restore.mjs` is new; after the state store is restored, it shows whether the state is older than a signed checkpoint and gives the state to continue from.
+- If two given checkpoints have one size and different roots, `checkLogState` shows them as evidence without reading a file.
+- `checkLogState` compares the state with the checkpoints that it gets; it cannot find a signed checkpoint that is not among them, and a log that continues without the largest one can still fork.
+- `checkWitnessState` in `reference/witness-restore.mjs` is new; after the state store of a witness is restored, it compares the record of a log with checkpoints that the witness cosigned and gives the record to continue from.
+- `checkWitnessState` cannot know of a cosigned checkpoint that it does not get; a witness that cannot be sure that it has the largest and the latest one should continue under a new name with a new key.
+- `processSignSubtree` and `processSignSubtreeBytes` accept an optional `previousKey: { publicKey, sign }`, so a witness that changes its key can sign subtrees for readers of the new and of the old key; without it, all results are the same.
+- The key of the checkpoint line in the request signs the response; a line of the old key never gets a signature of the new one.
+- Set the same `previousKey` for `add-checkpoint` and `/sign-subtree`, and remove both when no reader needs the old key or when it is compromised; its earlier subtree signatures stay valid for readers that still admit it.
+- `collectWitnessLines` asks a witness again if the size that it reports has grown but is not above the checkpoint; before, it gave up after two requests, and collections that overlapped could all miss the quorum.
+- The new setting `attempts` of `collectWitnessLines` limits the requests to one address; it is 4 by default, and `attempts: 2` gives the earlier limit.
+- If a later request finds a size above the checkpoint, the result is now `WITNESS_AHEAD` instead of `WITNESS_CONFLICT`.
+- With the new setting `keepLines: true`, `collectWitnessLines` accepts the note of an earlier call, keeps its verified witness lines and asks only the other witnesses; without it, a note with such a line is refused as before.
+- `collectWitnessLines` uses the largest time that it has read in the call; before, a clock that was set back could fail the call after the witnesses had signed, and their lines were lost.
+- A line that was refused with `ADD_CHECKPOINT_RESPONSE_TIME` after such a step back is now accepted; if one value of `clock` is too large, lines up to that time plus `maxFutureSkew` are accepted for the rest of the call.
+- After a first checkpoint with a quorum is published, `publishCheckpoint` does not store the lines of an incomplete collection; store its note and continue with `keepLines`.
+- The caller supplies the stores; each compare and write must be atomic and durable for all processes of the log or the witness.
+- The other functions are the same; of the existing vectors, only the case `witness-collect-second-conflict` changes, which now sets `attempts: 2` and has the same result.
+
 ## Draft 01 snapshot: witness state stored before the signature, and witness faults
 
 - `commitThenSign` in `reference/add-checkpoint-commit.mjs` is new; it answers an `add-checkpoint` request and signs only after the new state is stored.

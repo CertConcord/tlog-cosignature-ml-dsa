@@ -72,7 +72,7 @@ export function parseAddCheckpointRequest(text) {
   return { oldSize, proof, checkpoint };
 }
 
-function ed25519KeyID(name, publicKey) {
+export function ed25519KeyID(name, publicKey) {
   const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
   return createHash('sha256').update(Buffer.concat([Buffer.from(name + '\n', 'utf8'), Buffer.from([0x01]), raw])).digest().subarray(0, 4);
 }
@@ -125,8 +125,8 @@ const spki = key => key.export({ type: 'spki', format: 'der' });
 
 // The key that this witness name used before `publicKey`, with its own signer. It
 // is an ML-DSA-44 or ML-DSA-87 key. A reader selects a line by name and key ID, so
-// the two IDs must differ.
-function admitPreviousKey(name, publicKey, previousKey) {
+// the two IDs must differ. Exported for witness-restore.mjs only.
+export function admitPreviousKey(name, publicKey, previousKey) {
   try {
     requireValue(previousKey !== null && typeof previousKey === 'object' && !utilTypes.isProxy(previousKey), 'ADD_CHECKPOINT_POLICY');
     const { publicKey: candidate, sign } = previousKey;
@@ -144,7 +144,7 @@ function admitPreviousKey(name, publicKey, previousKey) {
 const lineBytes = (name, signatureLength) => Buffer.byteLength(`\u2014 ${name} \n`) + 4 * Math.ceil((12 + signatureLength) / 3);
 
 // Verifies what one signer returned and gives its checkpoint cosignature line. Exported
-// for add-checkpoint-commit.mjs only; not a public entry point.
+// for add-checkpoint-commit.mjs and tlog-commit.mjs only; not a public entry point.
 export function cosignatureLine(context, signed, { publicKey, keyID, signatureLength, verify: verifySignature }) {
   let signature;
   try {

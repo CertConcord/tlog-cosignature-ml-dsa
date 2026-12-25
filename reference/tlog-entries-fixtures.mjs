@@ -1,5 +1,5 @@
 // Rebuilds the trees, hash tiles and entry bundles of vectors/tlog-entries.json.
-// Used by the vector builder and the Node test only.
+// Used by that vector builder and Node test and by tlog-append-fixtures.mjs only.
 import { createHash } from 'node:crypto';
 import { leafHash, treeHash } from '../tools/merkle-consistency-tree.mjs';
 import { formatEntriesPath, parseEntriesPath, parseTilePath } from './tlog-tiles.mjs';

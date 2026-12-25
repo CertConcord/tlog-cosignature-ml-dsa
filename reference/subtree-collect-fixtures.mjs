@@ -15,7 +15,8 @@ const signatureOf = (vector, id) => Buffer.from(vector.signatures[id].base64, 'b
 const quorum = ({ quorumMet, quorumNone }) => ({ quorumMet, quorumNone });
 const fault = error => { if (typeof error.code !== 'string') throw error; return { expected: error.code, ...(error.path && { path: error.path }), ...(error.keyIDHex && { keyIDHex: error.keyIDHex }) }; };
 
-export async function runCollect(vector, item) {
+// `change.clock` gives the time of each read, counted from 0.
+export async function runCollect(vector, item, change = {}) {
   const abort = new AbortController(), requests = {}, servers = {}, tileReads = [];
   const address = id => `http://127.0.0.1:${servers[id].address().port}`;
   for (const [id, replies] of Object.entries(item.servers)) {
@@ -40,7 +41,7 @@ export async function runCollect(vector, item) {
   }
   if (item.abort === 'start') abort.abort();
   let reads = 0;
-  const clock = () => reads++ === 0 ? vector.at : item.later ?? vector.at;
+  const clock = () => change.clock ? change.clock(reads++) : reads++ === 0 ? vector.at : item.later ?? vector.at;
   const readTile = async path => {
     tileReads.push(path);
     if (item.tile === 'fails') throw new Error('tile store');

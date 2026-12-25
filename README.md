@@ -25,6 +25,12 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
 
 `subtreeProofFromTiles` and `consistencyProofFromTiles` do the same for `/sign-subtree` and `add-checkpoint` requests.
 
+`reference/tile-client.mjs` fetches these files from the URL prefix of the log. If the log has removed a partial file, it takes the full one. `readTile` fits all functions below that need it, and `readEntries` gives the entry bundles for `entriesFromTiles` (draft section 9):
+
+    const { readTile, readEntries } = createTileReader('https://log.example/a', { signal: AbortSignal.timeout(10000) });
+
+The reader checks no hash; the functions that take the files do.
+
 `reference/checkpoint-follow.mjs` compares a received checkpoint with the stored one of the same log. If the log signed two trees that do not fit together, the result has evidence that others can check (draft section 9):
 
     const { result, received, evidence } = await compareCheckpoints(stored, checkpoint, policy, { at, readTile });
@@ -39,6 +45,12 @@ Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in 
 
     const { note, quorumMet, witnesses } = await collectWitnessLines(checkpoint, policy,
       { clock: () => Math.floor(Date.now() / 1000), readTile, signal: AbortSignal.timeout(10000) });
+
+If a witness signs a smaller checkpoint in the meantime, it is asked again. `attempts` limits the requests to one address. It is 4 by default. `signal` limits the time of all requests together. If the clock goes back during the call, the largest time that was read is used, so no received line is lost.
+
+If the quorum is not met, store `note` and call again with `keepLines: true`. The lines that it has stay, and only the other witnesses are asked:
+
+    await collectWitnessLines(note, policy, { clock, readTile, signal, keepLines: true });
 
 `reference/subtree-collect.mjs` asks the same witnesses for signatures of one subtree, with that checkpoint as the reference, and checks a set of such signatures offline (draft section 7):
 
@@ -62,12 +74,47 @@ If the signer is in another process or in hardware, `commitThenSign` stores the 
 
     const { status, body, contentType, noteStored } = await commitThenSign(requestBytes, { name, publicKey, logKeys, sign, clock }, store);
 
+After the state store of a witness is restored from a copy, `checkWitnessState` compares the record of a log with checkpoints that the witness has cosigned. From an older record the witness could cosign a second tree, or a smaller size after a larger one. If the record is behind, `next` is the one to store before the next answer:
+
+    const { result, next, conflicts } = await checkWitnessState(record, cosignedNotes, { name, publicKey, logKeys }, { readTile });
+
 `entriesFromTiles` reads log entries from the entry bundles of the same log and returns them only after each has matched its leaf hash in the tree:
 
     const { tiles, bundles } = requiredEntryFiles(size, start, end);
     const entries = entriesFromTiles({ size, root }, start, end, files);
 
-Only `collectWitnessLines`, `collectSubtreeSignatures` and `compareWitnessViews` open network connections.
+`appendEntries` is for the log itself. It checks the last files of the tree against the last root of the log and gives the new root and the files to store before the next checkpoint is signed:
+
+    const { tiles, bundles } = requiredAppendFiles(size);
+    const next = appendEntries({ size, root }, entries, files);
+    for (const { path, bytes } of next.files) await store(path, bytes);
+
+`commitAppend` does the whole append for a store that the caller supplies. It stores the new state and files in one step, writes the public files and signs the checkpoint last. Each error says in `entries` whether the new entries are in the log:
+
+    const { size, root, checkpoint, published } = await commitAppend(entries, { origin, publicKey, sign, clock },
+      { read, readFile, replace, writeFile, publish });
+
+If another call stores a larger state before the signature is complete, `checkpoint` is null. The entries are in the log, and the checkpoint of the larger size covers them. Do not add them again. If appends always overlap, no checkpoint is published, so finish one call before the next one starts. If a checkpoint is missing, make a call without entries while no append runs.
+
+While a log changes from one ML-DSA-87 key to another, `previousKey: { publicKey, sign }` in the settings adds a line by the old key, so readers and witnesses that admit only one of the keys can use each checkpoint.
+
+If the error says `UNKNOWN`, the write of the state gave no result, and `previous` is the state that the entries were to follow. Repeat the call with the same entries and `repeat: { previous }` in the settings, with the `previous` of the last error, until an answer is not `UNKNOWN`. The entries are then added only if they are not in the log at that place.
+
+If the process can stop during a call, also set `record`. It gets this state before each write, stores it with the entries, and returns true after it is durable. After a restart, repeat the call from the last recorded state, or as a new call if there is none. The first process must have ended. Without `record`, a `previous` from an earlier error can be out of date after a stop, and a call from it can add the entries twice.
+
+When a tile or an entry bundle is full, the log can remove its partial files. `removablePartialFiles` names them. Give it the size of the published checkpoint, because a larger stored state can be lost in a restore:
+
+    for (const path of removablePartialFiles(publishedSize, paths)) await removeFile(path);
+
+After the state store is restored from a copy, `checkLogState` compares the state with checkpoints that the log has signed. An append from an older state would fork the log. If the state is behind, `next` is the one to store before the next append:
+
+    const { result, next, conflicts } = await checkLogState(state, [published, ...fromWitnesses], policy, { readFile });
+
+`publishCheckpoint` writes the checkpoint that clients read. It keeps the witness lines when the log signs the same tree again, joins the lines that several processes collect, and does not replace a checkpoint that satisfies the policy by one that does not. `publish` above can call it:
+
+    const { checkpoint, published, quorumMet } = await publishCheckpoint(note, policy, { clock }, { read, replace });
+
+Of these functions, only `collectWitnessLines`, `collectSubtreeSignatures`, `compareWitnessViews` and the two of `createTileReader` open network connections.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
 
@@ -90,16 +137,35 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-extension-log-line-vectors.py
     python3 tools/verify-witness-timestamp-order-vectors.py
     python3 tools/verify-tlog-policy-vectors.py
+    python3 tools/verify-tlog-policy-mldsa87-log-vectors.py
+    python3 tools/verify-tlog-policy-octets-vectors.py
     python3 tools/verify-tlog-proof-vectors.py
     python3 tools/verify-tlog-tiles-vectors.py
     python3 tools/verify-tlog-entries-vectors.py
+    python3 tools/verify-tile-client-vectors.py
+    python3 tools/verify-tlog-append-vectors.py
+    python3 tools/verify-tlog-removable-files-vectors.py
+    python3 tools/verify-tlog-commit-vectors.py
+    python3 tools/verify-tlog-commit-previous-key-vectors.py
+    python3 tools/verify-tlog-commit-repeat-vectors.py
+    python3 tools/verify-tlog-commit-record-vectors.py
+    python3 tools/verify-tlog-commit-late-signature-vectors.py
+    python3 tools/verify-tlog-commit-removed-file-vectors.py
+    python3 tools/verify-tlog-publish-vectors.py
+    python3 tools/verify-tlog-restore-vectors.py
+    python3 tools/verify-witness-restore-vectors.py
     python3 tools/verify-role-identifiers-vectors.py
     python3 tools/verify-key-rotation-vectors.py
     python3 tools/verify-witness-key-overlap-vectors.py
     python3 tools/verify-witness-collect-vectors.py
+    python3 tools/verify-witness-collect-overlap-vectors.py
+    python3 tools/verify-witness-collect-keep-lines-vectors.py
+    python3 tools/verify-witness-collect-clock-vectors.py
     python3 tools/verify-checkpoint-follow-vectors.py
     python3 tools/verify-witness-views-vectors.py
+    python3 tools/verify-time-limits-vectors.py
     python3 tools/verify-subtree-collect-vectors.py
+    python3 tools/verify-subtree-previous-key-vectors.py
     python3 tools/verify-quorum-intersection-vectors.py
     python3 tools/verify-add-checkpoint-commit-vectors.py
     python3 tools/verify-commit-then-sign-vectors.py
@@ -168,6 +234,8 @@ The maximum-carriage vector combines a 49-character range line, 63 valid proof h
 The UTF-8 name vectors extend the experimental profile to C2SP's 1–255-byte cosigner-name and log-origin grammar. They freeze 6,339- and 6,811-byte signed requests, six complete negative request wires, a 6,173-byte authenticated response and a wrong-message response. The larger positive uses 255-byte multibyte names; negatives cover a changed origin, distinct composed and decomposed names, a Unicode space, `+`, a changed experimental key hint and a 256-byte name. Node carries the bytes through a real loopback client and witness; Python independently rebuilds the signed inputs and wires and verifies the stored ML-DSA-87 signatures. Unicode 18.0 `White_Space` is pinned for the space exclusion.
 
 `processSignSubtreeBytes` accepts a raw HTTP request body, decodes it as strict UTF-8 and passes the text to `processSignSubtree`. Malformed UTF-8, surrogate and overlong encodings, truncated sequences, a leading byte order mark and bodies over 1 MiB return 400; a non-byte argument throws `SUBTREE_REQUEST_BYTES`. The raw vectors freeze a 6,335-byte signed request whose witness name ends in U+FFFD and five 400 bodies derived from it, including the FF byte that a lossy decoder maps to the same text. Node runs them through the API and a loopback HTTP server; Python independently rebuilds the request, checks each mutation and decoding result and verifies the stored ML-DSA-87 signatures.
+
+While a witness changes its key, `previousKey: { publicKey, sign }` in the settings of `processSignSubtreeBytes` also serves readers that admit only the old key, which can be ML-DSA-44 or ML-DSA-87. The key of the one checkpoint line in the request signs the response. Give `processAddCheckpointBytes` the same setting, and remove both when no reader needs the old key or when it is compromised.
 
 The raw subtree adapter vectors fix the same signed 6,335-byte request, its 6,173-byte response, a 6,336-byte shared-view wire after one invalid FF byte is appended, and a 1,048,577-byte over-limit body. The byte entry reads `originKnown` and `sign` once and decodes only the native byte span admitted before a nonzero-offset shared view grows. Five cases cover callback selection and fixed-span success plus invalid UTF-8 and over-limit rejection without signing. Node checks the adapter and the decoded-text entry; Python independently reconstructs the signed request, checks the added wire and response bytes, and verifies both stored ML-DSA-87 signatures.
 

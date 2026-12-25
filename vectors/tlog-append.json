@@ -1,0 +1,2284 @@
+{
+  "schemaVersion": 1,
+  "scope": "C2SP tlog-tiles files that a log writes for new entries",
+  "source": {
+    "tiles": "c2spTiles",
+    "merkleTree": "rfc6962MerkleHash"
+  },
+  "recordPrefixAscii": "certconcord-tlog-append-record-",
+  "otherPrefixAscii": "certconcord-tlog-append-other-",
+  "sparsePrefixAscii": "certconcord-tlog-append-hash-",
+  "cases": [
+    {
+      "id": "tlog-append-size-0-plus-1",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        1
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "results": [
+        {
+          "size": "1",
+          "rootHex": "0a3f2a5f91fc7ad807223b5207a24ea203c51178911d0cafe64b483c3f0ff13e",
+          "files": [
+            {
+              "path": "tile/entries/000.p/1",
+              "sha256": "a4aa474494750d537101d7d801a45ad8c87cd276f43402a45f045886189a1b16"
+            },
+            {
+              "path": "tile/0/000.p/1",
+              "sha256": "2a4479f1ec51275e813ca21dbf0e44f12c4ff26481f748b8a8a99968f39bbc71"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-0-plus-255",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        255
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "results": [
+        {
+          "size": "255",
+          "rootHex": "6b822b53e9cc4348658e1261a93c8cecb4e616b81eb4c9eef16aa79f45b513d4",
+          "files": [
+            {
+              "path": "tile/entries/000.p/255",
+              "sha256": "b051330e24d9d6af38bf15e7d33218e1feaaa94762a95b0ac09f8f99845be455"
+            },
+            {
+              "path": "tile/0/000.p/255",
+              "sha256": "192a0ecb3efaaf0c54c3d3b79024eefcca6881982a1911cd74dd0c97eaa25a8e"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-0-plus-256",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        256
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "results": [
+        {
+          "size": "256",
+          "rootHex": "8bb4c0b111cec04b674d41ca8cf50f6164044d0ab875b50dd0f335215930e4f6",
+          "files": [
+            {
+              "path": "tile/entries/000",
+              "sha256": "a0c227ae6482c6015422849c2f687ef2f999122161a32010035bd1f97f333875"
+            },
+            {
+              "path": "tile/0/000",
+              "sha256": "3299d8ba9d6c987ade6367842d09860129340cef63b4a671acc225b06c97ec62"
+            },
+            {
+              "path": "tile/1/000.p/1",
+              "sha256": "334fd12f957042098cfc09180dae4b9fbe1ae71a4e53451c9cc035e0fdfe5dba"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-0-plus-257",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        257
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "results": [
+        {
+          "size": "257",
+          "rootHex": "5ef41e91a80d6a73f74e23bab4c49baf0e5eb04ebb67ea728a5328510bb8bbe8",
+          "files": [
+            {
+              "path": "tile/entries/000",
+              "sha256": "a0c227ae6482c6015422849c2f687ef2f999122161a32010035bd1f97f333875"
+            },
+            {
+              "path": "tile/entries/001.p/1",
+              "sha256": "e70dfe5b18e33ad181e1beee6689c406ff9494c4ec2a601731ad2f6d90718b3c"
+            },
+            {
+              "path": "tile/0/000",
+              "sha256": "3299d8ba9d6c987ade6367842d09860129340cef63b4a671acc225b06c97ec62"
+            },
+            {
+              "path": "tile/0/001.p/1",
+              "sha256": "869219fd435e1e2425cab4b7d2bb741dc774b640fe230208c106cd6078c1dfb9"
+            },
+            {
+              "path": "tile/1/000.p/1",
+              "sha256": "334fd12f957042098cfc09180dae4b9fbe1ae71a4e53451c9cc035e0fdfe5dba"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-1-plus-1",
+      "tree": "records",
+      "size": "1",
+      "append": [
+        1
+      ],
+      "oldRootHex": "0a3f2a5f91fc7ad807223b5207a24ea203c51178911d0cafe64b483c3f0ff13e",
+      "required": [
+        "tile/0/000.p/1",
+        "tile/entries/000.p/1"
+      ],
+      "results": [
+        {
+          "size": "2",
+          "rootHex": "5d0eb324a5f9ba42f09cae25d45092bb677d9be36d921cd82bd3fec9ce9d2c6c",
+          "files": [
+            {
+              "path": "tile/entries/000.p/2",
+              "sha256": "800703654ef5577633b7eff3c08abb6de65587d5ff9a8702d7239cfb611abbac"
+            },
+            {
+              "path": "tile/0/000.p/2",
+              "sha256": "8c5f47f6503372835e2cb4857b4216f23e7e1a17b7693b0dcfd32266c826dbdd"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-5-plus-3",
+      "tree": "records",
+      "size": "5",
+      "append": [
+        3
+      ],
+      "oldRootHex": "904168e24c12bf4e2546e7670eb7708101d0523f63aeb25ff7ddc89a9ee395f0",
+      "required": [
+        "tile/0/000.p/5",
+        "tile/entries/000.p/5"
+      ],
+      "results": [
+        {
+          "size": "8",
+          "rootHex": "cb3931f47e18a7e87b2f7d182781743fbc4e09ae2edae1d483c0edf93d0b3eab",
+          "files": [
+            {
+              "path": "tile/entries/000.p/8",
+              "sha256": "fa0700fa0d983acc25084b8892bbaffb55b3ea89e3653a7da75254da197017be"
+            },
+            {
+              "path": "tile/0/000.p/8",
+              "sha256": "53ab72017e00291284fda281acb46369a3dd4e44aea5233212121b98d0d7b8d5"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-255-plus-1",
+      "tree": "records",
+      "size": "255",
+      "append": [
+        1
+      ],
+      "oldRootHex": "6b822b53e9cc4348658e1261a93c8cecb4e616b81eb4c9eef16aa79f45b513d4",
+      "required": [
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255"
+      ],
+      "results": [
+        {
+          "size": "256",
+          "rootHex": "8bb4c0b111cec04b674d41ca8cf50f6164044d0ab875b50dd0f335215930e4f6",
+          "files": [
+            {
+              "path": "tile/entries/000",
+              "sha256": "a0c227ae6482c6015422849c2f687ef2f999122161a32010035bd1f97f333875"
+            },
+            {
+              "path": "tile/0/000",
+              "sha256": "3299d8ba9d6c987ade6367842d09860129340cef63b4a671acc225b06c97ec62"
+            },
+            {
+              "path": "tile/1/000.p/1",
+              "sha256": "334fd12f957042098cfc09180dae4b9fbe1ae71a4e53451c9cc035e0fdfe5dba"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-255-plus-2",
+      "tree": "records",
+      "size": "255",
+      "append": [
+        2
+      ],
+      "oldRootHex": "6b822b53e9cc4348658e1261a93c8cecb4e616b81eb4c9eef16aa79f45b513d4",
+      "required": [
+        "tile/0/000.p/255",
+        "tile/entries/000.p/255"
+      ],
+      "results": [
+        {
+          "size": "257",
+          "rootHex": "5ef41e91a80d6a73f74e23bab4c49baf0e5eb04ebb67ea728a5328510bb8bbe8",
+          "files": [
+            {
+              "path": "tile/entries/000",
+              "sha256": "a0c227ae6482c6015422849c2f687ef2f999122161a32010035bd1f97f333875"
+            },
+            {
+              "path": "tile/entries/001.p/1",
+              "sha256": "e70dfe5b18e33ad181e1beee6689c406ff9494c4ec2a601731ad2f6d90718b3c"
+            },
+            {
+              "path": "tile/0/000",
+              "sha256": "3299d8ba9d6c987ade6367842d09860129340cef63b4a671acc225b06c97ec62"
+            },
+            {
+              "path": "tile/0/001.p/1",
+              "sha256": "869219fd435e1e2425cab4b7d2bb741dc774b640fe230208c106cd6078c1dfb9"
+            },
+            {
+              "path": "tile/1/000.p/1",
+              "sha256": "334fd12f957042098cfc09180dae4b9fbe1ae71a4e53451c9cc035e0fdfe5dba"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-256-plus-1",
+      "tree": "records",
+      "size": "256",
+      "append": [
+        1
+      ],
+      "oldRootHex": "8bb4c0b111cec04b674d41ca8cf50f6164044d0ab875b50dd0f335215930e4f6",
+      "required": [
+        "tile/1/000.p/1"
+      ],
+      "results": [
+        {
+          "size": "257",
+          "rootHex": "5ef41e91a80d6a73f74e23bab4c49baf0e5eb04ebb67ea728a5328510bb8bbe8",
+          "files": [
+            {
+              "path": "tile/entries/001.p/1",
+              "sha256": "e70dfe5b18e33ad181e1beee6689c406ff9494c4ec2a601731ad2f6d90718b3c"
+            },
+            {
+              "path": "tile/0/001.p/1",
+              "sha256": "869219fd435e1e2425cab4b7d2bb741dc774b640fe230208c106cd6078c1dfb9"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-257-plus-255",
+      "tree": "records",
+      "size": "257",
+      "append": [
+        255
+      ],
+      "oldRootHex": "5ef41e91a80d6a73f74e23bab4c49baf0e5eb04ebb67ea728a5328510bb8bbe8",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/1",
+        "tile/entries/001.p/1"
+      ],
+      "results": [
+        {
+          "size": "512",
+          "rootHex": "c9cbf1aef49b02b9feabac2bf919235aada88012b24bd16e334d3a764f2b9ec8",
+          "files": [
+            {
+              "path": "tile/entries/001",
+              "sha256": "b881990dfc467f97c7204a947963f7cf6197faf4f2bcef7df876c02211582775"
+            },
+            {
+              "path": "tile/0/001",
+              "sha256": "f030dd9b2ba2f578891f53aa0236cbcb0727c20099d82a0c85b5b2024e8821f3"
+            },
+            {
+              "path": "tile/1/000.p/2",
+              "sha256": "e135acedc4ec121628e5cc6cf57aa2c3077ae413eac6b0a868f86d5137b20f09"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-257-plus-256",
+      "tree": "records",
+      "size": "257",
+      "append": [
+        256
+      ],
+      "oldRootHex": "5ef41e91a80d6a73f74e23bab4c49baf0e5eb04ebb67ea728a5328510bb8bbe8",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/1",
+        "tile/entries/001.p/1"
+      ],
+      "results": [
+        {
+          "size": "513",
+          "rootHex": "9d4faadb9e708c62cfdc00b29b49261c3b2808317699602f29029d60213c9fd2",
+          "files": [
+            {
+              "path": "tile/entries/001",
+              "sha256": "b881990dfc467f97c7204a947963f7cf6197faf4f2bcef7df876c02211582775"
+            },
+            {
+              "path": "tile/entries/002.p/1",
+              "sha256": "db495cc6792e6c8baa641f7c83c88a7f7e00948c50269fde44adb5f35c0d3c0d"
+            },
+            {
+              "path": "tile/0/001",
+              "sha256": "f030dd9b2ba2f578891f53aa0236cbcb0727c20099d82a0c85b5b2024e8821f3"
+            },
+            {
+              "path": "tile/0/002.p/1",
+              "sha256": "e41676cca9b0c4a7037f7283e649172842a68b742a430bd0d49afdf2f68c0620"
+            },
+            {
+              "path": "tile/1/000.p/2",
+              "sha256": "e135acedc4ec121628e5cc6cf57aa2c3077ae413eac6b0a868f86d5137b20f09"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-300-plus-700",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        700
+      ],
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "results": [
+        {
+          "size": "1000",
+          "rootHex": "4af4a0726c10507fefef5ec483e9d3fb31225fe8646c7b2fd05513a3caf7dcf7",
+          "files": [
+            {
+              "path": "tile/entries/001",
+              "sha256": "b881990dfc467f97c7204a947963f7cf6197faf4f2bcef7df876c02211582775"
+            },
+            {
+              "path": "tile/entries/002",
+              "sha256": "ae7b7239f2ca0b540d71387b13939766786cac0e24400bc049dda69b9766f5e8"
+            },
+            {
+              "path": "tile/entries/003.p/232",
+              "sha256": "54f82d603c5fc09f5869c181c5fbd157ef5546962558b8755fdbad4e5aff4dc3"
+            },
+            {
+              "path": "tile/0/001",
+              "sha256": "f030dd9b2ba2f578891f53aa0236cbcb0727c20099d82a0c85b5b2024e8821f3"
+            },
+            {
+              "path": "tile/0/002",
+              "sha256": "cfb7da9fd97d4cf56d541345514378b8b2ec2c0a772f02cfcb170c84e66976d7"
+            },
+            {
+              "path": "tile/0/003.p/232",
+              "sha256": "2d255497004332ad29b7cdf1dd679b93b0b9c1867aeb6e383c167c75a274a327"
+            },
+            {
+              "path": "tile/1/000.p/3",
+              "sha256": "c34b19fd0d47f6dfa85e59f0bf6a52c97a0ec3634e23108e3831be717a62e90f"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-511-plus-1",
+      "tree": "records",
+      "size": "511",
+      "append": [
+        1
+      ],
+      "oldRootHex": "81017465fc189bd5012ee3e6af954a85fc4751b3df30e96f7db10dbfb0106c8c",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/255",
+        "tile/entries/001.p/255"
+      ],
+      "results": [
+        {
+          "size": "512",
+          "rootHex": "c9cbf1aef49b02b9feabac2bf919235aada88012b24bd16e334d3a764f2b9ec8",
+          "files": [
+            {
+              "path": "tile/entries/001",
+              "sha256": "b881990dfc467f97c7204a947963f7cf6197faf4f2bcef7df876c02211582775"
+            },
+            {
+              "path": "tile/0/001",
+              "sha256": "f030dd9b2ba2f578891f53aa0236cbcb0727c20099d82a0c85b5b2024e8821f3"
+            },
+            {
+              "path": "tile/1/000.p/2",
+              "sha256": "e135acedc4ec121628e5cc6cf57aa2c3077ae413eac6b0a868f86d5137b20f09"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-512-plus-1",
+      "tree": "records",
+      "size": "512",
+      "append": [
+        1
+      ],
+      "oldRootHex": "c9cbf1aef49b02b9feabac2bf919235aada88012b24bd16e334d3a764f2b9ec8",
+      "required": [
+        "tile/1/000.p/2"
+      ],
+      "results": [
+        {
+          "size": "513",
+          "rootHex": "9d4faadb9e708c62cfdc00b29b49261c3b2808317699602f29029d60213c9fd2",
+          "files": [
+            {
+              "path": "tile/entries/002.p/1",
+              "sha256": "db495cc6792e6c8baa641f7c83c88a7f7e00948c50269fde44adb5f35c0d3c0d"
+            },
+            {
+              "path": "tile/0/002.p/1",
+              "sha256": "e41676cca9b0c4a7037f7283e649172842a68b742a430bd0d49afdf2f68c0620"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-700-plus-1",
+      "tree": "records",
+      "size": "700",
+      "append": [
+        1
+      ],
+      "oldRootHex": "09e1d9597a07f4cc6838f9cfcc000941c435465574a5601d798c0adcf0c91450",
+      "required": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/188",
+        "tile/entries/002.p/188"
+      ],
+      "results": [
+        {
+          "size": "701",
+          "rootHex": "716bdb2a2adb9a2899f294dae324cbf78a8a31a950835e8a4602d6cf8ad14544",
+          "files": [
+            {
+              "path": "tile/entries/002.p/189",
+              "sha256": "84d788174963045b31776090162782ac38e62568735874193c85448d57298921"
+            },
+            {
+              "path": "tile/0/002.p/189",
+              "sha256": "dadf1463c85293287fd8407580b1708b2bbabc9acbb5339a0ad1298fb6e398e7"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-65535-plus-1",
+      "tree": "records",
+      "size": "65535",
+      "append": [
+        1
+      ],
+      "oldRootHex": "9e9bdc565cee2a7ac7637cb6ab9c0f90f9b34c08cc3f4c0093881635ccf2eb9a",
+      "required": [
+        "tile/1/000.p/255",
+        "tile/0/255.p/255",
+        "tile/entries/255.p/255"
+      ],
+      "results": [
+        {
+          "size": "65536",
+          "rootHex": "729e01a073dec5349a4bda8a337b33578c577a297600a6a719b9df3f06a03846",
+          "files": [
+            {
+              "path": "tile/entries/255",
+              "sha256": "186c39b7fbaa9d8c46de3f229e40870f513cfc36b81b87ed7f500eec9017eb2e"
+            },
+            {
+              "path": "tile/0/255",
+              "sha256": "fe3ff433200da58e18f7fd129c6be17ac9698fa00efc46b09b04da3801f443d6"
+            },
+            {
+              "path": "tile/1/000",
+              "sha256": "d710267f709058be34efe9df3bb053ab73b34b3d36c7980171c72c9d910c66b6"
+            },
+            {
+              "path": "tile/2/000.p/1",
+              "sha256": "59bdae9fa41594cd37a0656a129bf3e407f30edead6ee7d3f9174a454818584f"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-65535-plus-2",
+      "tree": "records",
+      "size": "65535",
+      "append": [
+        2
+      ],
+      "oldRootHex": "9e9bdc565cee2a7ac7637cb6ab9c0f90f9b34c08cc3f4c0093881635ccf2eb9a",
+      "required": [
+        "tile/1/000.p/255",
+        "tile/0/255.p/255",
+        "tile/entries/255.p/255"
+      ],
+      "results": [
+        {
+          "size": "65537",
+          "rootHex": "d7b9af06e8c97e67ddd5c7d769089e61b14351afb840b58eadffc2f662a9211a",
+          "files": [
+            {
+              "path": "tile/entries/255",
+              "sha256": "186c39b7fbaa9d8c46de3f229e40870f513cfc36b81b87ed7f500eec9017eb2e"
+            },
+            {
+              "path": "tile/entries/256.p/1",
+              "sha256": "2fd1503f80814a241f646e6dbb7777d3fcdbb4c72d5b2402945f920fd5a0edbc"
+            },
+            {
+              "path": "tile/0/255",
+              "sha256": "fe3ff433200da58e18f7fd129c6be17ac9698fa00efc46b09b04da3801f443d6"
+            },
+            {
+              "path": "tile/0/256.p/1",
+              "sha256": "422f6fac6b01b6294bcc00f5b45a9bab31893619ca9e75e0d9fae4bab89af590"
+            },
+            {
+              "path": "tile/1/000",
+              "sha256": "d710267f709058be34efe9df3bb053ab73b34b3d36c7980171c72c9d910c66b6"
+            },
+            {
+              "path": "tile/2/000.p/1",
+              "sha256": "59bdae9fa41594cd37a0656a129bf3e407f30edead6ee7d3f9174a454818584f"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-65536-plus-1",
+      "tree": "records",
+      "size": "65536",
+      "append": [
+        1
+      ],
+      "oldRootHex": "729e01a073dec5349a4bda8a337b33578c577a297600a6a719b9df3f06a03846",
+      "required": [
+        "tile/2/000.p/1"
+      ],
+      "results": [
+        {
+          "size": "65537",
+          "rootHex": "d7b9af06e8c97e67ddd5c7d769089e61b14351afb840b58eadffc2f662a9211a",
+          "files": [
+            {
+              "path": "tile/entries/256.p/1",
+              "sha256": "2fd1503f80814a241f646e6dbb7777d3fcdbb4c72d5b2402945f920fd5a0edbc"
+            },
+            {
+              "path": "tile/0/256.p/1",
+              "sha256": "422f6fac6b01b6294bcc00f5b45a9bab31893619ca9e75e0d9fae4bab89af590"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-65836-plus-1",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "results": [
+        {
+          "size": "65837",
+          "rootHex": "372d34dc12f91f8038b6d57003de08aaa9623eea3efe15f49fe771c8673d3a41",
+          "files": [
+            {
+              "path": "tile/entries/257.p/45",
+              "sha256": "5901209c6a5aac9f8e32c13a413554b2bc27c332eff1dd566c13ef1b16853413"
+            },
+            {
+              "path": "tile/0/257.p/45",
+              "sha256": "0d40c1fd2275919ca24cfbf34ad3ccd6518f57ddc19b3ddad50d902d1eabb0df"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-65836-plus-300",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        300
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "results": [
+        {
+          "size": "66136",
+          "rootHex": "3a0c6c36ad2ec6d481e400ded0b61add5a4ed82ec350db0b53be161b3ab9579b",
+          "files": [
+            {
+              "path": "tile/entries/257",
+              "sha256": "b2f23cabe2e99af6409653a7e9295a9ff08e21b237e1f3bf14defab721ddbbd5"
+            },
+            {
+              "path": "tile/entries/258.p/88",
+              "sha256": "e013dfbc1edc6059abfccfb6fdbfae6a7a416b1b9cdcad38ddbe01f125192e03"
+            },
+            {
+              "path": "tile/0/257",
+              "sha256": "978b78b10a64d3dcb6b73812ef5871416dbcd3180631c575e97d25fadd08ff1e"
+            },
+            {
+              "path": "tile/0/258.p/88",
+              "sha256": "27473c4d9e30eb9b799debed01e25c6b30337d767be1127bc418a05ef658b736"
+            },
+            {
+              "path": "tile/1/001.p/2",
+              "sha256": "aff403ca27c3471a0cc678322be0a474a56388142586f79f8f5db2769fc16011"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-2-56-minus-1-plus-1",
+      "tree": "sparse",
+      "size": "72057594037927935",
+      "append": [
+        1
+      ],
+      "oldRootHex": "de3b56d3196ab61258572eafbecc44cb2ef9264e021bc9aac37ed70588a41c6e",
+      "required": [
+        "tile/6/000.p/255",
+        "tile/5/255.p/255",
+        "tile/4/x065/535.p/255",
+        "tile/3/x016/x777/215.p/255",
+        "tile/2/x004/x294/x967/295.p/255",
+        "tile/1/x001/x099/x511/x627/775.p/255",
+        "tile/0/x281/x474/x976/x710/655.p/255",
+        "tile/entries/x281/x474/x976/x710/655.p/255"
+      ],
+      "results": [
+        {
+          "size": "72057594037927936",
+          "rootHex": "a04303952b4741eab6bff33dd70a55e915efb14367013d78d7498fb9399d568e",
+          "files": [
+            {
+              "path": "tile/entries/x281/x474/x976/x710/655",
+              "sha256": "88c11531c424f565280a5589040b5f3de5e302fe6983f7978f80c574040c8605"
+            },
+            {
+              "path": "tile/0/x281/x474/x976/x710/655",
+              "sha256": "4908c77708f58e2eed66a9029bd210ae830566c59e9c760705185e36d75b2e8f"
+            },
+            {
+              "path": "tile/1/x001/x099/x511/x627/775",
+              "sha256": "21a6525b789c8a52c4ff8066747efbea99cfed4a80379e9865552a2ceb1fa99a"
+            },
+            {
+              "path": "tile/2/x004/x294/x967/295",
+              "sha256": "21a36e5c3081e62378ab91e17240bb975991abef1695dbc853bb0106049d3784"
+            },
+            {
+              "path": "tile/3/x016/x777/215",
+              "sha256": "3f779a4eafe871488ff0f12ddef095e10671c7794fd3b897c45adaab1c3040e4"
+            },
+            {
+              "path": "tile/4/x065/535",
+              "sha256": "7e6999065a3877b2da9722b39cd614c2efd170070037da77d4636e012b6ea207"
+            },
+            {
+              "path": "tile/5/255",
+              "sha256": "01044351988635611705855fba697174816ea2dd1f7aa73aabb52e825ef46e80"
+            },
+            {
+              "path": "tile/6/000",
+              "sha256": "4d6045e20d2f8847fa0ee7c61e5e4b643ab53a7859a1993403fd8609127e5318"
+            },
+            {
+              "path": "tile/7/000.p/1",
+              "sha256": "e585a047608e8ad441e59e4201c3d0b081207d87ad11f4751405e6eccf1bf211"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-2-56-minus-1-plus-2",
+      "tree": "sparse",
+      "size": "72057594037927935",
+      "append": [
+        2
+      ],
+      "oldRootHex": "de3b56d3196ab61258572eafbecc44cb2ef9264e021bc9aac37ed70588a41c6e",
+      "required": [
+        "tile/6/000.p/255",
+        "tile/5/255.p/255",
+        "tile/4/x065/535.p/255",
+        "tile/3/x016/x777/215.p/255",
+        "tile/2/x004/x294/x967/295.p/255",
+        "tile/1/x001/x099/x511/x627/775.p/255",
+        "tile/0/x281/x474/x976/x710/655.p/255",
+        "tile/entries/x281/x474/x976/x710/655.p/255"
+      ],
+      "results": [
+        {
+          "size": "72057594037927937",
+          "rootHex": "636380077b2b21558472479ed61d761bea8895bdaa2ee50b5387f4f53704b60e",
+          "files": [
+            {
+              "path": "tile/entries/x281/x474/x976/x710/655",
+              "sha256": "88c11531c424f565280a5589040b5f3de5e302fe6983f7978f80c574040c8605"
+            },
+            {
+              "path": "tile/entries/x281/x474/x976/x710/656.p/1",
+              "sha256": "f0cec158cba49f6c558557a7d8b2dc4105edfefc8f7be82cf1223cc405641343"
+            },
+            {
+              "path": "tile/0/x281/x474/x976/x710/655",
+              "sha256": "4908c77708f58e2eed66a9029bd210ae830566c59e9c760705185e36d75b2e8f"
+            },
+            {
+              "path": "tile/0/x281/x474/x976/x710/656.p/1",
+              "sha256": "03085aefda8b07fc4f71364602b38d6668de2b90f7d3ffcf6dd50c492d867496"
+            },
+            {
+              "path": "tile/1/x001/x099/x511/x627/775",
+              "sha256": "21a6525b789c8a52c4ff8066747efbea99cfed4a80379e9865552a2ceb1fa99a"
+            },
+            {
+              "path": "tile/2/x004/x294/x967/295",
+              "sha256": "21a36e5c3081e62378ab91e17240bb975991abef1695dbc853bb0106049d3784"
+            },
+            {
+              "path": "tile/3/x016/x777/215",
+              "sha256": "3f779a4eafe871488ff0f12ddef095e10671c7794fd3b897c45adaab1c3040e4"
+            },
+            {
+              "path": "tile/4/x065/535",
+              "sha256": "7e6999065a3877b2da9722b39cd614c2efd170070037da77d4636e012b6ea207"
+            },
+            {
+              "path": "tile/5/255",
+              "sha256": "01044351988635611705855fba697174816ea2dd1f7aa73aabb52e825ef46e80"
+            },
+            {
+              "path": "tile/6/000",
+              "sha256": "4d6045e20d2f8847fa0ee7c61e5e4b643ab53a7859a1993403fd8609127e5318"
+            },
+            {
+              "path": "tile/7/000.p/1",
+              "sha256": "e585a047608e8ad441e59e4201c3d0b081207d87ad11f4751405e6eccf1bf211"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-2-63-minus-1-plus-1",
+      "tree": "sparse",
+      "size": "9223372036854775807",
+      "append": [
+        1
+      ],
+      "oldRootHex": "ce5f134b14fe11b77a0c5293bfdd193631424fd2ad776b093a34f0f99607ef76",
+      "required": [
+        "tile/7/000.p/127",
+        "tile/6/127.p/255",
+        "tile/5/x032/767.p/255",
+        "tile/4/x008/x388/607.p/255",
+        "tile/3/x002/x147/x483/647.p/255",
+        "tile/2/x549/x755/x813/887.p/255",
+        "tile/1/x140/x737/x488/x355/327.p/255",
+        "tile/0/x036/x028/x797/x018/x963/967.p/255",
+        "tile/entries/x036/x028/x797/x018/x963/967.p/255"
+      ],
+      "results": [
+        {
+          "size": "9223372036854775808",
+          "rootHex": "86db4610c273a969a1590806b134ce0f80e5f7472a9495c472424421a9c5da92",
+          "files": [
+            {
+              "path": "tile/entries/x036/x028/x797/x018/x963/967",
+              "sha256": "302c539193b776a1264e3b12e46f1f91519de282d7a7868d1024b263aac88e10"
+            },
+            {
+              "path": "tile/0/x036/x028/x797/x018/x963/967",
+              "sha256": "c6b99305695a0596f4784d53026e2b8a3caff8567dedef919286188ee517fdb5"
+            },
+            {
+              "path": "tile/1/x140/x737/x488/x355/327",
+              "sha256": "cb21696ce53bba3fee74e46d86b26f186859d1d72b1c4ee43a27ad376a782180"
+            },
+            {
+              "path": "tile/2/x549/x755/x813/887",
+              "sha256": "8c1a7489334ecadb2125fb5f0e01425d4e087849fca838703a002ad46be3182a"
+            },
+            {
+              "path": "tile/3/x002/x147/x483/647",
+              "sha256": "07d9fb5ade2c067ae40d87fe1d3c400d8f8b8de670a8283893df55a80b33b212"
+            },
+            {
+              "path": "tile/4/x008/x388/607",
+              "sha256": "ca13229f986770615de793619f2c16450216065de93db268af08a41196afba21"
+            },
+            {
+              "path": "tile/5/x032/767",
+              "sha256": "3dcd45e5bcceb072bb2d42f170dd051abe81b1df0b54b4290d87acc4e8f012c2"
+            },
+            {
+              "path": "tile/6/127",
+              "sha256": "76dee6fb1d31c9fd0b2838b864f6f55bfcc61b443c076246f642845d4e9aae18"
+            },
+            {
+              "path": "tile/7/000.p/128",
+              "sha256": "d2bce3520bf0b032556f0b0dc406e6fd1f7944c61de5acbfb33c7a9d1d32cd20"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-2-63-minus-1-plus-300",
+      "tree": "sparse",
+      "size": "9223372036854775807",
+      "append": [
+        300
+      ],
+      "oldRootHex": "ce5f134b14fe11b77a0c5293bfdd193631424fd2ad776b093a34f0f99607ef76",
+      "required": [
+        "tile/7/000.p/127",
+        "tile/6/127.p/255",
+        "tile/5/x032/767.p/255",
+        "tile/4/x008/x388/607.p/255",
+        "tile/3/x002/x147/x483/647.p/255",
+        "tile/2/x549/x755/x813/887.p/255",
+        "tile/1/x140/x737/x488/x355/327.p/255",
+        "tile/0/x036/x028/x797/x018/x963/967.p/255",
+        "tile/entries/x036/x028/x797/x018/x963/967.p/255"
+      ],
+      "results": [
+        {
+          "size": "9223372036854776107",
+          "rootHex": "c3d9f2cf55e0a92c4b6f2ecf73ebcee57eefc0855b7091a973012dc6a6e508a4",
+          "files": [
+            {
+              "path": "tile/entries/x036/x028/x797/x018/x963/967",
+              "sha256": "302c539193b776a1264e3b12e46f1f91519de282d7a7868d1024b263aac88e10"
+            },
+            {
+              "path": "tile/entries/x036/x028/x797/x018/x963/968",
+              "sha256": "622982a30f53e1c9d04c2cfe410ed38fa161c1f020ae192ec0dee9b2da7b7c91"
+            },
+            {
+              "path": "tile/entries/x036/x028/x797/x018/x963/969.p/43",
+              "sha256": "f34d299f16f1e53582447c0355256c085de72161f510e9a2a5200fc4fd5fc7b6"
+            },
+            {
+              "path": "tile/0/x036/x028/x797/x018/x963/967",
+              "sha256": "c6b99305695a0596f4784d53026e2b8a3caff8567dedef919286188ee517fdb5"
+            },
+            {
+              "path": "tile/0/x036/x028/x797/x018/x963/968",
+              "sha256": "b8b2512bdb4760c5dda02bb1117ab8705e3a6ca78eab40995cf556187c4cc4ca"
+            },
+            {
+              "path": "tile/0/x036/x028/x797/x018/x963/969.p/43",
+              "sha256": "9f76142889bafadea8ced4a8e685e5325110817436455e020993c93fb55c239c"
+            },
+            {
+              "path": "tile/1/x140/x737/x488/x355/327",
+              "sha256": "cb21696ce53bba3fee74e46d86b26f186859d1d72b1c4ee43a27ad376a782180"
+            },
+            {
+              "path": "tile/1/x140/x737/x488/x355/328.p/1",
+              "sha256": "808ab70058b6291ab326471d1fb032d609ce63232835b4c9866413397b1217f9"
+            },
+            {
+              "path": "tile/2/x549/x755/x813/887",
+              "sha256": "8c1a7489334ecadb2125fb5f0e01425d4e087849fca838703a002ad46be3182a"
+            },
+            {
+              "path": "tile/3/x002/x147/x483/647",
+              "sha256": "07d9fb5ade2c067ae40d87fe1d3c400d8f8b8de670a8283893df55a80b33b212"
+            },
+            {
+              "path": "tile/4/x008/x388/607",
+              "sha256": "ca13229f986770615de793619f2c16450216065de93db268af08a41196afba21"
+            },
+            {
+              "path": "tile/5/x032/767",
+              "sha256": "3dcd45e5bcceb072bb2d42f170dd051abe81b1df0b54b4290d87acc4e8f012c2"
+            },
+            {
+              "path": "tile/6/127",
+              "sha256": "76dee6fb1d31c9fd0b2838b864f6f55bfcc61b443c076246f642845d4e9aae18"
+            },
+            {
+              "path": "tile/7/000.p/128",
+              "sha256": "d2bce3520bf0b032556f0b0dc406e6fd1f7944c61de5acbfb33c7a9d1d32cd20"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-size-2-64-minus-2-plus-1",
+      "tree": "sparse",
+      "size": "18446744073709551614",
+      "append": [
+        1
+      ],
+      "oldRootHex": "95c2b27035780be620e22f5776d81c78f2b2ad31a56e3aa8100213f2939ac7fa",
+      "required": [
+        "tile/7/000.p/255",
+        "tile/6/255.p/255",
+        "tile/5/x065/535.p/255",
+        "tile/4/x016/x777/215.p/255",
+        "tile/3/x004/x294/x967/295.p/255",
+        "tile/2/x001/x099/x511/x627/775.p/255",
+        "tile/1/x281/x474/x976/x710/655.p/255",
+        "tile/0/x072/x057/x594/x037/x927/935.p/254",
+        "tile/entries/x072/x057/x594/x037/x927/935.p/254"
+      ],
+      "results": [
+        {
+          "size": "18446744073709551615",
+          "rootHex": "2a6ee865ca5bd56fb719c6a981be160aee06e20d4d430b3572f408b5865517fd",
+          "files": [
+            {
+              "path": "tile/entries/x072/x057/x594/x037/x927/935.p/255",
+              "sha256": "7f12f8f4844f3fdd87066953766aa6aa7aa0e04f43897923541530387b559f3b"
+            },
+            {
+              "path": "tile/0/x072/x057/x594/x037/x927/935.p/255",
+              "sha256": "41b62927dff791eeaa94fcb744bb754b7929bd1a5f5a9f0391a05cf84ab9b014"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-in-one-part",
+      "tree": "records",
+      "size": "700",
+      "append": [
+        301
+      ],
+      "oldRootHex": "09e1d9597a07f4cc6838f9cfcc000941c435465574a5601d798c0adcf0c91450",
+      "required": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/188",
+        "tile/entries/002.p/188"
+      ],
+      "results": [
+        {
+          "size": "1001",
+          "rootHex": "f0239ffdbf91069696689967c3dea0ea09a84d102007195a3130f6ece1a391f6",
+          "files": [
+            {
+              "path": "tile/entries/002",
+              "sha256": "ae7b7239f2ca0b540d71387b13939766786cac0e24400bc049dda69b9766f5e8"
+            },
+            {
+              "path": "tile/entries/003.p/233",
+              "sha256": "6f63a977037e44cb6af0f85b0cdcfdf39861818acf79c60823aa27ed57a12c1d"
+            },
+            {
+              "path": "tile/0/002",
+              "sha256": "cfb7da9fd97d4cf56d541345514378b8b2ec2c0a772f02cfcb170c84e66976d7"
+            },
+            {
+              "path": "tile/0/003.p/233",
+              "sha256": "340be4b0f4f846198b17c0e48f14fe9573805d6a25d47ec33a65f28ced0d874c"
+            },
+            {
+              "path": "tile/1/000.p/3",
+              "sha256": "c34b19fd0d47f6dfa85e59f0bf6a52c97a0ec3634e23108e3831be717a62e90f"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-in-three-parts",
+      "tree": "records",
+      "size": "700",
+      "append": [
+        1,
+        299,
+        1
+      ],
+      "oldRootHex": "09e1d9597a07f4cc6838f9cfcc000941c435465574a5601d798c0adcf0c91450",
+      "required": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/188",
+        "tile/entries/002.p/188"
+      ],
+      "results": [
+        {
+          "size": "701",
+          "rootHex": "716bdb2a2adb9a2899f294dae324cbf78a8a31a950835e8a4602d6cf8ad14544",
+          "files": [
+            {
+              "path": "tile/entries/002.p/189",
+              "sha256": "84d788174963045b31776090162782ac38e62568735874193c85448d57298921"
+            },
+            {
+              "path": "tile/0/002.p/189",
+              "sha256": "dadf1463c85293287fd8407580b1708b2bbabc9acbb5339a0ad1298fb6e398e7"
+            }
+          ]
+        },
+        {
+          "size": "1000",
+          "rootHex": "4af4a0726c10507fefef5ec483e9d3fb31225fe8646c7b2fd05513a3caf7dcf7",
+          "files": [
+            {
+              "path": "tile/entries/002",
+              "sha256": "ae7b7239f2ca0b540d71387b13939766786cac0e24400bc049dda69b9766f5e8"
+            },
+            {
+              "path": "tile/entries/003.p/232",
+              "sha256": "54f82d603c5fc09f5869c181c5fbd157ef5546962558b8755fdbad4e5aff4dc3"
+            },
+            {
+              "path": "tile/0/002",
+              "sha256": "cfb7da9fd97d4cf56d541345514378b8b2ec2c0a772f02cfcb170c84e66976d7"
+            },
+            {
+              "path": "tile/0/003.p/232",
+              "sha256": "2d255497004332ad29b7cdf1dd679b93b0b9c1867aeb6e383c167c75a274a327"
+            },
+            {
+              "path": "tile/1/000.p/3",
+              "sha256": "c34b19fd0d47f6dfa85e59f0bf6a52c97a0ec3634e23108e3831be717a62e90f"
+            }
+          ]
+        },
+        {
+          "size": "1001",
+          "rootHex": "f0239ffdbf91069696689967c3dea0ea09a84d102007195a3130f6ece1a391f6",
+          "files": [
+            {
+              "path": "tile/entries/003.p/233",
+              "sha256": "6f63a977037e44cb6af0f85b0cdcfdf39861818acf79c60823aa27ed57a12c1d"
+            },
+            {
+              "path": "tile/0/003.p/233",
+              "sha256": "340be4b0f4f846198b17c0e48f14fe9573805d6a25d47ec33a65f28ced0d874c"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-from-empty-in-five-parts",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        1,
+        254,
+        1,
+        1,
+        300
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "results": [
+        {
+          "size": "1",
+          "rootHex": "0a3f2a5f91fc7ad807223b5207a24ea203c51178911d0cafe64b483c3f0ff13e",
+          "files": [
+            {
+              "path": "tile/entries/000.p/1",
+              "sha256": "a4aa474494750d537101d7d801a45ad8c87cd276f43402a45f045886189a1b16"
+            },
+            {
+              "path": "tile/0/000.p/1",
+              "sha256": "2a4479f1ec51275e813ca21dbf0e44f12c4ff26481f748b8a8a99968f39bbc71"
+            }
+          ]
+        },
+        {
+          "size": "255",
+          "rootHex": "6b822b53e9cc4348658e1261a93c8cecb4e616b81eb4c9eef16aa79f45b513d4",
+          "files": [
+            {
+              "path": "tile/entries/000.p/255",
+              "sha256": "b051330e24d9d6af38bf15e7d33218e1feaaa94762a95b0ac09f8f99845be455"
+            },
+            {
+              "path": "tile/0/000.p/255",
+              "sha256": "192a0ecb3efaaf0c54c3d3b79024eefcca6881982a1911cd74dd0c97eaa25a8e"
+            }
+          ]
+        },
+        {
+          "size": "256",
+          "rootHex": "8bb4c0b111cec04b674d41ca8cf50f6164044d0ab875b50dd0f335215930e4f6",
+          "files": [
+            {
+              "path": "tile/entries/000",
+              "sha256": "a0c227ae6482c6015422849c2f687ef2f999122161a32010035bd1f97f333875"
+            },
+            {
+              "path": "tile/0/000",
+              "sha256": "3299d8ba9d6c987ade6367842d09860129340cef63b4a671acc225b06c97ec62"
+            },
+            {
+              "path": "tile/1/000.p/1",
+              "sha256": "334fd12f957042098cfc09180dae4b9fbe1ae71a4e53451c9cc035e0fdfe5dba"
+            }
+          ]
+        },
+        {
+          "size": "257",
+          "rootHex": "5ef41e91a80d6a73f74e23bab4c49baf0e5eb04ebb67ea728a5328510bb8bbe8",
+          "files": [
+            {
+              "path": "tile/entries/001.p/1",
+              "sha256": "e70dfe5b18e33ad181e1beee6689c406ff9494c4ec2a601731ad2f6d90718b3c"
+            },
+            {
+              "path": "tile/0/001.p/1",
+              "sha256": "869219fd435e1e2425cab4b7d2bb741dc774b640fe230208c106cd6078c1dfb9"
+            }
+          ]
+        },
+        {
+          "size": "557",
+          "rootHex": "7a57fa0640395df0971e161fe0b294906d0579cab424a22cd5c383910ed377e4",
+          "files": [
+            {
+              "path": "tile/entries/001",
+              "sha256": "b881990dfc467f97c7204a947963f7cf6197faf4f2bcef7df876c02211582775"
+            },
+            {
+              "path": "tile/entries/002.p/45",
+              "sha256": "a66aee8f174e8915791afb12420ec215eedf788eede63b235ee382f83aaa5ad0"
+            },
+            {
+              "path": "tile/0/001",
+              "sha256": "f030dd9b2ba2f578891f53aa0236cbcb0727c20099d82a0c85b5b2024e8821f3"
+            },
+            {
+              "path": "tile/0/002.p/45",
+              "sha256": "2e96f9fe0e9205c8a9c65cba88f3cd56d7a4ead7381acd568a9ed44467c1ccc3"
+            },
+            {
+              "path": "tile/1/000.p/2",
+              "sha256": "e135acedc4ec121628e5cc6cf57aa2c3077ae413eac6b0a868f86d5137b20f09"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-nothing-to-size-0",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        0
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "results": [
+        {
+          "size": "0",
+          "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": []
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-nothing-to-size-256",
+      "tree": "records",
+      "size": "256",
+      "append": [
+        0
+      ],
+      "oldRootHex": "8bb4c0b111cec04b674d41ca8cf50f6164044d0ab875b50dd0f335215930e4f6",
+      "required": [
+        "tile/1/000.p/1"
+      ],
+      "results": [
+        {
+          "size": "256",
+          "rootHex": "8bb4c0b111cec04b674d41ca8cf50f6164044d0ab875b50dd0f335215930e4f6",
+          "files": []
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-nothing-to-size-300",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        0
+      ],
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "results": [
+        {
+          "size": "300",
+          "rootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+          "files": []
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-nothing-between-two-parts",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        1,
+        0,
+        1
+      ],
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "results": [
+        {
+          "size": "301",
+          "rootHex": "dda0bd2a45dec69b7ee43667bdc6690f60c33237d6439030f9693e6814d66ed3",
+          "files": [
+            {
+              "path": "tile/entries/001.p/45",
+              "sha256": "20e487a27d9996f14381ca27ec6d7a19a7114cf1796378fedc7d09a0f3b33311"
+            },
+            {
+              "path": "tile/0/001.p/45",
+              "sha256": "807c6868bc33c91c6fca02339a758310140efcce94dff63a4924ec56e892d43a"
+            }
+          ]
+        },
+        {
+          "size": "301",
+          "rootHex": "dda0bd2a45dec69b7ee43667bdc6690f60c33237d6439030f9693e6814d66ed3",
+          "files": []
+        },
+        {
+          "size": "302",
+          "rootHex": "27befa83d1099bd9e765c4aef541acae1ad89c6aad8fc136382adb4d3d8527da",
+          "files": [
+            {
+              "path": "tile/entries/001.p/46",
+              "sha256": "05fe4ed20c0d37e2e8406ecaa5b33a13085bc411f6d71232a67f3e65cd20a64d"
+            },
+            {
+              "path": "tile/0/001.p/46",
+              "sha256": "235ffa5ea93fe04ba7d7342ee6aa2eeb61b84ad2a95c15b49082e9656dd90900"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-shortest-and-longest-entries",
+      "tree": "records",
+      "size": "254",
+      "append": [
+        4
+      ],
+      "zeroEntries": {
+        "253": 0,
+        "254": 0,
+        "255": 65535,
+        "256": 65535,
+        "257": 0
+      },
+      "oldRootHex": "528f325a3a48b48f43fcec6e758d46ee914f2a0e911d6d5a15e450f8b2ee1671",
+      "required": [
+        "tile/0/000.p/254",
+        "tile/entries/000.p/254"
+      ],
+      "results": [
+        {
+          "size": "258",
+          "rootHex": "4e9be43b188e6bd88a4dca67a27f21c1191e3e1f03c7fc0ac93be48de7f6c0ee",
+          "files": [
+            {
+              "path": "tile/entries/000",
+              "sha256": "bd5eadfeaff9fa43fea7d4a20741f78ef59b5b9315aa29f41f9d73b427290fa6"
+            },
+            {
+              "path": "tile/entries/001.p/2",
+              "sha256": "eb5880bf83305a895034cf36cf0773219b2126f2097538925750449c383c5d79"
+            },
+            {
+              "path": "tile/0/000",
+              "sha256": "1fccaabcb04a6511feb048ff1bf4a5c2ef6d4e12470d00d029bf5a13f3939240"
+            },
+            {
+              "path": "tile/0/001.p/2",
+              "sha256": "1a64e689318110a2c0241c2ace3602f680736a307318d10af2c59b9a434d1659"
+            },
+            {
+              "path": "tile/1/000.p/1",
+              "sha256": "e8b49281fdb1c25a45ca800207e837be9e3f176d193bce1107c844d3f70073cb"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-repeated-after-a-part-was-written",
+      "tree": "records",
+      "size": "700",
+      "append": [
+        100
+      ],
+      "written": 3,
+      "oldRootHex": "09e1d9597a07f4cc6838f9cfcc000941c435465574a5601d798c0adcf0c91450",
+      "required": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/188",
+        "tile/entries/002.p/188"
+      ],
+      "results": [
+        {
+          "size": "800",
+          "rootHex": "213c78b2d5cbaecb0e3913b512caef81b621c281ccb07b5d2d0e6af5fb1a4821",
+          "files": [
+            {
+              "path": "tile/entries/002",
+              "sha256": "ae7b7239f2ca0b540d71387b13939766786cac0e24400bc049dda69b9766f5e8"
+            },
+            {
+              "path": "tile/entries/003.p/32",
+              "sha256": "53a8ebecc00f8176b2cf6733d7cb4d926dd4946f018ad9c9a0b384510f92e5a7"
+            },
+            {
+              "path": "tile/0/002",
+              "sha256": "cfb7da9fd97d4cf56d541345514378b8b2ec2c0a772f02cfcb170c84e66976d7"
+            },
+            {
+              "path": "tile/0/003.p/32",
+              "sha256": "5f01fcfc368a6ece22f6c5bc3feff9f187bb390e9d6f78122988b4f8e0fe8bdd"
+            },
+            {
+              "path": "tile/1/000.p/3",
+              "sha256": "c34b19fd0d47f6dfa85e59f0bf6a52c97a0ec3634e23108e3831be717a62e90f"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-repeated-after-all-was-written",
+      "tree": "records",
+      "size": "700",
+      "append": [
+        100
+      ],
+      "written": 5,
+      "oldRootHex": "09e1d9597a07f4cc6838f9cfcc000941c435465574a5601d798c0adcf0c91450",
+      "required": [
+        "tile/1/000.p/2",
+        "tile/0/002.p/188",
+        "tile/entries/002.p/188"
+      ],
+      "results": [
+        {
+          "size": "800",
+          "rootHex": "213c78b2d5cbaecb0e3913b512caef81b621c281ccb07b5d2d0e6af5fb1a4821",
+          "files": [
+            {
+              "path": "tile/entries/002",
+              "sha256": "ae7b7239f2ca0b540d71387b13939766786cac0e24400bc049dda69b9766f5e8"
+            },
+            {
+              "path": "tile/entries/003.p/32",
+              "sha256": "53a8ebecc00f8176b2cf6733d7cb4d926dd4946f018ad9c9a0b384510f92e5a7"
+            },
+            {
+              "path": "tile/0/002",
+              "sha256": "cfb7da9fd97d4cf56d541345514378b8b2ec2c0a772f02cfcb170c84e66976d7"
+            },
+            {
+              "path": "tile/0/003.p/32",
+              "sha256": "5f01fcfc368a6ece22f6c5bc3feff9f187bb390e9d6f78122988b4f8e0fe8bdd"
+            },
+            {
+              "path": "tile/1/000.p/3",
+              "sha256": "c34b19fd0d47f6dfa85e59f0bf6a52c97a0ec3634e23108e3831be717a62e90f"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-two-appends-from-one-size",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        10,
+        10
+      ],
+      "forkFrom": true,
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "results": [
+        {
+          "size": "310",
+          "rootHex": "7c0ed9f5c86e3687243cf0578d281cacd90f257fb3d7848a83bc75513c99db31",
+          "files": [
+            {
+              "path": "tile/entries/001.p/54",
+              "sha256": "29bb0831d335114987f8f0c114b93077943c2924920dcb15961b75500781041b"
+            },
+            {
+              "path": "tile/0/001.p/54",
+              "sha256": "a4dbe63b321191fb9fc965f826ea54fd865d4789965006744780eef9e0b9fc19"
+            }
+          ]
+        },
+        {
+          "size": "310",
+          "rootHex": "2ce006053f3d22c20053ff904ef01923943293f18c829de0bf586a4e8ad99362",
+          "files": [
+            {
+              "path": "tile/entries/001.p/54",
+              "sha256": "405f633edf82f9f3230cb048a5ad30b88c685337e0824f8b8dd995f4bc45a759"
+            },
+            {
+              "path": "tile/0/001.p/54",
+              "sha256": "deb1434e368ca58d6eebf8d6c2cf3b94baf557e42acaf808c3ac1e354455c2d6"
+            }
+          ]
+        }
+      ],
+      "expected": "VALID"
+    },
+    {
+      "id": "tlog-append-bad-level-0-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/44",
+          "flip": 0
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-level-1-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/1/001.p/1",
+          "flip": 0
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-level-2-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/2/000.p/1",
+          "flip": 0
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-last-hash-of-a-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/44",
+          "flip": 1407
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-old-root",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "root": 0
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-old-root-of-a-smaller-size",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "rootOfSize": "65835"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-old-root-of-a-larger-size",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "rootOfSize": "65837"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-old-root-of-the-empty-tree",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "root": 31
+        }
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-bad-first-old-entry",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "flip": 2
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "errorPath": "tile/entries/257.p/44",
+      "errorIndex": "65792"
+    },
+    {
+      "id": "tlog-append-bad-last-old-entry",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "swap": [
+            42,
+            43
+          ]
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "errorPath": "tile/entries/257.p/44",
+      "errorIndex": "65834"
+    },
+    {
+      "id": "tlog-append-bad-length-prefix",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "flip": 1
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRIES",
+      "errorPath": "tile/entries/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-bytes-after-the-last-entry",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "appendHex": "00"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRIES",
+      "errorPath": "tile/entries/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-one-entry-added",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "appendHex": "0000"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRIES",
+      "errorPath": "tile/entries/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-one-byte-cut",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "cut": 1
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRIES",
+      "errorPath": "tile/entries/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-tile-length",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/44",
+          "cut": 32
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_LENGTH",
+      "errorPath": "tile/0/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-missing-bundle",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "drop": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_MISSING",
+      "errorPath": "tile/entries/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-missing-level-0-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/44",
+          "drop": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_MISSING",
+      "errorPath": "tile/0/257.p/44"
+    },
+    {
+      "id": "tlog-append-bad-missing-level-1-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/1/001.p/1",
+          "drop": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_MISSING",
+      "errorPath": "tile/1/001.p/1"
+    },
+    {
+      "id": "tlog-append-bad-missing-level-2-tile",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/2/000.p/1",
+          "drop": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_MISSING",
+      "errorPath": "tile/2/000.p/1"
+    },
+    {
+      "id": "tlog-append-bad-file-that-is-not-required",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/256",
+          "appendHex": "0000"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/entries/256"
+    },
+    {
+      "id": "tlog-append-bad-file-of-another-size",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/43",
+          "appendHex": "00"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/0/257.p/43"
+    },
+    {
+      "id": "tlog-append-bad-file-for-the-empty-tree",
+      "tree": "records",
+      "size": "0",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/000.p/1",
+          "appendHex": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "required": [],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/0/000.p/1"
+    },
+    {
+      "id": "tlog-append-bad-full-level-0-tile-for-the-partial-one",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/44",
+          "full": 256,
+          "fill": "a"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/0/257"
+    },
+    {
+      "id": "tlog-append-bad-full-level-0-tile-beside-the-partial-one",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/0/257.p/44",
+          "full": 256,
+          "fill": "a",
+          "keep": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/0/257"
+    },
+    {
+      "id": "tlog-append-bad-full-level-1-tile-for-the-partial-one",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/1/001.p/1",
+          "full": 256,
+          "fill": "a"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/1/001"
+    },
+    {
+      "id": "tlog-append-bad-full-level-1-tile-beside-the-partial-one",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/1/001.p/1",
+          "full": 256,
+          "fill": "a",
+          "keep": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/1/001"
+    },
+    {
+      "id": "tlog-append-bad-full-bundle-for-the-partial-one",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "full": 256,
+          "fill": "a"
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/entries/257"
+    },
+    {
+      "id": "tlog-append-bad-full-bundle-beside-the-partial-one",
+      "tree": "records",
+      "size": "65836",
+      "append": [
+        1
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/257.p/44",
+          "full": 256,
+          "fill": "a",
+          "keep": true
+        }
+      ],
+      "oldRootHex": "1a77f028312f3aafc7615c25f5d51f019adc50431efff7aa29c59713e04d2f09",
+      "required": [
+        "tile/2/000.p/1",
+        "tile/1/001.p/1",
+        "tile/0/257.p/44",
+        "tile/entries/257.p/44"
+      ],
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "errorPath": "tile/entries/257"
+    },
+    {
+      "id": "tlog-append-nothing-with-a-bad-tile",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        0
+      ],
+      "changes": [
+        {
+          "file": "tile/0/001.p/44",
+          "flip": 0
+        }
+      ],
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "expected": "TLOG_TILES_ROOT"
+    },
+    {
+      "id": "tlog-append-nothing-with-a-bad-old-entry",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        0
+      ],
+      "changes": [
+        {
+          "file": "tile/entries/001.p/44",
+          "flip": 2
+        }
+      ],
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "errorPath": "tile/entries/001.p/44",
+      "errorIndex": "256"
+    },
+    {
+      "id": "tlog-append-entry-too-long",
+      "tree": "records",
+      "size": "300",
+      "append": [
+        3
+      ],
+      "zeroEntries": {
+        "301": 65536
+      },
+      "oldRootHex": "f3e282d5151b0bbb630faf289ffb69a6963975cc5b01976ea94d61d9ecd9cb79",
+      "required": [
+        "tile/1/000.p/1",
+        "tile/0/001.p/44",
+        "tile/entries/001.p/44"
+      ],
+      "expected": "TLOG_TILES_ENTRIES",
+      "errorIndex": "301"
+    },
+    {
+      "id": "tlog-append-size-reaches-2-64",
+      "tree": "sparse",
+      "size": "18446744073709551614",
+      "append": [
+        2
+      ],
+      "oldRootHex": "95c2b27035780be620e22f5776d81c78f2b2ad31a56e3aa8100213f2939ac7fa",
+      "required": [
+        "tile/7/000.p/255",
+        "tile/6/255.p/255",
+        "tile/5/x065/535.p/255",
+        "tile/4/x016/x777/215.p/255",
+        "tile/3/x004/x294/x967/295.p/255",
+        "tile/2/x001/x099/x511/x627/775.p/255",
+        "tile/1/x281/x474/x976/x710/655.p/255",
+        "tile/0/x072/x057/x594/x037/x927/935.p/254",
+        "tile/entries/x072/x057/x594/x037/x927/935.p/254"
+      ],
+      "expected": "TLOG_TILES_RANGE"
+    },
+    {
+      "id": "tlog-append-old-size-is-2-64",
+      "tree": "sparse",
+      "size": "18446744073709551616",
+      "append": [
+        1
+      ],
+      "expected": "TLOG_TILES_RANGE"
+    }
+  ]
+}

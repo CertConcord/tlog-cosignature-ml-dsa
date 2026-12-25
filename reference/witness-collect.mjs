@@ -10,6 +10,7 @@ import { maxCheckpointBytes, maxCheckpointSignatures, parseCheckpointEnvelope } 
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
+export const maxCollectAttempts = 16;
 const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 // A policy URL is one character for each octet. The result is the address that the
@@ -25,24 +26,34 @@ function applyPolicy(note, policy, settings) {
   }
 }
 
-// Sends at most two requests to each submission URL of the policy. `clock` returns
-// the current time in seconds. `readTile(path)` returns the bytes of a hash tile of
-// the checkpoint's tree. `signal` ends the wait: open witnesses are then recorded as
-// aborted and the lines received so far are kept.
-export async function collectWitnessLines(note, policy, { clock, maxFutureSkew = 30, readTile, signal } = {}) {
+// Sends at most `attempts` requests to each submission URL of the policy. A witness can sign
+// a smaller checkpoint between two of them, so it is asked again while the size that it
+// reports grows and is not above the checkpoint (draft section 7). `clock` returns
+// the current time in seconds, and within one call a value smaller than an earlier one is
+// not used. `readTile(path)` returns the bytes of a hash tile of the checkpoint's tree.
+// `signal` ends the wait: open witnesses are then recorded as aborted and the lines
+// received so far are kept. With `keepLines`, `note` can be the result of an earlier call:
+// its witness lines stay, and only the other witnesses are asked.
+export async function collectWitnessLines(note, policy, { clock, maxFutureSkew = 30, attempts = 4, keepLines = false, readTile, signal } = {}) {
   const admitted = admittedPolicy(policy);
   requireValue(typeof clock === 'function' && typeof readTile === 'function' && signal instanceof AbortSignal &&
-    Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'WITNESS_COLLECT_SETTINGS');
+    Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0 &&
+    Number.isInteger(attempts) && attempts >= 2 && attempts <= maxCollectAttempts && typeof keepLines === 'boolean', 'WITNESS_COLLECT_SETTINGS');
+  // A clock can be set back during the call. The largest time read so far is used, so a log
+  // line that passed at the start passes at the end, and no received line is lost.
+  let latest = 0;
   const now = () => {
     const at = clock();
     requireValue(Number.isSafeInteger(at) && at >= 0, 'WITNESS_COLLECT_CLOCK');
-    return at;
+    latest = Math.max(latest, at);
+    return latest;
   };
   const checkpoint = parseCheckpointEnvelope(note);
   // One name and key ID may occur once in a checkpoint, so a second line would spoil it.
-  requireValue(!admitted.witnesses.some(({ key }) => checkpoint.signatures.some(line =>
+  requireValue(keepLines || !admitted.witnesses.some(({ key }) => checkpoint.signatures.some(line =>
     line.name === key.name && line.keyID.equals(key.keyID))), 'WITNESS_COLLECT_LISTED_LINE');
-  // Refuses a checkpoint that lacks a valid signature of a listed log.
+  // Refuses a checkpoint that lacks a valid signature of a listed log, or has a bad line of
+  // a listed witness.
   const started = now();
   applyPolicy(note, policy, { at: started, maxFutureSkew });
   const logLines = logSignatureStatus(checkpoint, admitted.logs.map(({ key }) => key), { at: started, maxFutureSkew }).lines;
@@ -51,6 +62,18 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
 
   const records = admitted.witnesses.map(({ name, key, url }) => ({ key: admitResponseKey(key.name, key.publicKey), line: null, target: url === undefined ? null : witnessTarget(url),
     report: { name: Buffer.from(name, 'latin1'), keyName: key.name, keyIDHex: key.keyID.toString('hex'), result: url === undefined ? 'WITNESS_NO_URL' : 'WITNESS_URL' } }));
+  const lines = note.slice(checkpoint.body.length + 1).split(/(?<=\n)/);
+  for (const record of keepLines ? records : []) {
+    const place = checkpoint.signatures.findIndex(({ name, keyID }) => name === record.key.name && keyID.equals(record.key.hint));
+    if (place === -1) continue;
+    // Verified like a received line, but a line with a time after the limit is no fault. It is
+    // not counted yet, so its witness is asked, and a new line takes its place.
+    const { timestamp } = responseLine(lines[place], checkpoint, record.key, { at: 0xffffffffffffffffn, maxFutureSkew: 0 });
+    record.place = place;
+    if (timestamp > BigInt(started) + BigInt(maxFutureSkew)) continue;
+    record.target = null;
+    record.report.result = 'KEPT';
+  }
   const groups = Map.groupBy(records.filter(({ target }) => target !== null), ({ target }) => target);
 
   // Rejects when the signal fires, also while a tile read is open.
@@ -81,14 +104,16 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
   }
   // The reported size only selects the proof. It is a claim of the witness.
   async function exchange(target) {
-    const first = await send(target, 0n, []);
-    if (first.status === 200) return first.body;
-    const { latestSize } = first;
-    if (latestSize === 0n) throw failure('WITNESS_SIZE_ZERO', { latestSize });
-    if (latestSize > checkpoint.size) throw failure('WITNESS_AHEAD', { latestSize });
-    const second = await send(target, latestSize, await proofFrom(latestSize));
-    if (second.status === 200) return second.body;
-    throw failure('WITNESS_CONFLICT', { latestSize: second.latestSize });
+    let oldSize = 0n;
+    for (let request = 0; request < attempts; request++) {
+      const { status, body, latestSize } = await send(target, oldSize, oldSize === 0n ? [] : await proofFrom(oldSize));
+      if (status === 200) return body;
+      if (request === 0 && latestSize === 0n) throw failure('WITNESS_SIZE_ZERO', { latestSize });
+      if (latestSize > checkpoint.size) throw failure('WITNESS_AHEAD', { latestSize });
+      if (latestSize <= oldSize) throw failure('WITNESS_CONFLICT', { latestSize });
+      oldSize = latestSize;
+    }
+    throw failure('WITNESS_CONFLICT', { latestSize: oldSize });
   }
   const outcome = ({ code, status, latestSize }) => ({ result: code, ...(status === undefined ? {} : { status }), ...(latestSize === undefined ? {} : { latestSize }) });
   async function ask(target, members) {
@@ -115,16 +140,18 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
 
   // The policy file gives no preference to a line. Its order is used here to make the
   // result independent of the order of arrival.
-  let text = note, count = checkpoint.signatures.length, bytes = Buffer.byteLength(note);
-  for (const { line, report } of records) {
+  let bytes = Buffer.byteLength(note);
+  for (const { line, place, report } of records) {
     if (line === null) continue;
+    // Two lines of one key have the same length.
+    if (place !== undefined) { lines[place] = line; report.result = 'ADDED'; continue; }
     const length = Buffer.byteLength(line);
-    if (count === maxCheckpointSignatures || bytes + length > maxCheckpointBytes) { report.result = 'WITNESS_NO_SPACE'; continue; }
-    text += line;
-    count++;
+    if (lines.length === maxCheckpointSignatures || bytes + length > maxCheckpointBytes) { report.result = 'WITNESS_NO_SPACE'; continue; }
+    lines.push(line);
     bytes += length;
     report.result = 'ADDED';
   }
+  const text = `${checkpoint.body}\n${lines.join('')}`;
   const verified = applyPolicy(text, policy, { at: now(), maxFutureSkew });
   return { note: text, quorumMet: verified !== null, verified, witnesses: records.map(({ report }) => report) };
 }
