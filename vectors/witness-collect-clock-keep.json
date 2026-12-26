@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "scope": "Collecting witness lines for a checkpoint that already has some of them, with a clock that goes back",
+  "source": {
+    "witness": "c2spWitness",
+    "policy": "c2spPolicy",
+    "checkpoint": "c2spCheckpoint",
+    "cosignature": "c2spCosignature"
+  },
+  "sourceVectors": {
+    "vectors/witness-collect-keep-lines.json": "0d8a7ca9749a726200ddd07dc6c5f21ae6c3fb937009124bd45d6db3ab3a8f7b",
+    "vectors/key-rotation.json": "5183089017378e8f0c3470c38ceeeeed3d3ddadff02072029311e1b362463dad",
+    "vectors/tlog-policy.json": "073d622f9d40bc72207e57450ebe7096a73af57809283c08da5da7968a0937af"
+  },
+  "at": 1700000100,
+  "maxFutureSkew": 10,
+  "cases": [
+    {
+      "id": "witness-collect-clock-keep-back-to-the-limit-at-the-response",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000090,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-back-at-the-response",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000089,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-back-to-the-limit-at-the-end",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000100,
+        1700000090,
+        1700000090,
+        1700000090
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-back-at-the-end",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000100,
+        1700000089,
+        1700000089,
+        1700000089
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-back-after-the-start",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000089,
+        1700000089,
+        1700000089,
+        1700000089
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-at-the-response",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000220,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "fac7f1e8f7673413f86da36c0c27046051632b372e6faa48f0bb8f00ffde1a3f",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-at-the-response-one-less",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000219,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_NOT_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "538ec9d78947bfe7fc5345aed9035d6be19fba5e7260bd85301717c1145c5822",
+      "counted": null,
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADD_CHECKPOINT_RESPONSE_TIME"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-at-the-start",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000220,
+        1700000100,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "fac7f1e8f7673413f86da36c0c27046051632b372e6faa48f0bb8f00ffde1a3f",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-and-then-back-twice",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "witness w3 <w3> <url:w3>",
+        "group q all w2 w1 w3",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000220,
+        1700000100,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w3": [
+          {
+            "status": 200,
+            "lines": [
+              "w3"
+            ],
+            "afterClockReads": 2
+          }
+        ],
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w3": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 4,
+      "noteSha256": "bd33250fcfbd3e70506ff78724e813ec26c0dc8806a61d6c8663b833e780ae7b",
+      "counted": [
+        "w2",
+        "w1",
+        "w3"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        },
+        {
+          "name": "w3",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-negative-at-the-response",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        -1,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "WITNESS_COLLECT_CLOCK",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 2
+    },
+    {
+      "id": "witness-collect-clock-keep-negative-at-the-end",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000100,
+        -1,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "WITNESS_COLLECT_CLOCK",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3
+    },
+    {
+      "id": "witness-collect-clock-keep-one-response-with-two-lines",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w3 <w3> <url:s>",
+        "witness w1 <w1> <url:s>",
+        "group q all w2 w3 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000219,
+        1700000220,
+        1700000220,
+        1700000220
+      ],
+      "replies": {
+        "s": [
+          {
+            "status": 200,
+            "lines": [
+              "w3",
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_NOT_MET",
+      "requests": {
+        "s": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "e681459201719f723e347c25d18a45f760d3ff806472750cfec5dc44f20de492",
+      "counted": null,
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w3",
+          "result": "ADDED"
+        },
+        {
+          "name": "w1",
+          "result": "ADD_CHECKPOINT_RESPONSE_TIME"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-one-response-with-two-lines-and-back",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w3 <w3> <url:s>",
+        "witness w1 <w1> <url:s>",
+        "group q all w2 w3 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000220,
+        1700000100,
+        1700000100,
+        1700000100
+      ],
+      "replies": {
+        "s": [
+          {
+            "status": 200,
+            "lines": [
+              "w3",
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "s": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "6472f04de9265eedccaa75cc52fedaddb14076d2653da633ce9a78bd0c2f02d1",
+      "counted": [
+        "w2",
+        "w3",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w3",
+          "result": "ADDED"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-lost-connection-and-a-later-line",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2",
+        "w1-far-future"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000220,
+        1700000220,
+        1700000220
+      ],
+      "replies": {
+        "w1": [
+          {
+            "close": true
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 2,
+      "noteSha256": "fac7f1e8f7673413f86da36c0c27046051632b372e6faa48f0bb8f00ffde1a3f",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "WITNESS_NETWORK"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-lost-connection-and-a-later-line-one-less",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2",
+        "w1-far-future"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000219,
+        1700000220,
+        1700000220
+      ],
+      "replies": {
+        "w1": [
+          {
+            "close": true
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_NOT_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 2,
+      "noteSha256": "fac7f1e8f7673413f86da36c0c27046051632b372e6faa48f0bb8f00ffde1a3f",
+      "counted": null,
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "WITNESS_NETWORK"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-no-read-for-a-409-before-a-line",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000219,
+        1700000220,
+        1700000220,
+        1700000220
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 409,
+            "body": "1\n"
+          },
+          {
+            "status": 200,
+            "lines": [
+              "w1-far-future"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_NOT_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc",
+          "ba53ea4af29655a40e6d8dc4ae56326b9e63734eeb5facb34bf5f6e8815084ae"
+        ],
+        "w2": []
+      },
+      "tileReads": [
+        "tile/0/000.p/2"
+      ],
+      "clockReads": 3,
+      "noteSha256": "538ec9d78947bfe7fc5345aed9035d6be19fba5e7260bd85301717c1145c5822",
+      "counted": null,
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADD_CHECKPOINT_RESPONSE_TIME"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-no-read-for-a-409-that-ends-the-requests",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2",
+        "w1-far-future"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000219,
+        1700000220,
+        1700000220
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 409,
+            "body": "3\n"
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_NOT_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 2,
+      "noteSha256": "fac7f1e8f7673413f86da36c0c27046051632b372e6faa48f0bb8f00ffde1a3f",
+      "counted": null,
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "WITNESS_AHEAD",
+          "latestSize": "3"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-new-line-for-the-one-that-stays",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:s>",
+        "witness w1 <w1> <url:s>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000089,
+        1700000089,
+        1700000089,
+        1700000089
+      ],
+      "replies": {
+        "s": [
+          {
+            "status": 200,
+            "lines": [
+              "w2-second",
+              "w1"
+            ]
+          }
+        ]
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "s": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ]
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-later-line-is-replaced",
+      "checkpoint": "next",
+      "lines": [
+        "log-next",
+        "w2",
+        "w1-far-future"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w2 <w2> <url:w2>",
+        "witness w1 <w1> <url:w1>",
+        "group q all w2 w1",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000089,
+        1700000089,
+        1700000089,
+        1700000089
+      ],
+      "replies": {
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ],
+        "w2": []
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w2": []
+      },
+      "tileReads": [],
+      "clockReads": 3,
+      "noteSha256": "edf5cc6c9d4eb3fa6352f5272b4276ddebc4218abc0790ca208c90bd9c9c6b15",
+      "counted": [
+        "w2",
+        "w1"
+      ],
+      "witnesses": [
+        {
+          "name": "w2",
+          "result": "KEPT"
+        },
+        {
+          "name": "w1",
+          "result": "ADDED"
+        }
+      ]
+    },
+    {
+      "id": "witness-collect-clock-keep-no-line-stays",
+      "checkpoint": "next",
+      "lines": [
+        "log-next"
+      ],
+      "keepLines": true,
+      "maxFutureSkew": 10,
+      "policy": [
+        "log <rotation-log>",
+        "witness w1 <w1> <url:w1>",
+        "witness w2 <w2> <url:w2>",
+        "group q all w1 w2",
+        "quorum q"
+      ],
+      "clock": [
+        1700000100,
+        1700000089,
+        1700000089,
+        1700000089,
+        1700000089,
+        1700000089
+      ],
+      "replies": {
+        "w2": [
+          {
+            "status": 200,
+            "lines": [
+              "w2"
+            ],
+            "afterClockReads": 2
+          }
+        ],
+        "w1": [
+          {
+            "status": 200,
+            "lines": [
+              "w1"
+            ]
+          }
+        ]
+      },
+      "expected": "QUORUM_MET",
+      "requests": {
+        "w2": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ],
+        "w1": [
+          "856b5e4d43b8e56913ab3c3e6dd005f8b573827618b4b1a4a36ff449d2f8dabc"
+        ]
+      },
+      "tileReads": [],
+      "clockReads": 4,
+      "noteSha256": "2c205e70c54a0c857c492261226d2efaed794465064f2de75448ad4d779193e7",
+      "counted": [
+        "w1",
+        "w2"
+      ],
+      "witnesses": [
+        {
+          "name": "w1",
+          "result": "ADDED"
+        },
+        {
+          "name": "w2",
+          "result": "ADDED"
+        }
+      ]
+    }
+  ]
+}

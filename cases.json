@@ -2903,6 +2903,1101 @@
       "vector": "vectors/direct-config-import.json"
     },
     {
+      "id": "key-forms-keyobject-public",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-keyobject-private",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-keyobject-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-config-keyobject-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-config-keyobject-private",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-uint8array",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-view-inside-a-larger-buffer",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-inherited-fields",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-further-fields",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-one-member-more",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-symbol-member-more",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-hidden-member-more",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-type-on-the-prototype",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-hidden-key",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-without-prototype",
+      "expected": "VALID",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-one-byte-more",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-two-keys",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-one-byte-less",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-null-parameters",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-unused-bits-1",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-certificate",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-raw-key",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-arraybuffer",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-dataview",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-int8array",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-uint8clampedarray",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-array-of-numbers",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-proxy-of-the-bytes",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-hex-text",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-proxy-of-the-object",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-no-format",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-format-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-format-capitals",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-no-type",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-type-pkcs8",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-der-type-pkcs1",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-bare-der",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-bare-raw-key",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-raw-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-jwk-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-jwk-private",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-bare-jwk",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-spki-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-spki-pem-buffer",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-spki-pem-config",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-spki-pem-config-format",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-pkcs8-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-pkcs8-pem-config",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-pkcs8-der",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-encrypted-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-encrypted-pem-with-passphrase",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-certificate-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-certificate-pem-config",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-spki-pem-then-certificate-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-certificate-pem-then-spki-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-x509certificate-object",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-null",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-undefined",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-number",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-empty-object",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-getter-key",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-getter-format",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-getter-type",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-getter-that-throws",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-name-first-certificate-pem",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-name-first-der",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-post-certificate-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-post-pkcs8-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-verify-checkpoint-other-key-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "key-forms-verify-request-other-key-pem",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/key-forms.json"
+    },
+    {
+      "id": "number-limits-name-u1fff",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u2000",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u200a",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u200b",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u21",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u2b",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-ud7ff",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-ud800",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-udfff",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-ue000",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u7f-255-bytes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u7f-256-bytes",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u80-255-bytes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u80-256-bytes",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u7ff-255-bytes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u7ff-256-bytes",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u800-255-bytes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u800-256-bytes",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-uffff-255-bytes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-uffff-256-bytes",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u10000-255-bytes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-name-u10000-256-bytes",
+      "expected": "NULL",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-sign-bytes-1048576",
+      "expected": "HTTP_403",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-1048576",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-request-1048576",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-bytes-previous-key-1048576",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-sign-bytes-1048577",
+      "expected": "HTTP_400",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-1048577",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-request-1048577",
+      "expected": "ADD_CHECKPOINT_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-bytes-previous-key-1048577",
+      "expected": "HTTP_400",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-sign-8192",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-response-8192",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-sign-8193",
+      "expected": "SUBTREE_HTTP_BODY_LIMIT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-response-8193",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-empty-line-and-63",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-empty-line-and-64",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-subtree-proof-size-0",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-subtree-proof-size-1",
+      "expected": "TRUE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-plain",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-two-lines",
+      "expected": "CHECKPOINT_ENCODING",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-extension-1",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-root-31",
+      "expected": "CHECKPOINT_ROOT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-root-33",
+      "expected": "CHECKPOINT_ROOT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-payload-4",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-checkpoint-payload-5",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-encode-separator-0",
+      "expected": "CHECKPOINT_ENCODING",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-encode-separator-1",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-encode-no-signature-line",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-encode-plain",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-separator-0",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-first-line-0",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-separator-0",
+      "expected": "ADD_CHECKPOINT_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-separator-1",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-first-line-1",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-separator-1",
+      "expected": "ADD_CHECKPOINT_OLD_SIZE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-first-part-2929",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-first-part-2930",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-63-lines",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-request-64-lines",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-44-7-bytes",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-44-time-0",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-44-time-0-one-more",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-87-7-bytes",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-87-time-0",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-87-time-0-one-more",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-start-minus-1",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-start-0",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-end-2-64",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-time-start-1",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-time-top",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-time-minus-1",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-input-time-2-64",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-cosignature",
+      "expected": "TRUE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-cosignature-one-less",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-cosignature-one-more",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-state-root-32",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-state-root-33",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-state-size-top",
+      "expected": "HTTP_409",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-state-size-2-64",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-old-top",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-old-2-64",
+      "expected": "ADD_CHECKPOINT_OLD_SIZE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-old-21-digits",
+      "expected": "ADD_CHECKPOINT_OLD_SIZE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-first-part-2860",
+      "expected": "ADD_CHECKPOINT_PROOF",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-first-part-2861",
+      "expected": "ADD_CHECKPOINT_REQUEST",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-63-hashes",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-other-first-line-63",
+      "expected": "ADD_CHECKPOINT_OLD_SIZE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-other-first-line-64",
+      "expected": "ADD_CHECKPOINT_PROOF",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-previous-key-note-1055017",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-previous-key-note-1055018",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-previous-key-note-1055019",
+      "expected": "HTTP_400",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-bytes-at-0-too-long",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-at-0",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-bytes-at-1-too-long",
+      "expected": "HTTP_400",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-add-at-1",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-monitor-note-1055018",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-monitor-note-1055019",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-log-line-7-bytes",
+      "expected": "INVALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-log-line-exact",
+      "expected": "VERIFIED",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-65536",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-65537",
+      "expected": "ADD_CHECKPOINT_HTTP_BODY_LIMIT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-conflict-top",
+      "expected": "HTTP_409",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-conflict-2-64",
+      "expected": "ADD_CHECKPOINT_CONFLICT_BODY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-time-only",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-time-and-1",
+      "expected": "ADD_CHECKPOINT_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-monitor-time-0-only",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-monitor-time-0-and-1",
+      "expected": "MONITOR_WITNESS_TIME",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-witness-line-once",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-witness-line-twice",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-log-line-at-minus-1",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-at-minus-1",
+      "expected": "ADD_CHECKPOINT_TIME",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-monitor-at-minus-1",
+      "expected": "MONITOR_TIME",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-log-line-at-0",
+      "expected": "VERIFIED",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-at-0",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-monitor-at-0",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-log-line-skew-minus-1",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-skew-minus-1",
+      "expected": "ADD_CHECKPOINT_TIME",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-monitor-skew-minus-1",
+      "expected": "MONITOR_TIME",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-skew-minus-1",
+      "expected": "CHECKPOINT_TIME",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-log-line-skew-0",
+      "expected": "VERIFIED",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-post-add-skew-0",
+      "expected": "HTTP_200",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-monitor-skew-0",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verify-skew-0",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-proof-64-other",
+      "expected": "TLOG_PROOF_HASH",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-proof-65-other",
+      "expected": "TLOG_PROOF_LIMIT",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-proof-extra-0",
+      "expected": "TLOG_PROOF_EXTRA",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-proof-extra-1",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verifier-key-0-bytes",
+      "expected": "VERIFIER_KEY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verifier-key-1-byte",
+      "expected": "VERIFIER_KEY_UNSUPPORTED",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verifier-key-name-0",
+      "expected": "VERIFIER_KEY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verifier-key-name-1",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verifier-key",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-verifier-key-one-more",
+      "expected": "VERIFIER_KEY",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-ends-with-tab",
+      "expected": "TLOG_POLICY_ENCODING",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-none",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-log-alone",
+      "expected": "TLOG_POLICY_SYNTAX",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-log-1",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-witness-3",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-witness-4",
+      "expected": "TLOG_POLICY_SYNTAX",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-quorum-alone",
+      "expected": "TLOG_POLICY_SYNTAX",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-7-bytes",
+      "expected": "TLOG_POLICY_WITNESS_SIGNATURE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-policy-exact",
+      "expected": "VALID",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-consistency-roots-31",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-consistency-roots-33",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-consistency-1-1",
+      "expected": "TRUE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-consistency-1-1-one-node",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-consistency-minus-1",
+      "expected": "FALSE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
+      "id": "number-limits-direct-consistency-0-0",
+      "expected": "TRUE",
+      "vector": "vectors/number-limits.json"
+    },
+    {
       "id": "sign-public-stable",
       "expected": "VALID",
       "vector": "vectors/http-key-snapshot.json"
@@ -9533,6 +10628,106 @@
       "vector": "vectors/witness-collect-clock.json"
     },
     {
+      "id": "witness-collect-clock-keep-back-to-the-limit-at-the-response",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-back-at-the-response",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-back-to-the-limit-at-the-end",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-back-at-the-end",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-back-after-the-start",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-at-the-response",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-at-the-response-one-less",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-at-the-start",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-ahead-and-then-back-twice",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-negative-at-the-response",
+      "expected": "WITNESS_COLLECT_CLOCK",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-negative-at-the-end",
+      "expected": "WITNESS_COLLECT_CLOCK",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-one-response-with-two-lines",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-one-response-with-two-lines-and-back",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-lost-connection-and-a-later-line",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-lost-connection-and-a-later-line-one-less",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-no-read-for-a-409-before-a-line",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-no-read-for-a-409-that-ends-the-requests",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-new-line-for-the-one-that-stays",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-later-line-is-replaced",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
+      "id": "witness-collect-clock-keep-no-line-stays",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect-clock-keep.json"
+    },
+    {
       "id": "checkpoint-follow-newer",
       "expected": "NEWER",
       "vector": "vectors/checkpoint-follow.json"
@@ -11556,6 +12751,646 @@
       "id": "time-limits-views-old-line-in-the-stored-checkpoint-age-none-after-30-days",
       "expected": "CONSISTENT",
       "vector": "vectors/time-limits.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log1-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log1-skew-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-log1-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-log1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log2-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log2-skew-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-log2-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-log2-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log3-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log3-skew-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-log3-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-log3-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w1-skew-29-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w1-skew-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w1-skew-29-after",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w2-skew-29-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w2-skew-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w2-skew-29-after",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w2-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w3-skew-29-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w3-skew-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w3-skew-29-after",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w3-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-stored-log1-skew-29-after",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-stored-log1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log1-skew-29-after",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log1-skew-31-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log2-skew-29-after",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log2-skew-31-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log3-skew-29-after",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log3-skew-31-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-old-w1-age-86399-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-old-w1-age-86401-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-subtree-w1-skew-29-after",
+      "expected": "COLLECTED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-subtree-w1-skew-31-at",
+      "expected": "COLLECTED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-one-address-w1-skew-29-after",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-one-address-w1-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-three-addresses-w1-skew-29-after",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-three-addresses-w1-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w1-skew-29-after",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w1-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w1-skew-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w1-skew-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w1-skew-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w1-skew-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-old-line-of-w1-age-86399-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-old-line-of-w1-age-86401-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-old-w2-age-86399-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-old-w2-age-86401-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-subtree-w2-skew-29-after",
+      "expected": "COLLECTED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-subtree-w2-skew-31-at",
+      "expected": "COLLECTED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-one-address-w2-skew-29-after",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-one-address-w2-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-three-addresses-w2-skew-29-after",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-three-addresses-w2-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w2-skew-29-after",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w2-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w2-skew-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w2-skew-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w2-skew-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w2-skew-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-old-line-of-w2-age-86399-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-old-line-of-w2-age-86401-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-old-w3-age-86399-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-old-w3-age-86401-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-subtree-w3-skew-29-after",
+      "expected": "COLLECTED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-subtree-w3-skew-31-at",
+      "expected": "COLLECTED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-one-address-w3-skew-29-after",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-one-address-w3-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-three-addresses-w3-skew-29-after",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-three-addresses-w3-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w3-skew-29-after",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w3-skew-31-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w3-skew-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w3-skew-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w3-skew-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w3-skew-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-old-line-of-w3-age-86399-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-old-line-of-w3-age-86401-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-1-conflict-log1-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-1-conflict-log1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-1-conflict-w1-skew-29-after",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-1-conflict-w1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-3-conflicts-log1-skew-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-3-conflicts-log1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-3-conflicts-w1-skew-29-after",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-after-3-conflicts-w1-skew-31-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log1-skew-with-age-29-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log1-skew-with-age-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log1-skew-with-age-29-after",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log1-skew-with-age-31-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-stored-log1-skew-with-age-29-after",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-stored-log1-skew-with-age-31-at",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-received-log1-skew-with-age-29-after",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-received-log1-skew-with-age-31-at",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w1-skew-with-age-29-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w1-skew-with-age-31-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-w1-skew-with-age-29-after",
+      "expected": "MONITOR_WITNESS_TIME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-w1-skew-with-age-31-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-stored-w1-skew-with-age-29-after",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-stored-w1-skew-with-age-31-at",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-received-w1-skew-with-age-29-after",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-compare-received-w1-skew-with-age-31-at",
+      "expected": "SAME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w1-skew-with-age-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-log-line-from-w1-skew-with-age-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w1-skew-with-age-29-after",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-line-of-w1-skew-with-age-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-newest-from-w1-skew-with-age-29-after",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-views-newest-from-w1-skew-with-age-31-at",
+      "expected": "CONSISTENT",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log1-edge-sum-2-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log1-edge-sum-2-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-w1-edge-sum-2-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w1-edge-sum-2-at",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-sign-subtree-edge-sum-2-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-post-sign-subtree-edge-sum-2-at",
+      "expected": "SIGNED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-post-add-checkpoint-edge-sum-2-at",
+      "expected": "HTTP_200",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w1-edge-sum-2-at",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w1-edge-sum-2-at",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-log1-beyond-sum-4-after",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-log1-beyond-sum-4-after",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-monitor-w1-beyond-sum-4-after",
+      "expected": "MONITOR_WITNESS_TIME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-policy-w1-beyond-sum-4-after",
+      "expected": "MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-sign-subtree-beyond-sum-4-after",
+      "expected": "HTTP_403",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-post-sign-subtree-beyond-sum-4-after",
+      "expected": "CHECKPOINT_FUTURE",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-post-add-checkpoint-beyond-sum-4-after",
+      "expected": "ADD_CHECKPOINT_RESPONSE_TIME",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-collect-lines-held-w1-beyond-sum-4-after",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/time-limits-each-line.json"
+    },
+    {
+      "id": "time-limits-each-line-publish-join-w1-beyond-sum-4-after",
+      "expected": "PUBLISHED",
+      "vector": "vectors/time-limits-each-line.json"
     },
     {
       "id": "subtree-collect-three-witnesses",

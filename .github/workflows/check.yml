@@ -5,6 +5,7 @@ permissions:
 jobs:
   draft:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -90,9 +91,13 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-witness-collect-overlap-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-keep-lines-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-clock-vectors.py
+      - run: .venv-cross/bin/python tools/verify-witness-collect-clock-keep-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-follow-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-views-vectors.py
       - run: .venv-cross/bin/python tools/verify-time-limits-vectors.py
+      - run: .venv-cross/bin/python tools/verify-time-limits-each-line-vectors.py
+      - run: .venv-cross/bin/python tools/verify-key-forms-vectors.py
+      - run: .venv-cross/bin/python tools/verify-number-limits-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-collect-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-previous-key-vectors.py
       - run: .venv-cross/bin/python tools/verify-quorum-intersection-vectors.py
