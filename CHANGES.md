@@ -2,6 +2,26 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: tests at the limits of numbers and lengths
+
+- New vectors check 147 calls whose input is at a limit of a number or a length, or one step beyond it, such as a signature that is one byte short or long, a root of 33 bytes and an old size of 2^64. The code is unchanged.
+
+## Draft 01 snapshot: the forms of a key that mlDsa87KeyID accepts
+
+- `mlDsa87KeyID` is stricter. It accepts a `KeyObject`, or an object with exactly the own members `key` (a `Buffer` or `Uint8Array` with one DER SPKI), `format: 'der'` and `type: 'spki'`. It now refuses with `NOTE_KEY_SCHEME` other inputs that it accepted: PEM text (public key, private key or certificate), a JWK, a raw public key, a DER private key, a private `KeyObject` inside an object, further bytes after the SPKI, DER in an `ArrayBuffer` or a `DataView`, and an object with a further member, an accessor or a member on its prototype. DER in another typed array is refused too.
+- `postAddCheckpoint` refuses the same inputs before it sends the request. Before, it sent the request and then failed on a response with status 200.
+- `verifySubtreeCheckpoint` and `verifySubtreeRequest` accept a `KeyObject` only, as before. For a refused form of a key whose key ID is not in the line, the code is now `NOTE_KEY_SCHEME`, not `SUBTREE_WITNESS_KEY`.
+- To use another form, import it first: `mlDsa87KeyID(name, createPublicKey(input))`. For a certificate, check the certificate first.
+
+## Draft 01 snapshot: tests of the time limits with several keys
+
+- New vectors check `maxFutureSkew` and `maxAge` with three log keys and three witnesses, after refused writes in `publishCheckpoint`, and near 2^53. The code is unchanged.
+
+## Draft 01 snapshot: a clock that goes back while earlier witness lines are kept
+
+- New vectors check `collectWitnessLines` with `keepLines` and a clock that goes back. The code is unchanged.
+- The draft now says that `clock()` is read for a response with status 200 only, not for a 409.
+
 ## Draft 01 snapshot: the time limit of a sign-subtree request
 
 - The draft now gives the time limit of the checkpoint in a `/sign-subtree` request: a signature later than `at` plus `maxFutureSkew` is refused, with 30 seconds if the setting is not given. The code already did this and is unchanged.

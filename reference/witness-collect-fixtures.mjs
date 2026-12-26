@@ -1,4 +1,4 @@
-// Runs the cases of the four witness-collect vector files over loopback HTTP. Used by the
+// Runs the cases of the five witness-collect vector files over loopback HTTP. Used by the
 // vector builders and the Node tests only.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -75,7 +75,7 @@ export async function runCase(vector, item) {
     .replace(/<octet:([0-9a-f]{2})>/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/<([a-z0-9-]+)>/g, (_, id) => verifierKeyOf(vector, id)) + '\n').join('');
   if (item.abort === 'start') abort.abort();
-  // The clock is read once at the start and once for each response.
+  // The clock is read once at the start, once for each response with status 200 and once at the end.
   const clock = () => {
     reads++;
     if (reads === item.abortAfterResponses + 1) setImmediate(() => abort.abort());

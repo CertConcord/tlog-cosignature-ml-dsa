@@ -161,9 +161,13 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-witness-collect-overlap-vectors.py
     python3 tools/verify-witness-collect-keep-lines-vectors.py
     python3 tools/verify-witness-collect-clock-vectors.py
+    python3 tools/verify-witness-collect-clock-keep-vectors.py
     python3 tools/verify-checkpoint-follow-vectors.py
     python3 tools/verify-witness-views-vectors.py
     python3 tools/verify-time-limits-vectors.py
+    python3 tools/verify-time-limits-each-line-vectors.py
+    python3 tools/verify-key-forms-vectors.py
+    python3 tools/verify-number-limits-vectors.py
     python3 tools/verify-subtree-collect-vectors.py
     python3 tools/verify-subtree-previous-key-vectors.py
     python3 tools/verify-quorum-intersection-vectors.py
