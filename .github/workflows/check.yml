@@ -98,6 +98,11 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-time-limits-each-line-vectors.py
       - run: .venv-cross/bin/python tools/verify-key-forms-vectors.py
       - run: .venv-cross/bin/python tools/verify-number-limits-vectors.py
+      - run: .venv-cross/bin/python tools/verify-names-and-comparisons-vectors.py
+      - run: .venv-cross/bin/python tools/verify-fork-proof-limit-vectors.py
+      - run: .venv-cross/bin/python tools/verify-refusal-conditions-vectors.py
+      - run: .venv-cross/bin/python tools/verify-refusal-parts-vectors.py
+      - run: .venv-cross/bin/python tools/verify-ed25519-small-order-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-collect-vectors.py
       - run: .venv-cross/bin/python tools/verify-subtree-previous-key-vectors.py
       - run: .venv-cross/bin/python tools/verify-quorum-intersection-vectors.py

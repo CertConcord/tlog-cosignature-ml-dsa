@@ -2,7 +2,7 @@
 // second after it. The line has each place among three log keys or three witnesses.
 // All signatures are new ML-DSA-87 signatures, and their private keys are not kept.
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { mlDsa87C2spKeyID } from '../reference/c2sp-key-id.mjs';
 import { treeOf } from '../reference/checkpoint-follow-fixtures.mjs';
@@ -117,4 +117,4 @@ for (const [kind, variants] of [['edge', [['sum-2-at', last, { maxFutureSkew: 2 
 assert.equal(vector.cases.length, 128);
 const text = JSON.stringify(vector, null, 2) + '\n';
 writeFileSync(new URL('../vectors/time-limits-each-line.json', import.meta.url), text);
-console.log('time-limits-each-line vectors', vector.cases.length, createHash('sha256').update(text).digest('hex'), text.length);
+console.log('time-limits-each-line vectors', vector.cases.length, text.length);

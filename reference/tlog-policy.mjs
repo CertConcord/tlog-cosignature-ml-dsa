@@ -5,7 +5,7 @@ import { createPublicKey } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { logSignatureStatus } from './add-checkpoint.mjs';
 import { MLDSA44_SIGNATURE_TYPE, MLDSA87_PRIVATE_SIGNATURE_TYPE, mlDsa44C2spKeyID, mlDsa87C2spKeyID, signedNoteKeyID } from './c2sp-key-id.mjs';
-import { mlDsa87KeyID, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
+import { isSmallOrder, mlDsa87KeyID, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { parseCheckpointEnvelope } from './transport.mjs';
 
@@ -59,6 +59,7 @@ export function parseVerifierKey(text, role) {
   requireValue(kind && Object.hasOwn(kind.keyID, role), 'VERIFIER_KEY_UNSUPPORTED');
   const raw = material.subarray(kind.type.length);
   requireValue(raw.length === kind.length, 'VERIFIER_KEY');
+  requireValue(kind.algorithm !== 'ed25519' || !isSmallOrder(raw), 'VERIFIER_KEY');
   const publicKey = publicKeyOf(kind.spkiPrefix, raw);
   const keyID = Buffer.from(kind.keyID[role](name, publicKey, raw));
   requireValue(keyID.equals(Buffer.from(id, 'hex')), 'VERIFIER_KEY_ID');

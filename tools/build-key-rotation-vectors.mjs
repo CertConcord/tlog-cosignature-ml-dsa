@@ -130,5 +130,5 @@ await add('state-refuses-earlier-time', request('next', 1, proof, { ...state, ti
 
 const text = JSON.stringify(vector, null, 2) + '\n';
 writeFileSync(new URL('../vectors/key-rotation.json', import.meta.url), text);
-console.log('key rotation vectors', vector.cases.length, createHash('sha256').update(text).digest('hex'));
+console.log('key rotation vectors', vector.cases.length);
 for (const item of vector.cases) console.log(item.id, item.expected, JSON.stringify(item.monitors ?? item.counted ?? ''));

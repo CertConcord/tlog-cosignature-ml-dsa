@@ -1,7 +1,7 @@
 // Freeze how each entry point treats the two ML-DSA-87 identifiers of one key: the
 // C2SP key ID of a log line and the experimental key hint of a witness line.
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { subtreeInput } from '../reference/extension.mjs';
 import { identifiers, runCase } from '../reference/role-identifiers-fixtures.mjs';
@@ -80,4 +80,4 @@ await add('witness-signature-relabelled-as-log-refused-by-policy-origin', { entr
 assert.equal(vector.cases.length, 35);
 const text = JSON.stringify(vector, null, 2) + '\n';
 writeFileSync(new URL('../vectors/role-identifiers.json', import.meta.url), text);
-console.log('role identifier vectors', createHash('sha256').update(text).digest('hex'), vector.cases.map(item => `${item.id}:${item.expected}`).join('\n'));
+console.log('role identifier vectors', vector.cases.map(item => `${item.id}:${item.expected}`).join('\n'));

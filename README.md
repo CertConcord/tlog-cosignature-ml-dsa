@@ -168,6 +168,11 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-time-limits-each-line-vectors.py
     python3 tools/verify-key-forms-vectors.py
     python3 tools/verify-number-limits-vectors.py
+    python3 tools/verify-names-and-comparisons-vectors.py
+    python3 tools/verify-fork-proof-limit-vectors.py
+    python3 tools/verify-refusal-conditions-vectors.py
+    python3 tools/verify-refusal-parts-vectors.py
+    python3 tools/verify-ed25519-small-order-vectors.py
     python3 tools/verify-subtree-collect-vectors.py
     python3 tools/verify-subtree-previous-key-vectors.py
     python3 tools/verify-quorum-intersection-vectors.py

@@ -1,0 +1,2072 @@
+{
+ "schemaVersion": 1,
+ "scope": "Ed25519 log keys and signatures with points of small order, and the repair of a stored checkpoint",
+ "origin": "log.example/small-order",
+ "at": 1700000000,
+ "cases": [
+  {
+   "id": "ed25519-small-order-key-point-0",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "0100000000000000000000000000000000000000000000000000000000000000"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-1",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-2",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "0000000000000000000000000000000000000000000000000000000000000080"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-3",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-4",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-5",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-6",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-point-7",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-y-1-with-sign",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "0100000000000000000000000000000000000000000000000000000000000080"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-y-p-minus-1-with-sign",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-y-p",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-y-p-with-sign",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-y-p-plus-1",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-y-p-plus-1-with-sign",
+   "expected": "REFUSED",
+   "key": {
+    "hex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "VERIFIER_KEY",
+    "parseTlogPolicy": "VERIFIER_KEY",
+    "snapshotEd25519LogKey": "MONITOR_POLICY",
+    "processAddCheckpoint": "ADD_CHECKPOINT_POLICY",
+    "getMonitorCheckpoint": "MONITOR_POLICY",
+    "requests": 0,
+    "logSignatureStatus": "ADD_CHECKPOINT_POLICY",
+    "logSignatureStatusWithoutLine": "ADD_CHECKPOINT_POLICY",
+    "checkWitnessState": "WITNESS_RESTORE_SETTINGS",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-prime-order",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 0
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-1",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "n": 4,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-2",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 2
+   },
+   "n": 1,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-3",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 3
+   },
+   "n": 1,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-4",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 4
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-5",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 5
+   },
+   "n": 0,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-6",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 6
+   },
+   "n": 3,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-key-of-mixed-order-7",
+   "expected": "ADMITTED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 7
+   },
+   "n": 10,
+   "outcome": {
+    "parseVerifierKey": "ed25519",
+    "parseTlogPolicy": "PARSED",
+    "snapshotEd25519LogKey": "ed25519",
+    "processAddCheckpoint": 200,
+    "getMonitorCheckpoint": 200,
+    "requests": 1,
+    "logSignatureStatus": "verified",
+    "logSignatureStatusWithoutLine": "none",
+    "checkWitnessState": "BEHIND",
+    "checkWitnessStateWithoutWitnessLine": "WITNESS_RESTORE_NOTE MONITOR_WITNESS_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-0",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "0100000000000000000000000000000000000000000000000000000000000000"
+   },
+   "n": 2,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-1",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a"
+   },
+   "n": 9,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-2",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "0000000000000000000000000000000000000000000000000000000000000080"
+   },
+   "n": 3,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-3",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05"
+   },
+   "n": 8,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-4",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+   },
+   "n": 6,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-5",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85"
+   },
+   "n": 4,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-6",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "n": 13,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-point-7",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa"
+   },
+   "n": 15,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-y-1-with-sign",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "0100000000000000000000000000000000000000000000000000000000000080"
+   },
+   "n": 12,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-y-p-minus-1-with-sign",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "n": 5,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-y-p",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+   },
+   "n": 49,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-y-p-with-sign",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "n": 1,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-y-p-plus-1",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
+   },
+   "n": 29,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-y-p-plus-1-with-sign",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "hex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+   },
+   "n": 0,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-1",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 1
+   },
+   "n": 11,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-2",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 2
+   },
+   "n": 15,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-3",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 3
+   },
+   "n": 0,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-4",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 4
+   },
+   "n": 11,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-5",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 5
+   },
+   "n": 4,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-6",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 6
+   },
+   "n": 5,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-r-of-mixed-order-7",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 7
+   },
+   "n": 3,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-only-the-equation-with-factor-8",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 1
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 1
+   },
+   "n": 0,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-ordinary-signature",
+   "expected": "VERIFIED",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 0
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 0
+   },
+   "n": 0,
+   "outcome": {
+    "logSignatureStatus": "verified",
+    "compareCheckpoints": "SAME"
+   }
+  },
+  {
+   "id": "ed25519-small-order-ordinary-signature-with-changed-bit",
+   "expected": "INVALID",
+   "key": {
+    "label": "small-order first log key",
+    "torsion": 0
+   },
+   "R": {
+    "label": "small-order nonce",
+    "torsion": 0
+   },
+   "n": 0,
+   "changed": true,
+   "outcome": {
+    "logSignatureStatus": "invalid",
+    "compareCheckpoints": "CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+   }
+  },
+  {
+   "id": "ed25519-small-order-log-signature-status-good",
+   "expected": "verified",
+   "entry": "logSignatureStatus",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-log-signature-status-small-r",
+   "expected": "invalid",
+   "entry": "logSignatureStatus",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-log-signature-status-changed-bit",
+   "expected": "invalid",
+   "entry": "logSignatureStatus",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-log-signature-status-small-r-and-good",
+   "expected": "invalid",
+   "entry": "logSignatureStatus",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-log-signature-status-changed-bit-and-good",
+   "expected": "invalid",
+   "entry": "logSignatureStatus",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-good",
+   "expected": "200",
+   "entry": "processAddCheckpoint",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-small-r",
+   "expected": "403",
+   "entry": "processAddCheckpoint",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-changed-bit",
+   "expected": "403",
+   "entry": "processAddCheckpoint",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-small-r-and-good",
+   "expected": "403",
+   "entry": "processAddCheckpoint",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-changed-bit-and-good",
+   "expected": "403",
+   "entry": "processAddCheckpoint",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-bytes-good",
+   "expected": "200",
+   "entry": "processAddCheckpointBytes",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-bytes-small-r",
+   "expected": "403",
+   "entry": "processAddCheckpointBytes",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-bytes-changed-bit",
+   "expected": "403",
+   "entry": "processAddCheckpointBytes",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-bytes-small-r-and-good",
+   "expected": "403",
+   "entry": "processAddCheckpointBytes",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-process-add-checkpoint-bytes-changed-bit-and-good",
+   "expected": "403",
+   "entry": "processAddCheckpointBytes",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-add-checkpoint-good",
+   "expected": "200",
+   "entry": "commitAddCheckpoint",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-add-checkpoint-small-r",
+   "expected": "403",
+   "entry": "commitAddCheckpoint",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-add-checkpoint-changed-bit",
+   "expected": "403",
+   "entry": "commitAddCheckpoint",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-add-checkpoint-small-r-and-good",
+   "expected": "403",
+   "entry": "commitAddCheckpoint",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-add-checkpoint-changed-bit-and-good",
+   "expected": "403",
+   "entry": "commitAddCheckpoint",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-then-sign-good",
+   "expected": "200",
+   "entry": "commitThenSign",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-then-sign-small-r",
+   "expected": "403",
+   "entry": "commitThenSign",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-then-sign-changed-bit",
+   "expected": "403",
+   "entry": "commitThenSign",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-then-sign-small-r-and-good",
+   "expected": "403",
+   "entry": "commitThenSign",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-commit-then-sign-changed-bit-and-good",
+   "expected": "403",
+   "entry": "commitThenSign",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-get-monitor-checkpoint-good",
+   "expected": "200",
+   "entry": "getMonitorCheckpoint",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-get-monitor-checkpoint-small-r",
+   "expected": "MONITOR_LOG_SIGNATURE",
+   "entry": "getMonitorCheckpoint",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-get-monitor-checkpoint-changed-bit",
+   "expected": "MONITOR_LOG_SIGNATURE",
+   "entry": "getMonitorCheckpoint",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-get-monitor-checkpoint-small-r-and-good",
+   "expected": "MONITOR_LOG_SIGNATURE",
+   "entry": "getMonitorCheckpoint",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-get-monitor-checkpoint-changed-bit-and-good",
+   "expected": "MONITOR_LOG_SIGNATURE",
+   "entry": "getMonitorCheckpoint",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-checkpoint-policy-good",
+   "expected": "ACCEPTED",
+   "entry": "verifyCheckpointPolicy",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-checkpoint-policy-small-r",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyCheckpointPolicy",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-checkpoint-policy-changed-bit",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyCheckpointPolicy",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-checkpoint-policy-small-r-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyCheckpointPolicy",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-checkpoint-policy-changed-bit-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyCheckpointPolicy",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-tlog-proof-good",
+   "expected": "ACCEPTED",
+   "entry": "verifyTlogProof",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-tlog-proof-small-r",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyTlogProof",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-tlog-proof-changed-bit",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyTlogProof",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-tlog-proof-small-r-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyTlogProof",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-tlog-proof-changed-bit-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "verifyTlogProof",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-witness-lines-good",
+   "expected": "ACCEPTED",
+   "entry": "collectWitnessLines",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-witness-lines-small-r",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "collectWitnessLines",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-witness-lines-changed-bit",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "collectWitnessLines",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-witness-lines-small-r-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "collectWitnessLines",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-witness-lines-changed-bit-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "collectWitnessLines",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-given-good",
+   "expected": "true",
+   "entry": "publishCheckpointGiven",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-given-small-r",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "publishCheckpointGiven",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-given-changed-bit",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "publishCheckpointGiven",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-given-small-r-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "publishCheckpointGiven",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-given-changed-bit-and-good",
+   "expected": "TLOG_POLICY_LOG_SIGNATURE",
+   "entry": "publishCheckpointGiven",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-stored-good",
+   "expected": "true",
+   "entry": "publishCheckpointStored",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-stored-small-r",
+   "expected": "TLOG_PUBLISH_STORED",
+   "entry": "publishCheckpointStored",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-stored-changed-bit",
+   "expected": "TLOG_PUBLISH_STORED",
+   "entry": "publishCheckpointStored",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-stored-small-r-and-good",
+   "expected": "TLOG_PUBLISH_STORED",
+   "entry": "publishCheckpointStored",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-publish-checkpoint-stored-changed-bit-and-good",
+   "expected": "TLOG_PUBLISH_STORED",
+   "entry": "publishCheckpointStored",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-subtree-signatures-good",
+   "expected": "ACCEPTED",
+   "entry": "collectSubtreeSignatures",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-subtree-signatures-small-r",
+   "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+   "entry": "collectSubtreeSignatures",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-subtree-signatures-changed-bit",
+   "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+   "entry": "collectSubtreeSignatures",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-subtree-signatures-small-r-and-good",
+   "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+   "entry": "collectSubtreeSignatures",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-collect-subtree-signatures-changed-bit-and-good",
+   "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+   "entry": "collectSubtreeSignatures",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-checkpoints-good",
+   "expected": "INCONSISTENT",
+   "entry": "compareCheckpoints",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-checkpoints-small-r",
+   "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "compareCheckpoints",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-checkpoints-changed-bit",
+   "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "compareCheckpoints",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-checkpoints-small-r-and-good",
+   "expected": "INCONSISTENT",
+   "entry": "compareCheckpoints",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-checkpoints-changed-bit-and-good",
+   "expected": "INCONSISTENT",
+   "entry": "compareCheckpoints",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-inconsistency-good",
+   "expected": "ACCEPTED",
+   "entry": "verifyInconsistency",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-inconsistency-small-r",
+   "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "verifyInconsistency",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-inconsistency-changed-bit",
+   "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "verifyInconsistency",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-inconsistency-small-r-and-good",
+   "expected": "ACCEPTED",
+   "entry": "verifyInconsistency",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-verify-inconsistency-changed-bit-and-good",
+   "expected": "ACCEPTED",
+   "entry": "verifyInconsistency",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-stored-good",
+   "expected": "INCONSISTENT",
+   "entry": "compareWitnessViewsStored",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-stored-small-r",
+   "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "compareWitnessViewsStored",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-stored-changed-bit",
+   "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "compareWitnessViewsStored",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-stored-small-r-and-good",
+   "expected": "INCONSISTENT",
+   "entry": "compareWitnessViewsStored",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-stored-changed-bit-and-good",
+   "expected": "INCONSISTENT",
+   "entry": "compareWitnessViewsStored",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-served-good",
+   "expected": "VALID 3 other, INCONSISTENT",
+   "entry": "compareWitnessViewsServed",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-served-small-r",
+   "expected": "MONITOR_LOG_SIGNATURE without size, INCOMPLETE",
+   "entry": "compareWitnessViewsServed",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-served-changed-bit",
+   "expected": "MONITOR_LOG_SIGNATURE without size, INCOMPLETE",
+   "entry": "compareWitnessViewsServed",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-served-small-r-and-good",
+   "expected": "MONITOR_LOG_SIGNATURE 3 other, INCONSISTENT",
+   "entry": "compareWitnessViewsServed",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-compare-witness-views-served-changed-bit-and-good",
+   "expected": "MONITOR_LOG_SIGNATURE 3 other, INCONSISTENT",
+   "entry": "compareWitnessViewsServed",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-log-state-good",
+   "expected": "CURRENT",
+   "entry": "checkLogState",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-log-state-small-r",
+   "expected": "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "checkLogState",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-log-state-changed-bit",
+   "expected": "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+   "entry": "checkLogState",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-log-state-small-r-and-good",
+   "expected": "CURRENT",
+   "entry": "checkLogState",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-log-state-changed-bit-and-good",
+   "expected": "CURRENT",
+   "entry": "checkLogState",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-witness-faults-good",
+   "expected": "INCONSISTENT_TREES",
+   "entry": "witnessFaults",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-witness-faults-small-r",
+   "expected": "INCONSISTENT_TREES",
+   "entry": "witnessFaults",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-witness-faults-changed-bit",
+   "expected": "INCONSISTENT_TREES",
+   "entry": "witnessFaults",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-witness-faults-small-r-and-good",
+   "expected": "INCONSISTENT_TREES",
+   "entry": "witnessFaults",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-witness-faults-changed-bit-and-good",
+   "expected": "INCONSISTENT_TREES",
+   "entry": "witnessFaults",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-good",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+   "entry": "checkWitnessState",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-small-r",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+   "entry": "checkWitnessState",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-changed-bit",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+   "entry": "checkWitnessState",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-small-r-and-good",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+   "entry": "checkWitnessState",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-changed-bit-and-good",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+   "entry": "checkWitnessState",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-older-record-good",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+   "entry": "checkWitnessStateOlderRecord",
+   "lines": [
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-older-record-small-r",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+   "entry": "checkWitnessStateOlderRecord",
+   "lines": [
+    "smallR"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-older-record-changed-bit",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+   "entry": "checkWitnessStateOlderRecord",
+   "lines": [
+    "changedBit"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-older-record-small-r-and-good",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+   "entry": "checkWitnessStateOlderRecord",
+   "lines": [
+    "smallR",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-check-witness-state-older-record-changed-bit-and-good",
+   "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+   "entry": "checkWitnessStateOlderRecord",
+   "lines": [
+    "changedBit",
+    "good"
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-small-r",
+   "expected": "published true, quorumMet true, gives the stored note, the new one",
+   "repair": "log",
+   "fault": "smallR",
+   "outcome": [
+    [
+     "publish a larger checkpoint before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "writes before the repair",
+     "0"
+    ],
+    [
+     "check the original",
+     "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+    ],
+    [
+     "check the repaired note, equal state",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, larger state",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, smaller state",
+     "BEHIND next 3 small"
+    ],
+    [
+     "check again after next is stored",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, another tree",
+     "INCONSISTENT"
+    ],
+    [
+     "replace after another write",
+     "false"
+    ],
+    [
+     "writes after another write",
+     "0"
+    ],
+    [
+     "replace",
+     "true"
+    ],
+    [
+     "stored text is the repaired note",
+     "true"
+    ],
+    [
+     "publish a smaller checkpoint",
+     "published false, quorumMet true, gives the stored note, not the new one, writes 1"
+    ],
+    [
+     "publish a larger checkpoint",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-changed-bit",
+   "expected": "published true, quorumMet true, gives the stored note, the new one",
+   "repair": "log",
+   "fault": "changedBit",
+   "outcome": [
+    [
+     "publish a larger checkpoint before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "writes before the repair",
+     "0"
+    ],
+    [
+     "check the original",
+     "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+    ],
+    [
+     "check the repaired note, equal state",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, larger state",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, smaller state",
+     "BEHIND next 3 small"
+    ],
+    [
+     "check again after next is stored",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, another tree",
+     "INCONSISTENT"
+    ],
+    [
+     "replace after another write",
+     "false"
+    ],
+    [
+     "writes after another write",
+     "0"
+    ],
+    [
+     "replace",
+     "true"
+    ],
+    [
+     "stored text is the repaired note",
+     "true"
+    ],
+    [
+     "publish a smaller checkpoint",
+     "published false, quorumMet true, gives the stored note, not the new one, writes 1"
+    ],
+    [
+     "publish a larger checkpoint",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-changed-ml-dsa-bit",
+   "expected": "published true, quorumMet true, gives the stored note, the new one",
+   "repair": "log",
+   "fault": "changedMlDsaBit",
+   "outcome": [
+    [
+     "publish a larger checkpoint before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "writes before the repair",
+     "0"
+    ],
+    [
+     "check the original",
+     "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE"
+    ],
+    [
+     "check the repaired note, equal state",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, larger state",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, smaller state",
+     "BEHIND next 3 small"
+    ],
+    [
+     "check again after next is stored",
+     "CURRENT"
+    ],
+    [
+     "check the repaired note, another tree",
+     "INCONSISTENT"
+    ],
+    [
+     "replace after another write",
+     "false"
+    ],
+    [
+     "writes after another write",
+     "0"
+    ],
+    [
+     "replace",
+     "true"
+    ],
+    [
+     "stored text is the repaired note",
+     "true"
+    ],
+    [
+     "publish a smaller checkpoint",
+     "published false, quorumMet true, gives the stored note, not the new one, writes 1"
+    ],
+    [
+     "publish a larger checkpoint",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-with-extension-line-by-ml-dsa",
+   "expected": "0",
+   "repair": "extension",
+   "fault": "smallR",
+   "repaired": [
+    "mlDsa"
+   ],
+   "outcome": [
+    [
+     "publish before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "publish after the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "writes",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-with-extension-line-by-removal",
+   "expected": "1",
+   "repair": "extension",
+   "fault": "smallR",
+   "repaired": [
+    "good"
+   ],
+   "outcome": [
+    [
+     "publish before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "publish after the repair",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ],
+    [
+     "writes",
+     "1"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-witness-line-quorum-stays",
+   "expected": "published true, quorumMet true, gives the stored note, the new one",
+   "repair": "witness",
+   "quorum": "either",
+   "outcome": [
+    [
+     "publish before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "larger checkpoint with the line of the witness",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ],
+    [
+     "larger checkpoint without it",
+     "published false, quorumMet true, gives the stored note, not the new one"
+    ],
+    [
+     "smaller checkpoint",
+     "published false, quorumMet true, gives the stored note, not the new one"
+    ],
+    [
+     "same tree with a new line of the witness",
+     "published true, quorumMet true, gives the stored note, not the new one"
+    ],
+    [
+     "then a larger checkpoint without a line of the witness",
+     "published false, quorumMet true, gives the stored note, not the new one"
+    ],
+    [
+     "then a larger checkpoint with it",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-repair-witness-line-quorum-lost",
+   "expected": "published true, quorumMet true, gives the stored note, the new one",
+   "repair": "witness",
+   "quorum": "w",
+   "outcome": [
+    [
+     "publish before the repair",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "larger checkpoint with the line of the witness",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ],
+    [
+     "larger checkpoint without it",
+     "published true, quorumMet false, gives the stored note, the new one"
+    ],
+    [
+     "smaller checkpoint",
+     "published false, quorumMet false, gives the stored note, not the new one"
+    ],
+    [
+     "same tree with a new line of the witness",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ],
+    [
+     "then a larger checkpoint without a line of the witness",
+     "published false, quorumMet true, gives the stored note, not the new one"
+    ],
+    [
+     "then a larger checkpoint with it",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-stored-text-that-cannot-be-read",
+   "expected": "0",
+   "repair": "unreadable",
+   "outcome": [
+    [
+     "publish",
+     "TLOG_PUBLISH_STORED"
+    ],
+    [
+     "writes",
+     "0"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-append-without-publication",
+   "expected": "published true, quorumMet true, gives the stored note, the new one",
+   "repair": "append",
+   "publish": true,
+   "outcome": [
+    [
+     "commitAppend",
+     "published false"
+    ],
+    [
+     "stored state",
+     "5 large"
+    ],
+    [
+     "checkpoint for clients",
+     "unchanged"
+    ],
+    [
+     "members",
+     "checkpoint published root size"
+    ],
+    [
+     "result",
+     "5 large"
+    ],
+    [
+     "lines of the checkpoint",
+     "log"
+    ],
+    [
+     "publish it with the line of the witness",
+     "published true, quorumMet true, gives the stored note, the new one"
+    ]
+   ]
+  },
+  {
+   "id": "ed25519-small-order-append-without-publish-callback",
+   "expected": "unchanged",
+   "repair": "append",
+   "publish": false,
+   "outcome": [
+    [
+     "commitAppend",
+     "TLOG_COMMIT_SETTINGS NOT_COMMITTED"
+    ],
+    [
+     "stored state",
+     "3 small"
+    ],
+    [
+     "checkpoint for clients",
+     "unchanged"
+    ]
+   ]
+  }
+ ]
+}

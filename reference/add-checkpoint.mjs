@@ -1,7 +1,7 @@
 import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
-import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, mlDsa87KeyID, subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
+import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, isSmallOrder, mlDsa87KeyID, subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { maxMonitorCheckpointBytes, maxMonitorSignatures, parseCheckpointEnvelope } from './transport.mjs';
 import { mlDsa44C2spKeyID, mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
@@ -72,13 +72,16 @@ export function parseAddCheckpointRequest(text) {
   return { oldSize, proof, checkpoint };
 }
 
+const rawEd25519 = publicKey => publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
 export function ed25519KeyID(name, publicKey) {
-  const raw = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32);
+  const raw = rawEd25519(publicKey);
   return createHash('sha256').update(Buffer.concat([Buffer.from(name + '\n', 'utf8'), Buffer.from([0x01]), raw])).digest().subarray(0, 4);
 }
 
 // Log signatures: a line whose name and key ID match an admitted log key must
-// verify; other lines are ignored. An Ed25519 log signature covers the note text.
+// verify; other lines are ignored. An Ed25519 log signature covers the note text. It is
+// invalid if its R has small order, and a key of small order is refused, because Node
+// versions differ on both. The caller can give a key that was not admitted before.
 // An ML-DSA-87 log signature is the log's own timestamped checkpoint cosignature
 // over CosignedSubtree [0, size) with the key name as cosigner name. It does not
 // cover extension lines, so a verified one is not counted when the checkpoint
@@ -98,6 +101,7 @@ export function logSignatureStatus(checkpoint, logKeys, { at, maxFutureSkew = 30
     try {
       id = mlDsa87 ? mlDsa87C2spKeyID(key.name, key.publicKey)
         : mlDsa44 ? mlDsa44C2spKeyID(key.name, key.publicKey) : ed25519KeyID(key.name, key.publicKey);
+      if (algorithm === 'ed25519' && isSmallOrder(rawEd25519(key.publicKey))) throw failure('ADD_CHECKPOINT_POLICY');
     }
     catch { throw failure('ADD_CHECKPOINT_POLICY'); }
     // The key ID, signature length and verifier all follow the admitted parameter set.
@@ -113,7 +117,8 @@ export function logSignatureStatus(checkpoint, logKeys, { at, maxFutureSkew = 30
               root: checkpoint.root, timestamp }, Buffer.from(signature.signature.subarray(8)), key.publicKey))
           return { status: 'invalid', lines: [] };
         if (hasExtensions) continue;
-      } else if (signature.signature.length !== 64 || !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };
+      } else if (signature.signature.length !== 64 || isSmallOrder(signature.signature.subarray(0, 32)) ||
+          !verify(null, text, key.publicKey, signature.signature)) return { status: 'invalid', lines: [] };
       const line = `\u2014 ${signature.name} ${Buffer.concat([signature.keyID, signature.signature]).toString('base64')}\n`;
       if (!retained.has(line)) { retained.add(line); lines.push(line); }
     }

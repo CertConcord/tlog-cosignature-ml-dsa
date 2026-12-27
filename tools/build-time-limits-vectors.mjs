@@ -2,7 +2,6 @@
 // each function that takes them, with several limits and without a limit.
 // All lines and signatures are those of the source vectors. Nothing is signed here.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { runCase, sourceVectors } from '../reference/time-limits-fixtures.mjs';
 
@@ -98,4 +97,4 @@ await age('views-old-line-in-the-stored-checkpoint', views, 'n5-w1-old', look('w
 assert.equal(vector.cases.length, 257);
 const text = JSON.stringify(vector, null, 2) + '\n';
 writeFileSync(new URL('../vectors/time-limits.json', import.meta.url), text);
-console.log('time-limits vectors', vector.cases.length, createHash('sha256').update(text).digest('hex'), text.length);
+console.log('time-limits vectors', vector.cases.length, text.length);

@@ -2,6 +2,33 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: tests of single parts of a condition
+
+- New tests check 76 single parts of conditions, such as the limit of 64 signature lines that makes `publishCheckpoint` keep a checkpoint with a quorum, or an abort reason that has a code of the clients. The code already gave these results, but no test failed when one of these parts was removed. The code is unchanged.
+
+## Draft 01 snapshot: Ed25519 points of small order
+
+- The component is stricter for Ed25519 log keys and signatures. A log key of small order is refused when it is admitted, with `VERIFIER_KEY`, `MONITOR_POLICY`, `ADD_CHECKPOINT_POLICY` or `WITNESS_RESTORE_SETTINGS`. A log signature whose `R` has small order is invalid. Before, the result depended on the version of Node: 24.15.0 accepted both and 24.22.3 refused the signatures. Keys and signatures with points of mixed order are accepted as before.
+- If the checkpoint that a log has published has such a signature, `publishCheckpoint` fails with `TLOG_PUBLISH_STORED`. Do not delete the stored checkpoint. Section 9 of the draft now has the steps to repair it.
+- The draft said that someone has to remove a stored checkpoint with a fault. This was wrong: it must not be deleted, because a smaller checkpoint could then be published.
+- New vectors check 156 cases. They include a log line with one changed bit at each entry. The code refused such a line before too, but no test failed when the signature check for `compareCheckpoints`, `verifyInconsistency`, `compareWitnessViews` and `checkLogState` was removed.
+- The new file `superseded.json` lists cases in earlier vectors whose expectation a later change replaced. It has no entries now.
+
+## Draft 01 snapshot: tests of conditions that refuse input
+
+- New tests check 26 conditions that refuse input, such as a reply with one more character after the last line, or a promise as the answer of `originKnown`. The code already refused this input, but no test failed when one of these conditions was removed. The code is unchanged.
+
+## Draft 01 snapshot: evidence of a fork with a proof of 65 hashes
+
+- `verifyInconsistency` and `witnessFaults` accept a proof of up to 65 hashes. The limit was 64, so they refused valid evidence with `CHECKPOINT_FOLLOW_EVIDENCE` if the larger tree had more than 2^63 leaves and the proof had 65 hashes. `compareCheckpoints`, `compareWitnessViews`, `checkWitnessState` and `checkLogState` already returned such evidence.
+- A party with an earlier version still refuses this evidence.
+- New vectors check 137 calls: forks between trees of up to 2^64-1 leaves, and key IDs that differ in one byte.
+
+## Draft 01 snapshot: tests of names, comparisons and stored records
+
+- New vectors check 196 calls. Their input has a signature line with another name under the same key ID, a value that is smaller or larger than the one it must equal, or a record of a store that has a wrong form. The code is unchanged.
+- The draft now says which form the stored record of a witness must have. The code already required it.
+
 ## Draft 01 snapshot: tests at the limits of numbers and lengths
 
 - New vectors check 147 calls whose input is at a limit of a number or a length, or one step beyond it, such as a signature that is one byte short or long, a root of 33 bytes and an old size of 2^64. The code is unchanged.

@@ -155,7 +155,7 @@ parse('extra-crlf', headOf(2, path, 'AA==\r'), 'TLOG_PROOF_EXTRA');
 parse('hash-31-bytes', headOf(2, [path[0].subarray(1)]), 'TLOG_PROOF_HASH');
 parse('hash-33-bytes', headOf(2, [Buffer.concat([path[0], Buffer.alloc(1)])]), 'TLOG_PROOF_HASH');
 parse('hash-unused-bits', good.replace(first, first.replace(/.=\n/, value => `${'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'['ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.indexOf(value[0]) + 1]}=\n`)), 'TLOG_PROOF_HASH');
-parse('hash-crlf', good.replace(first, first.replace('\n', '\r\n')), 'TLOG_PROOF_HASH');
+parse('hash-crlf', good.replace(first, b64(path[0]) + '\r\n'), 'TLOG_PROOF_HASH');
 parse('no-empty-line-before-checkpoint', good.slice(0, -1), 'TLOG_PROOF_HASH');
 parse('two-empty-lines-before-checkpoint', good + '\n', 'SUBTREE_NAME');
 parse('checkpoint-without-signature', good, 'CHECKPOINT_ENCODING', { checkpoint: 'size-5-no-signature' });

@@ -232,6 +232,10 @@ def derive(case, trust_computed=False, ignore_same_size=False, policy_first=Fals
     return verdict('NEWER' if newer else 'OLDER')
 
 
+# One hash for each level of the largest tree, and one for the last complete subtree of the smaller one.
+MAX_PROOF = (2**64 - 2).bit_length() + 1
+
+
 def check_evidence(case, skip_difference=False, skip_proof=False, skip_signature=False, any_name=False):
     policy = read_policy(case['policy'])
     stored, received = (read_side(case[name], policy, any_name=any_name) for name in ('stored', 'received'))
@@ -245,7 +249,7 @@ def check_evidence(case, skip_difference=False, skip_proof=False, skip_signature
     if contradicts(stored, received):
         good = computed is None and not proof
     else:
-        good = (computed is not None and len(proof) <= 64 and 0 < small['size'] < large['size']
+        good = (computed is not None and len(proof) <= MAX_PROOF and 0 < small['size'] < large['size']
                 and (skip_proof or holds(small['size'], large['size'], bytes.fromhex(computed), large['root'], proof))
                 and (skip_difference or bytes.fromhex(computed) != small['root']))
     return {'expected': 'VALID', 'storedLogs': stored['logs'], 'receivedLogs': received['logs']} if good else {'expected': 'CHECKPOINT_FOLLOW_EVIDENCE'}
@@ -284,7 +288,7 @@ if __name__ == '__main__':
         'a line of another log counts': (changed(any_name=True) | changed_evidence(any_name=True), {'received-log-line-is-of-other-log', 'log-line-is-of-other-log'}),
         'a tile fault is a fork': (changed(tile_is_fork=True), {'tile-read-fails', 'tile-is-absent', 'tile-is-short', 'tile-is-damaged', 'full-tile-is-damaged', 'fork-with-tiles-of-the-stored-tree'}),
         'evidence with the signed root is accepted': (changed_evidence(skip_difference=True), {'consistent-checkpoints'}),
-        'evidence with a failing proof is accepted': (changed_evidence(skip_proof=True), {'computed-root-changed', 'proof-changed', 'proof-is-short', 'proof-is-long'}),
+        'evidence with a failing proof is accepted': (changed_evidence(skip_proof=True), {'computed-root-changed', 'proof-changed', 'proof-is-short', 'proof-is-long', 'proof-has-65-hashes'}),
         'evidence without a log signature is accepted': (changed_evidence(skip_signature=True), {'log-line-is-damaged', 'log-key-is-not-listed', 'log-line-is-of-other-log'}),
     }
     stopped = changed(policy_first=True)

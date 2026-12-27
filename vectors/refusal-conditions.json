@@ -1,0 +1,103 @@
+{
+ "schemaVersion": 1,
+ "scope": "Input that only one condition of the code refuses",
+ "sourceVectors": {
+  "vectors/add-checkpoint.json": "30dfd766e69ae620c82e6f5c26c6c64ddb9255d7392928a77fe4ccb2ce82d0eb",
+  "vectors/subtree-http.json": "30da502eb427425447e12cefb6d4f02d697cacff9ae6980605feb82059924fc1"
+ },
+ "cases": [
+  {
+   "id": "refusal-conditions-proof-file-without-empty-line",
+   "expected": "TLOG_PROOF_SYNTAX",
+   "input": {
+    "call": "parseTlogProof",
+    "text": "c2sp.org/tlog-proof@v1\nindex 0\n"
+   }
+  },
+  {
+   "id": "refusal-conditions-subtree-request-without-root-line",
+   "expected": "SUBTREE_BASE64",
+   "input": {
+    "call": "parseSubtreeRequest",
+    "text": "subtree 0 1\n\nx"
+   }
+  },
+  {
+   "id": "refusal-conditions-witness-reply",
+   "expected": "VERIFIED",
+   "input": {
+    "call": "postAddCheckpoint"
+   }
+  },
+  {
+   "id": "refusal-conditions-witness-reply-with-one-more-character",
+   "expected": "ADD_CHECKPOINT_RESPONSE",
+   "input": {
+    "call": "postAddCheckpoint",
+    "after": "x"
+   }
+  },
+  {
+   "id": "refusal-conditions-witness-reply-with-cr-in-the-line-of-another-key",
+   "expected": "ADD_CHECKPOINT_RESPONSE",
+   "input": {
+    "call": "postAddCheckpoint",
+    "before": "other\r\n"
+   }
+  },
+  {
+   "id": "refusal-conditions-subtree-reply",
+   "expected": "VERIFIED",
+   "input": {
+    "call": "postSignSubtree"
+   }
+  },
+  {
+   "id": "refusal-conditions-subtree-reply-with-high-bit-in-first-byte",
+   "expected": "SUBTREE_RESPONSE_ENCODING",
+   "input": {
+    "call": "postSignSubtree",
+    "highBitAt": 0
+   }
+  },
+  {
+   "id": "refusal-conditions-subtree-reply-with-high-bit-in-last-base64-byte",
+   "expected": "SUBTREE_RESPONSE_ENCODING",
+   "input": {
+    "call": "postSignSubtree",
+    "highBitAt": 6171
+   }
+  },
+  {
+   "id": "refusal-conditions-verifier-key-with-one-plus-sign",
+   "expected": "VERIFIER_KEY",
+   "input": {
+    "call": "parseVerifierKey",
+    "role": "log",
+    "text": "ab+deadbeefA"
+   }
+  },
+  {
+   "id": "refusal-conditions-consistency-of-empty-trees",
+   "expected": "ACCEPTED",
+   "input": {
+    "call": "verifyConsistency",
+    "oldSize": "0",
+    "newSize": "0",
+    "oldRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "newRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   }
+  },
+  {
+   "id": "refusal-conditions-consistency-of-empty-trees-with-one-wrong-root",
+   "expected": "REFUSED",
+   "input": {
+    "call": "verifyConsistency",
+    "oldSize": "0",
+    "newSize": "0",
+    "oldRootHex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "newRootHex": "0101010101010101010101010101010101010101010101010101010101010101"
+   }
+  }
+ ]
+}

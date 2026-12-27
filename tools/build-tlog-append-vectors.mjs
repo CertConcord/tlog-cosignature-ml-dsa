@@ -1,7 +1,6 @@
 // Freeze the files and roots that new log entries give, and the refused old files.
 // No signature is made: the size and root stand for the last checkpoint of the log.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { runCase } from '../reference/tlog-append-fixtures.mjs';
 
@@ -70,4 +69,4 @@ add('old-size-is-2-64', 2n ** 64n, [1], { tree: 'sparse', expected: 'TLOG_TILES_
 
 const text = JSON.stringify(vector, null, 2) + '\n';
 writeFileSync(new URL('../vectors/tlog-append.json', import.meta.url), text);
-console.log('tlog-append vectors', vector.cases.length, createHash('sha256').update(text).digest('hex'), text.length);
+console.log('tlog-append vectors', vector.cases.length, text.length);

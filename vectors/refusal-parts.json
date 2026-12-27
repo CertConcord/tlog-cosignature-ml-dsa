@@ -1,0 +1,294 @@
+{
+ "schemaVersion": 1,
+ "scope": "Input that only one part of a joined condition refuses",
+ "sourceVectors": {
+  "vectors/add-checkpoint.json": "30dfd766e69ae620c82e6f5c26c6c64ddb9255d7392928a77fe4ccb2ce82d0eb",
+  "vectors/monitor-65-signatures.json": "7ebf241b3d67a19483f4c92d5d928507f486dfc21acdb2932b99b5d39c7e1511",
+  "vectors/subtree-http.json": "30da502eb427425447e12cefb6d4f02d697cacff9ae6980605feb82059924fc1"
+ },
+ "cases": [
+  {
+   "id": "refusal-parts-add-prefix",
+   "expected": "ADD_CHECKPOINT_REQUEST",
+   "input": {
+    "call": "postAddCheckpoint",
+    "prefix": "http://127.0.0.1:1/"
+   }
+  },
+  {
+   "id": "refusal-parts-add-prefix-with-password-only",
+   "expected": "ADD_CHECKPOINT_HTTP_URL",
+   "input": {
+    "call": "postAddCheckpoint",
+    "prefix": "http://:secret@127.0.0.1:1/"
+   }
+  },
+  {
+   "id": "refusal-parts-add-prefix-with-query",
+   "expected": "ADD_CHECKPOINT_HTTP_URL",
+   "input": {
+    "call": "postAddCheckpoint",
+    "prefix": "http://127.0.0.1:1/?a"
+   }
+  },
+  {
+   "id": "refusal-parts-add-prefix-with-fragment",
+   "expected": "ADD_CHECKPOINT_HTTP_URL",
+   "input": {
+    "call": "postAddCheckpoint",
+    "prefix": "http://127.0.0.1:1/#a"
+   }
+  },
+  {
+   "id": "refusal-parts-add-time-with-fraction",
+   "expected": "ADD_CHECKPOINT_TIME",
+   "input": {
+    "call": "postAddCheckpoint",
+    "prefix": "http://127.0.0.1:1/",
+    "at": 1.5
+   }
+  },
+  {
+   "id": "refusal-parts-add-future-skew-with-fraction",
+   "expected": "ADD_CHECKPOINT_TIME",
+   "input": {
+    "call": "postAddCheckpoint",
+    "prefix": "http://127.0.0.1:1/",
+    "maxFutureSkew": 1.5
+   }
+  },
+  {
+   "id": "refusal-parts-add-reply-with-bad-line-first",
+   "expected": "VERIFIED",
+   "input": {
+    "call": "witnessReply",
+    "before": "— witness.example/response EC7*uLwAA\n"
+   }
+  },
+  {
+   "id": "refusal-parts-subtree-prefix",
+   "expected": "SUBTREE_REQUEST",
+   "input": {
+    "call": "postSignSubtree",
+    "prefix": "http://127.0.0.1:1/"
+   }
+  },
+  {
+   "id": "refusal-parts-subtree-prefix-with-password-only",
+   "expected": "SUBTREE_HTTP_URL",
+   "input": {
+    "call": "postSignSubtree",
+    "prefix": "http://:secret@127.0.0.1:1/"
+   }
+  },
+  {
+   "id": "refusal-parts-monitor-prefix",
+   "expected": "MONITOR_POLICY",
+   "input": {
+    "call": "getMonitorCheckpoint",
+    "prefix": "http://127.0.0.1:1/"
+   }
+  },
+  {
+   "id": "refusal-parts-monitor-prefix-with-password-only",
+   "expected": "MONITOR_HTTP_URL",
+   "input": {
+    "call": "getMonitorCheckpoint",
+    "prefix": "http://:secret@127.0.0.1:1/"
+   }
+  },
+  {
+   "id": "refusal-parts-monitor-time-with-fraction",
+   "expected": "MONITOR_TIME",
+   "input": {
+    "call": "getMonitorCheckpoint",
+    "prefix": "http://127.0.0.1:1/",
+    "at": 1.5
+   }
+  },
+  {
+   "id": "refusal-parts-monitor-future-skew-with-fraction",
+   "expected": "MONITOR_TIME",
+   "input": {
+    "call": "getMonitorCheckpoint",
+    "prefix": "http://127.0.0.1:1/",
+    "maxFutureSkew": 1.5
+   }
+  },
+  {
+   "id": "refusal-parts-subtree-checkpoint",
+   "expected": "size 14",
+   "input": {
+    "call": "verifySubtreeCheckpoint"
+   }
+  },
+  {
+   "id": "refusal-parts-subtree-checkpoint-time-with-fraction",
+   "expected": "CHECKPOINT_TIME",
+   "input": {
+    "call": "verifySubtreeCheckpoint",
+    "at": 1700000030.5
+   }
+  },
+  {
+   "id": "refusal-parts-subtree-checkpoint-future-skew-with-fraction",
+   "expected": "CHECKPOINT_TIME",
+   "input": {
+    "call": "verifySubtreeCheckpoint",
+    "maxFutureSkew": 1.5
+   }
+  },
+  {
+   "id": "refusal-parts-consistency-of-one-tree",
+   "expected": "ACCEPTED",
+   "input": {
+    "call": "verifyConsistency",
+    "oldSize": "2",
+    "newSize": "2",
+    "oldRootHex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "newRootHex": "0101010101010101010101010101010101010101010101010101010101010101"
+   }
+  },
+  {
+   "id": "refusal-parts-consistency-with-larger-old-size",
+   "expected": "REFUSED",
+   "input": {
+    "call": "verifyConsistency",
+    "oldSize": "2",
+    "newSize": "1",
+    "oldRootHex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "newRootHex": "0101010101010101010101010101010101010101010101010101010101010101"
+   }
+  },
+  {
+   "id": "refusal-parts-signed-input",
+   "expected": "ENCODED",
+   "input": {
+    "call": "subtreeInput",
+    "start": "1",
+    "end": "2"
+   }
+  },
+  {
+   "id": "refusal-parts-signed-input-with-end-before-start",
+   "expected": "SUBTREE_CONTEXT",
+   "input": {
+    "call": "subtreeInput",
+    "start": "2",
+    "end": "1"
+   }
+  },
+  {
+   "id": "refusal-parts-tile-path",
+   "expected": "tile/0/000.p/2",
+   "input": {
+    "call": "formatTilePath",
+    "level": 0,
+    "index": "0",
+    "width": 2
+   }
+  },
+  {
+   "id": "refusal-parts-tile-path-width-with-fraction",
+   "expected": "TLOG_TILES_PATH",
+   "input": {
+    "call": "formatTilePath",
+    "level": 0,
+    "index": "0",
+    "width": 1.5
+   }
+  },
+  {
+   "id": "refusal-parts-checkpoint",
+   "expected": "size 1",
+   "input": {
+    "call": "parseCheckpointEnvelope",
+    "text": "log.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n"
+   }
+  },
+  {
+   "id": "refusal-parts-checkpoint-size-with-leading-zero",
+   "expected": "SUBTREE_RANGE",
+   "input": {
+    "call": "parseCheckpointEnvelope",
+    "text": "log.example\n01\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n"
+   }
+  },
+  {
+   "id": "refusal-parts-checkpoint-cr-in-origin",
+   "expected": "CHECKPOINT_ENCODING",
+   "input": {
+    "call": "parseCheckpointEnvelope",
+    "text": "log\r.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n"
+   }
+  },
+  {
+   "id": "refusal-parts-add-request",
+   "expected": "old size 0",
+   "input": {
+    "call": "parseAddCheckpointRequest",
+    "text": "old 0\n\nlog.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n"
+   }
+  },
+  {
+   "id": "refusal-parts-add-request-cr-after-old-size",
+   "expected": "ADD_CHECKPOINT_REQUEST",
+   "input": {
+    "call": "parseAddCheckpointRequest",
+    "text": "old 0\r\n\nlog.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n"
+   }
+  },
+  {
+   "id": "refusal-parts-log-signature",
+   "expected": "size 1",
+   "input": {
+    "call": "assertCheckpointLogSignature",
+    "text": "log.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n",
+    "name": "log.example",
+    "keyIDHex": "01020304"
+   }
+  },
+  {
+   "id": "refusal-parts-log-signature-name-with-space",
+   "expected": "CHECKPOINT_LOG_KEY",
+   "input": {
+    "call": "assertCheckpointLogSignature",
+    "text": "log.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n",
+    "name": "log example",
+    "keyIDHex": "01020304"
+   }
+  },
+  {
+   "id": "refusal-parts-monitor-note",
+   "expected": "status 200",
+   "input": {
+    "call": "processMonitorCheckpoint",
+    "note": "log.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA=\n"
+   }
+  },
+  {
+   "id": "refusal-parts-monitor-note-without-last-lf",
+   "expected": "MONITOR_POLICY",
+   "input": {
+    "call": "processMonitorCheckpoint",
+    "note": "log.example\n1\nAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=\n\n— log.example AQIDBAA="
+   }
+  },
+  {
+   "id": "refusal-parts-publish-63-log-lines",
+   "expected": "published, 64 lines, changed",
+   "input": {
+    "call": "publishCheckpoint",
+    "logs": 63
+   }
+  },
+  {
+   "id": "refusal-parts-publish-64-log-lines-without-space-for-the-witness",
+   "expected": "kept, 2 lines, unchanged",
+   "input": {
+    "call": "publishCheckpoint",
+    "logs": 64
+   }
+  }
+ ]
+}

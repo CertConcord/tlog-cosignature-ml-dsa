@@ -3,13 +3,14 @@
 // Nothing here opens a network connection, stores a checkpoint or signs.
 import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
-import { verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
+import { isSmallOrder, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { consistencyProofFromTiles, copyBytes, requiredTiles } from './tlog-tiles.mjs';
 import { parseMonitorCheckpointEnvelope, validSubtreeProof } from './transport.mjs';
 
-// A tree of 2^63 + 1 leaves has a proof of 64 hashes for its first leaf.
-const maxProofHashes = 64;
+// A tree of at most 2^64 - 1 leaves has at most 64 levels above its leaves. A proof has at
+// most one hash for each level and one for the last complete subtree of the smaller tree.
+const maxProofHashes = 65;
 const emptyHash = createHash('sha256').digest();
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const requireValue = (condition, code, extra) => { if (!condition) throw failure(code, extra); };
@@ -30,9 +31,11 @@ export function policyResult(note, policy, settings) {
 }
 
 // The size and root are signed whether or not the time is acceptable or the note has
-// extension lines, so neither is looked at here. The time zero is never valid.
+// extension lines, so neither is looked at here. The time zero is never valid, and an
+// Ed25519 signature is invalid if its R has small order. All keys here were admitted before.
 export function lineVerifies({ origin, size, root, body }, signature, { name, algorithm, publicKey }) {
-  if (algorithm === 'ed25519') return signature.length === 64 && verify(null, Buffer.from(body, 'utf8'), publicKey, signature);
+  if (algorithm === 'ed25519') return signature.length === 64 && !isSmallOrder(signature.subarray(0, 32)) &&
+    verify(null, Buffer.from(body, 'utf8'), publicKey, signature);
   const mlDsa87 = algorithm === 'ml-dsa-87';
   if (signature.length !== 8 + (mlDsa87 ? 4627 : 2420)) return false;
   const timestamp = signature.readBigUInt64BE(0);
