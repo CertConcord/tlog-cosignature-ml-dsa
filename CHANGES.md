@@ -2,6 +2,26 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: a check of all files of a log
+
+- `checkLogFiles` is new. It finds missing and damaged files of a tiled log, and gives the right bytes of a hash tile if the root proves them. Call it after a restore, after `checkLogState`. Before, a log with a lost or damaged full file could sign and publish, and only readers of its entries found the fault.
+- Do not remove partial entry bundles before this check has the result `GOOD` for a tree of at least the size that you give to `removablePartialFiles`, in a run after the last append that wrote one of the full files. `removablePartialFiles` looks only at paths, and a partial bundle can be the last good copy of its entries.
+- A damaged entry bundle cannot be computed again. It needs a copy from a mirror or a backup.
+
+## Draft 01 snapshot: a reader of tiles cannot change the names in a comparison
+
+- `compareWitnessViews` gives `readTile` a copy of the name of the witness. Before, a `readTile` that changed the bytes of `source` also changed the names in `witnesses`, `evidence`, `unverified` and `newest`. The result and the signed notes in the evidence were not affected.
+- The draft now says that each call of `readTile` or `readFile` gives a buffer of its own. Only `publishCheckpoint` and `checkLogFiles` may be given one buffer for all files.
+- New tests change each value that a callback got or gave, at several times after the call.
+
+## Draft 01 snapshot: a check for forks before a checkpoint is published, and limits of long comparisons
+
+- `publishCheckpoint` accepts an optional `readTile`. With it, a larger checkpoint is compared with the stored one before it is written. A fork fails with `TLOG_PUBLISH_FORK` and has evidence for `verifyInconsistency`. A tile that is missing or wrong fails with `TLOG_PUBLISH_TILE`. In both cases nothing is written.
+- Without `readTile`, `publishCheckpoint` works as before and does not find such a fork. A value of `readTile` that is not a function, also null, is now refused with `TLOG_PUBLISH_SETTINGS`.
+- `compareWitnessViews` lets other work run after each comparison of two checkpoints. Before, wrong tiles for many checkpoints could stop the process for the whole comparison.
+- `compareWitnessViews` accepts an optional `compareSignal`, which ends the comparison and keeps the evidence found until then. `signal` still ends the requests only.
+- A checkpoint with very many extension lines is read faster. The results are the same.
+
 ## Draft 01 snapshot: tests of single parts of a condition
 
 - New tests check 76 single parts of conditions, such as the limit of 64 signature lines that makes `publishCheckpoint` keep a checkpoint with a quorum, or an abort reason that has a code of the clients. The code already gave these results, but no test failed when one of these parts was removed. The code is unchanged.

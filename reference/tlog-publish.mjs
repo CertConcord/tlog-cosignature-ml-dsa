@@ -1,10 +1,13 @@
 // Publishes the checkpoint that clients of a log read, so that it keeps its witness lines.
 // The store and the clock belong to the caller. Nothing is signed here.
+import { types as utilTypes } from 'node:util';
+import { computeSmallerRoot, isBrokenEmptyTree } from './checkpoint-follow.mjs';
 import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { copyBytes, parseTilePath } from './tlog-tiles.mjs';
 import { maxCheckpointBytes, maxCheckpointSignatures, parseCheckpointEnvelope } from './transport.mjs';
 
 export const maxPublishAttempts = 16;
-const failure = code => Object.assign(new Error(code), { code });
+const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
 const sameLine = (a, b) => a.name === b.name && a.keyID.equals(b.keyID);
 const textOf = ({ name, keyID, signature }) => `\u2014 ${name} ${Buffer.concat([keyID, signature]).toString('base64')}\n`;
@@ -12,8 +15,9 @@ const timeOf = ({ signature }) => signature.readBigUInt64BE(0);
 
 function admitSettings(settings, store) {
   try {
-    const { clock, maxFutureSkew = 30, attempts = 4 } = settings, { read, replace } = store;
+    const { clock, maxFutureSkew = 30, attempts = 4, readTile } = settings, { read, replace } = store;
     requireValue([clock, read, replace].every(value => typeof value === 'function') &&
+      (readTile === undefined || typeof readTile === 'function') &&
       Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0 &&
       Number.isInteger(attempts) && attempts >= 1 && attempts <= maxPublishAttempts, 'TLOG_PUBLISH_SETTINGS');
     const now = () => {
@@ -21,7 +25,7 @@ function admitSettings(settings, store) {
       requireValue(Number.isSafeInteger(at) && at >= 0, 'TLOG_PUBLISH_CLOCK');
       return at;
     };
-    return { now, maxFutureSkew, attempts, read: read.bind(store), replace: replace.bind(store) };
+    return { now, maxFutureSkew, attempts, readTile, read: read.bind(store), replace: replace.bind(store) };
   } catch { throw failure('TLOG_PUBLISH_SETTINGS'); }
 }
 
@@ -73,12 +77,38 @@ function merge(stored, next, { logs, witnesses }, { at, maxFutureSkew }) {
   return text;
 }
 
+// Fails if the larger checkpoint is not consistent with the stored one. A tile that does not
+// fit the root of the larger checkpoint shows nothing about the stored one. Returns whether
+// tiles were read.
+async function requireConsistent(stored, next, readTile) {
+  const fork = (computedRoot, proof) => failure('TLOG_PUBLISH_FORK',
+    { evidence: { storedNote: stored.text, receivedNote: next.text, computedRoot, proof } });
+  if (isBrokenEmptyTree(stored)) throw fork(null, []);
+  if (stored.size === 0n) return false;
+  // One tile after the other, each copied at once, so the caller can use one buffer for all.
+  let last = Promise.resolve();
+  // `copyBytes` returns null for a value that is not a tile of this length, also for a Proxy,
+  // and runs no code of the value. The check of the tiles then names the path.
+  const readCopy = path => last = last.then(async () => {
+    const length = 32 * parseTilePath(path).width, given = readTile(path);
+    return copyBytes(utilTypes.isProxy(given) || utilTypes.isUint8Array(given) ? given : await given, length);
+  });
+  let computed;
+  try { computed = await computeSmallerRoot(stored, next, readCopy); } catch (error) {
+    if (typeof error?.code !== 'string') throw error;
+    const { code, path } = error;
+    throw failure('TLOG_PUBLISH_TILE', { ...(code === 'CHECKPOINT_FOLLOW_TILE' ? {} : { fault: code }), ...(path === undefined ? {} : { path }) });
+  }
+  if (!computed.oldRoot.equals(stored.root)) throw fork(computed.oldRoot, computed.proof);
+  return true;
+}
+
 // `store.read()` gives the checkpoint that clients read, or null. `store.replace(previous,
 // next)` writes `next` if the stored text is still `previous`, or if there is none and
 // `previous` is null. After a checkpoint that satisfies the policy is published, every
 // later one satisfies it and has no smaller size. This needs one store and one policy for
-// all writers and a clock that does not go back. It is not checked that a larger checkpoint
-// is consistent with the stored one.
+// all writers and a clock that does not go back. A larger checkpoint is compared with the
+// stored one only if the caller gives `readTile`.
 //
 // The result describes the note that is stored at the end: `checkpoint` is its text and
 // `quorumMet` its policy result. `published` is false if the stored note was kept because
@@ -86,9 +116,10 @@ function merge(stored, next, { logs, witnesses }, { at, maxFutureSkew }) {
 // when the time of its lines is reached. A call can be repeated after any error.
 export async function publishCheckpoint(note, policy, settings, store) {
   const admitted = admittedPolicy(policy);
-  const { now, maxFutureSkew, attempts, read, replace } = admitSettings(settings, store);
+  const { now, maxFutureSkew, attempts, readTile, read, replace } = admitSettings(settings, store);
   // A bad note does not reach the store.
   readNote(note, policy, { at: now(), maxFutureSkew });
+  let compared = null;
   for (let attempt = 0; attempt < attempts; attempt++) {
     let previous;
     try { previous = await read(); } catch { throw failure('TLOG_PUBLISH_READ'); }
@@ -107,6 +138,16 @@ export async function publishCheckpoint(note, policy, settings, store) {
       }
       if (!next.quorumMet && everMet(stored, policy) && !(next.size === stored.size && everMet(next, policy))) return kept;
       if (next.text === previous) return { ...kept, published: true };
+      if (readTile && next.size > stored.size && !(compared?.size === stored.size && compared.root.equals(stored.root))) {
+        if (await requireConsistent(stored, next, readTile)) {
+          // The reads can take long, and the result describes the time of the write.
+          const later = { at: now(), maxFutureSkew };
+          next = readNote(note, policy, later);
+          try { stored = readNote(previous, policy, later); } catch { throw failure('TLOG_PUBLISH_STORED'); }
+          if (!next.quorumMet && everMet(stored, policy)) return { ...kept, quorumMet: stored.quorumMet };
+        }
+        compared = stored;
+      }
     }
     let replaced;
     try { replaced = await replace(previous, next.text); } catch { throw failure('TLOG_PUBLISH_STORE'); }

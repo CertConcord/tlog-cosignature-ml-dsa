@@ -26,10 +26,10 @@ function admitPrefixes(prefixes, witnesses, origin) {
   return targets;
 }
 
-export async function compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew = 30, maxAge, readTile, signal } = {}) {
+export async function compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew = 30, maxAge, readTile, signal, compareSignal } = {}) {
   const admitted = admittedPolicy(policy);
   requireValue(typeof clock === 'function' && typeof readTile === 'function' && signal instanceof AbortSignal &&
-    seconds(maxFutureSkew) && (maxAge === undefined || seconds(maxAge)), 'WITNESS_VIEWS_SETTINGS');
+    (compareSignal === undefined || compareSignal instanceof AbortSignal) && seconds(maxFutureSkew) && (maxAge === undefined || seconds(maxAge)), 'WITNESS_VIEWS_SETTINGS');
   const now = () => {
     let at;
     try { at = clock(); } catch { /* reported below */ }
@@ -100,15 +100,24 @@ export async function compareWitnessViews(storedNote, policy, { prefixes, clock,
   const reads = new Map(distinct.map(item => [item, new Map()]));
   const readFor = item => path => {
     const files = reads.get(item);
-    if (!files.has(path)) files.set(path, (async () => readTile(path, Object.freeze({ source: item.source, size: item.size, root: Buffer.from(item.root) })))());
+    if (!files.has(path)) files.set(path, (async () => readTile(path, Object.freeze({ source: item.source && Buffer.from(item.source), size: item.size, root: Buffer.from(item.root) })))());
     return files.get(path);
   };
   // Each checkpoint is compared with the next larger size that has a checkpoint whose
   // tiles verify. If each is a prefix of the next, each is a prefix of every larger one.
-  for (const [index, group] of groups.entries()) for (const smaller of group)
+  // With wrong tiles all pairs are compared, so other work gets a turn after each pair. The
+  // signal of the requests does not end the comparison: a witness that does not answer could
+  // otherwise hide a fork between the others.
+  comparison: for (const [index, group] of groups.entries()) for (const smaller of group)
     for (const larger of groups.slice(index + 1)) {
       let verified = false;
       for (const item of larger) {
+        if (compareSignal?.aborted) {
+          const order = groups.flat();
+          for (const left of order.slice(order.indexOf(smaller)))
+            if (!unverified.has(left)) unverified.set(left, { source: left.source, size: left.size, code: 'WITNESS_ABORTED' });
+          break comparison;
+        }
         try {
           const { oldRoot, proof } = await computeSmallerRoot(smaller, item, readFor(item));
           verified = true;
@@ -117,6 +126,7 @@ export async function compareWitnessViews(storedNote, policy, { prefixes, clock,
           if (typeof error?.code !== 'string') throw error;
           if (!unverified.has(item)) unverified.set(item, { source: item.source, size: item.size, code: error.code, ...(error.path === undefined ? {} : { path: error.path }) });
         }
+        await new Promise(resolve => setImmediate(resolve));
       }
       if (verified) break;
     }

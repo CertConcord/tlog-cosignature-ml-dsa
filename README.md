@@ -102,17 +102,25 @@ If the error says `UNKNOWN`, the write of the state gave no result, and `previou
 
 If the process can stop during a call, also set `record`. It gets this state before each write, stores it with the entries, and returns true after it is durable. After a restart, repeat the call from the last recorded state, or as a new call if there is none. The first process must have ended. Without `record`, a `previous` from an earlier error can be out of date after a stop, and a call from it can add the entries twice.
 
-When a tile or an entry bundle is full, the log can remove its partial files. `removablePartialFiles` names them. Give it the size of the published checkpoint, because a larger stored state can be lost in a restore:
+When a tile or an entry bundle is full, the log can remove its partial files. `removablePartialFiles` names them. Give it the size of the published checkpoint, because a larger stored state can be lost in a restore. It sees only paths, and a partial entry bundle can be the last good copy of its entries. Before one is removed, `checkLogFiles` (below) must have the result `GOOD` for a tree of at least this size, in a run after the last append that wrote one of the full files:
 
     for (const path of removablePartialFiles(publishedSize, paths)) await removeFile(path);
 
 After the state store is restored from a copy, `checkLogState` compares the state with checkpoints that the log has signed. An append from an older state would fork the log. If the state is behind, `next` is the one to store before the next append:
 
-    const { result, next, conflicts } = await checkLogState(state, [published, ...fromWitnesses], policy, { readFile });
+    const { result, largest, next, conflicts } = await checkLogState(state, [published, ...fromWitnesses], policy, { readFile });
+
+That call does not read every file. `checkLogFiles` does, and names each one that is missing or damaged. For a hash tile it also gives the right bytes if the root proves them. A damaged entry bundle needs a copy from a mirror or a backup. Run it after a restore, and before partial entry bundles are removed, while no append runs:
+
+    const files = await checkLogFiles(largest, { readFile, onFinding: ({ path, status, bytes }) => bytes && writeFile(path, bytes) });
 
 `publishCheckpoint` writes the checkpoint that clients read. It keeps the witness lines when the log signs the same tree again, joins the lines that several processes collect, and does not replace a checkpoint that satisfies the policy by one that does not. `publish` above can call it:
 
     const { checkpoint, published, quorumMet } = await publishCheckpoint(note, policy, { clock }, { read, replace });
+
+With `readTile`, a larger checkpoint is compared with the stored one before it is written. If the log signed a fork, the call fails with `TLOG_PUBLISH_FORK` and `evidence`, and writes nothing. A log that uses `commitAppend` can give its `readFile`:
+
+    await publishCheckpoint(note, policy, { clock, readTile: readFile }, { read, replace });
 
 Of these functions, only `collectWitnessLines`, `collectSubtreeSignatures`, `compareWitnessViews` and the two of `createTileReader` open network connections.
 
@@ -172,6 +180,8 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-fork-proof-limit-vectors.py
     python3 tools/verify-refusal-conditions-vectors.py
     python3 tools/verify-refusal-parts-vectors.py
+    python3 tools/verify-tlog-publish-consistency-vectors.py
+    python3 tools/verify-tlog-files-vectors.py
     python3 tools/verify-ed25519-small-order-vectors.py
     python3 tools/verify-subtree-collect-vectors.py
     python3 tools/verify-subtree-previous-key-vectors.py

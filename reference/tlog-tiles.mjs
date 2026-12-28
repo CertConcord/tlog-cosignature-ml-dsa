@@ -14,9 +14,13 @@ const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteO
 const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
 const NativeUint8Array = Uint8Array;
 const mapEntries = Map.prototype.entries;
+// Not exported, since an importer could change its bytes.
 const emptyHash = createHash('sha256').digest();
-const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
-const leafHash = entry => createHash('sha256').update(Buffer.from([0])).update(entry).digest();
+// This and joinedHash, leafHash, splitBundle and inTile are exported for tlog-files.mjs only;
+// they are not public entry points.
+export const isEmptyRoot = root => root.equals(emptyHash);
+export const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
+export const leafHash = entry => createHash('sha256').update(Buffer.from([0])).update(entry).digest();
 const isSize = value => typeof value === 'bigint' && value >= 0n && value <= 0xffffffffffffffffn;
 
 const tileWidth = 256;
@@ -153,7 +157,7 @@ export function requiredTiles(size, start, end) {
 }
 
 // Copies a bundle and splits it into exactly `count` uint16 length-prefixed entries.
-function splitBundle(value, count, path) {
+export function splitBundle(value, count, path) {
   const length = utilTypes.isProxy(value) || !utilTypes.isUint8Array(value) ? 0 : Reflect.apply(nativeByteLength, value, []);
   requireValue(length >= 2 * count && length <= maxEntryBytes * count, 'TLOG_TILES_ENTRIES', path);
   const bytes = copyBytes(value, length), entries = [];
@@ -198,12 +202,12 @@ function admitFiles(tiles, bundles, supplied, acceptFull = true) {
 function admitRoot(size, root) {
   const treeRoot = copyBytes(root, 32);
   requireValue(treeRoot, 'TLOG_TILES_INPUT');
-  requireValue(size !== 0n || treeRoot.equals(emptyHash), 'TLOG_TILES_ROOT');
+  requireValue(size !== 0n || isEmptyRoot(treeRoot), 'TLOG_TILES_ROOT');
   return treeRoot;
 }
 
 // The hash over `count` entries of a tile, for a power of two.
-const inTile = (bytes, offset, count) => count === 1 ? Buffer.from(bytes.subarray(32 * offset, 32 * offset + 32))
+export const inTile = (bytes, offset, count) => count === 1 ? Buffer.from(bytes.subarray(32 * offset, 32 * offset + 32))
   : joinedHash(inTile(bytes, offset, count / 2), inTile(bytes, offset + count / 2, count / 2));
 
 // The hash function for leaf ranges, from tiles by level and index.

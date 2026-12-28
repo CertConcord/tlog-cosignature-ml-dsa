@@ -1,0 +1,4476 @@
+{
+ "schemaVersion": 1,
+ "scope": "The files of a tiled log that are missing or damaged",
+ "source": {
+  "tiles": "c2spTiles"
+ },
+ "entryPrefixAscii": "certconcord-files-",
+ "cases": [
+  {
+   "id": "tlog-files-good-0",
+   "size": 0,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 0,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-1",
+   "size": 1,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 2,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-2",
+   "size": 2,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 2,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-255",
+   "size": 255,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 2,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-256",
+   "size": 256,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 3,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-257",
+   "size": 257,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 5,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-600",
+   "size": 600,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 7,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-65535",
+   "size": 65535,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 513,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-65536",
+   "size": 65536,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 514,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-65537",
+   "size": 65537,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 516,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-good-70000",
+   "size": 70000,
+   "faults": [],
+   "expected": "GOOD",
+   "files": 551,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": []
+  },
+  {
+   "id": "tlog-files-no-entries-and-another-root",
+   "size": 0,
+   "rootHex": "0101010101010101010101010101010101010101010101010101010101010101",
+   "faults": [],
+   "expected": "TLOG_FILES_TREE"
+  },
+  {
+   "id": "tlog-files-another-root",
+   "size": 600,
+   "rootHex": "0101010101010101010101010101010101010101010101010101010101010101",
+   "faults": [],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 7,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "UNDETERMINED",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "UNDETERMINED",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-root-of-one-entry-less",
+   "size": 257,
+   "rootHex": "89844f4681b2e93023a10a0fd690982b5f414ef8640f2f39f2278e42dc3b60f0",
+   "faults": [],
+   "expected": "FAULTY",
+   "files": 5,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 5,
+   "findings": [
+    {
+     "path": "tile/1/000.p/1",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001.p/1",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "257",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001.p/1",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "257",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-1-000-of-width-2-first-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/1/000.p/2",
+     "change": "first-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-1-000-of-width-2-one-byte-short",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/1/000.p/2",
+     "change": "one-byte-short"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-1-000-of-width-2-one-byte-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/1/000.p/2",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-entries-007-missing",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/007",
+     "status": "MISSING",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-entries-007-last-bit",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-entries-255-of-width-255-missing",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/entries/255.p/255",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/255.p/255",
+     "status": "MISSING",
+     "start": "65280",
+     "end": "65535",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-entries-255-of-width-255-last-bit",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/entries/255.p/255",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/255.p/255",
+     "status": "WRONG",
+     "start": "65280",
+     "end": "65535",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-0-007-missing",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "MISSING",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-0-007-last-bit",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-0-255-of-width-255-missing",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/0/255.p/255",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/255.p/255",
+     "status": "MISSING",
+     "start": "65280",
+     "end": "65535",
+     "bytesSha256": "ab1c1b5fecf3cd0cddcc9681ede133b9bd40511a19886542d8417b35724d7ebe"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-0-255-of-width-255-last-bit",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/0/255.p/255",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/255.p/255",
+     "status": "WRONG",
+     "start": "65280",
+     "end": "65535",
+     "bytesSha256": "ab1c1b5fecf3cd0cddcc9681ede133b9bd40511a19886542d8417b35724d7ebe"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-1-000-of-width-255-missing",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/1/000.p/255",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/255",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65280",
+     "bytesSha256": "7da96b95326a82c1a87bf0a57259ebdcf7add103382764014ca29adcd59c5b92"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65535-1-000-of-width-255-last-bit",
+   "size": 65535,
+   "faults": [
+    {
+     "path": "tile/1/000.p/255",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 513,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/255",
+     "status": "WRONG",
+     "start": "0",
+     "end": "65280",
+     "bytesSha256": "7da96b95326a82c1a87bf0a57259ebdcf7add103382764014ca29adcd59c5b92"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-entries-255-missing",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/entries/255",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/255",
+     "status": "MISSING",
+     "start": "65280",
+     "end": "65536",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-entries-255-last-bit",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/entries/255",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/255",
+     "status": "WRONG",
+     "start": "65280",
+     "end": "65536",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-0-255-missing",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/0/255",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/255",
+     "status": "MISSING",
+     "start": "65280",
+     "end": "65536",
+     "bytesSha256": "4bece5fcd13baeba11763281ffb5fa800ae07dc432a4a7364c34b5609794cef7"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-0-255-last-bit",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/0/255",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/255",
+     "status": "WRONG",
+     "start": "65280",
+     "end": "65536",
+     "bytesSha256": "4bece5fcd13baeba11763281ffb5fa800ae07dc432a4a7364c34b5609794cef7"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-1-000-missing",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-1-000-last-bit",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/1/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-2-000-of-width-1-missing",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65536-2-000-of-width-1-last-bit",
+   "size": 65536,
+   "faults": [
+    {
+     "path": "tile/2/000.p/1",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 514,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "WRONG",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/007",
+     "status": "MISSING",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-last-bit",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-256-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/256.p/1",
+     "status": "MISSING",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-256-of-width-1-last-bit",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-007-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "MISSING",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-007-last-bit",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-256-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/256.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/256.p/1",
+     "status": "MISSING",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": "dca0c78e4a686237bf5cecdeb92a11295876734548443501568953596d10c550"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-256-of-width-1-last-bit",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/256.p/1",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": "dca0c78e4a686237bf5cecdeb92a11295876734548443501568953596d10c550"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-1-000-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-1-000-last-bit",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/1/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-2-000-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-2-000-of-width-1-last-bit",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/2/000.p/1",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "WRONG",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit-and-entries-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing-and-entries-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit-and-entries-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing-and-entries-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit-and-0-000-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 1,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing-and-0-000-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit-and-0-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing-and-0-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit-and-0-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing-and-0-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-last-bit-and-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-000-missing-and-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-last-bit-and-entries-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-missing-and-entries-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-last-bit-and-0-000-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-missing-and-0-000-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-last-bit-and-0-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 1,
+   "undetermined": 1,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-missing-and-0-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-last-bit-and-0-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-missing-and-0-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-last-bit-and-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-001-missing-and-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-0-000-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-missing-and-0-000-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-0-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-missing-and-0-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-0-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 0,
+   "undetermined": 7,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "UNDETERMINED",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "UNDETERMINED",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-missing-and-0-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 5,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-entries-002-of-width-88-missing-and-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-last-bit-and-0-001-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-missing-and-0-001-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-last-bit-and-0-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-missing-and-0-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-last-bit-and-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-000-missing-and-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-last-bit-and-0-002-of-width-88-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-missing-and-0-002-of-width-88-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-last-bit-and-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-001-missing-and-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/001",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-last-bit-and-1-000-of-width-2-last-bit",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-0-002-of-width-88-missing-and-1-000-of-width-2-missing",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/002.p/88",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 2,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-last-bit-and-entries-256-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/256.p/1",
+     "status": "MISSING",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-last-bit-and-0-007-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/007",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 1,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "MISSING",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/007",
+     "status": "UNDETERMINED",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-last-bit-and-0-256-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "status": "MISSING",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": "dca0c78e4a686237bf5cecdeb92a11295876734548443501568953596d10c550"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-last-bit-and-1-000-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    },
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-007-last-bit-and-2-000-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    },
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-0-007-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/007",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "MISSING",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    },
+    {
+     "path": "tile/entries/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-0-256-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 515,
+   "findingsSha256": "150e5864193e04508c820a28b39e866bb49948a65bcd4bddfea939e89eef9277"
+  },
+  {
+   "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-1-000-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    },
+    {
+     "path": "tile/entries/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-2-000-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/256.p/1",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    },
+    {
+     "path": "tile/entries/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-007-last-bit-and-0-256-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "status": "MISSING",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": "dca0c78e4a686237bf5cecdeb92a11295876734548443501568953596d10c550"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-007-last-bit-and-1-000-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    },
+    {
+     "path": "tile/0/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-007-last-bit-and-2-000-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    },
+    {
+     "path": "tile/0/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": "88bd0d250d80b19bdbdc5ea53062b147e975d928b7ad306a3a552f6dbfa42a76"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-256-of-width-1-last-bit-and-1-000-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/256.p/1",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": "dca0c78e4a686237bf5cecdeb92a11295876734548443501568953596d10c550"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-0-256-of-width-1-last-bit-and-2-000-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/256.p/1",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    },
+    {
+     "path": "tile/0/256.p/1",
+     "status": "WRONG",
+     "start": "65536",
+     "end": "65537",
+     "bytesSha256": "dca0c78e4a686237bf5cecdeb92a11295876734548443501568953596d10c550"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-1-000-last-bit-and-2-000-of-width-1-missing",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/1/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    },
+    {
+     "path": "tile/1/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-bundle-short-and-its-tile",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/001",
+     "change": "one-byte-short"
+    },
+    {
+     "path": "tile/0/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-last-bundle-short-and-its-tile-long",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/002.p/88",
+     "change": "one-byte-short"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "change": "one-byte-long"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 2,
+   "undetermined": 5,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-level-0-lost",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 3,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-all-hashes-lost",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 4,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-all-hashes-damaged",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/0/",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 0,
+   "wrong": 4,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "WRONG",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": "ef978a6579bbd8146340f5723fd2c0c5292d44996d299b329d3625207b4f07d5"
+    },
+    {
+     "path": "tile/0/000",
+     "status": "WRONG",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": "0dd299c545862128990410ca481c657dc73c7388fb5108751c38d5ed61b013ed"
+    },
+    {
+     "path": "tile/0/001",
+     "status": "WRONG",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": "a9c3c4b1c96a117452f7be008d95335e8d25aa97327ed129e07cdd2b9cb8ffa5"
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "WRONG",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": "3c767ff4dceb426f5605d19361ba446461fca1f052993bfb1a5e39a6eab7fb4e"
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-all-bundles-lost",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/entries/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 3,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-600-all-files-lost",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 7,
+   "wrong": 0,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "MISSING",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "MISSING",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-level-0-lost",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 257,
+   "wrong": 0,
+   "undetermined": 0,
+   "findingsSha256": "1340a047ad9434e0375d12dda61e735c31f3adeb65c3c0d0c58e5b16a92353f1"
+  },
+  {
+   "id": "tlog-files-65537-all-hashes-lost",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/",
+     "change": "missing"
+    },
+    {
+     "path": "tile/2/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 259,
+   "wrong": 0,
+   "undetermined": 0,
+   "findingsSha256": "ad543f2d7e40f7bc081fcb324dc315cbf87902ad4d4f7d35745f2f1631916171"
+  },
+  {
+   "id": "tlog-files-65537-all-hashes-damaged",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/1/",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/2/",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 0,
+   "wrong": 259,
+   "undetermined": 0,
+   "findingsSha256": "d03d079dd633da206edfb4c10ba2f07aedda51ded646e1d730389aef0ed54b9c"
+  },
+  {
+   "id": "tlog-files-65537-all-bundles-lost",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/entries/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 257,
+   "wrong": 0,
+   "undetermined": 0,
+   "findingsSha256": "d828a114aac01d42832dcb5daef629b2c444af2cbbf0486c10612fd0b53c65a2"
+  },
+  {
+   "id": "tlog-files-65537-all-files-lost",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/",
+     "change": "missing"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 516,
+   "wrong": 0,
+   "undetermined": 0,
+   "findingsSha256": "8c70a3e0604359b1eb7dc8aeafad581ee70ed41875f221e1d507bd301516cbb2"
+  },
+  {
+   "id": "tlog-files-600-upper-tile-lost-one-tile-and-another-bundle-damaged",
+   "size": 600,
+   "faults": [
+    {
+     "path": "tile/1/000.p/2",
+     "change": "missing"
+    },
+    {
+     "path": "tile/0/000",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/entries/001",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 7,
+   "missing": 1,
+   "wrong": 0,
+   "undetermined": 6,
+   "findings": [
+    {
+     "path": "tile/1/000.p/2",
+     "status": "MISSING",
+     "start": "0",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/000",
+     "status": "UNDETERMINED",
+     "start": "0",
+     "end": "256",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/001",
+     "status": "UNDETERMINED",
+     "start": "256",
+     "end": "512",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/002.p/88",
+     "status": "UNDETERMINED",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/002.p/88",
+     "status": "UNDETERMINED",
+     "start": "512",
+     "end": "600",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-upper-tiles-and-one-bundle",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/2/000.p/1",
+     "change": "missing"
+    },
+    {
+     "path": "tile/1/000",
+     "change": "missing"
+    },
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 2,
+   "wrong": 1,
+   "undetermined": 0,
+   "findings": [
+    {
+     "path": "tile/2/000.p/1",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "65742d8d51900bcb97f77af2a3f6f57dd16dae133a47af9bfe85e93ad8cb2cbe"
+    },
+    {
+     "path": "tile/1/000",
+     "status": "MISSING",
+     "start": "0",
+     "end": "65536",
+     "bytesSha256": "aa44f80e81dfe1e1d5ada7bd60420cbb5e5cb53787241b907ccacfc4aa7d6894"
+    },
+    {
+     "path": "tile/entries/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    }
+   ]
+  },
+  {
+   "id": "tlog-files-65537-two-tiles-with-their-bundles",
+   "size": 65537,
+   "faults": [
+    {
+     "path": "tile/0/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/entries/007",
+     "change": "last-bit"
+    },
+    {
+     "path": "tile/0/009",
+     "change": "missing"
+    },
+    {
+     "path": "tile/entries/009",
+     "change": "last-bit"
+    }
+   ],
+   "expected": "FAULTY",
+   "files": 516,
+   "missing": 1,
+   "wrong": 1,
+   "undetermined": 2,
+   "findings": [
+    {
+     "path": "tile/0/007",
+     "status": "WRONG",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/007",
+     "status": "UNDETERMINED",
+     "start": "1792",
+     "end": "2048",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/0/009",
+     "status": "MISSING",
+     "start": "2304",
+     "end": "2560",
+     "bytesSha256": null
+    },
+    {
+     "path": "tile/entries/009",
+     "status": "UNDETERMINED",
+     "start": "2304",
+     "end": "2560",
+     "bytesSha256": null
+    }
+   ]
+  }
+ ]
+}

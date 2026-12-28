@@ -21,7 +21,7 @@ const requireValue = (condition, code, extra) => { if (!condition) throw failure
 const noteFailures = new Set(['TLOG_POLICY_LOG_SIGNATURE', 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED',
   'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_QUORUM_NOT_MET',
   'CHECKPOINT_SIGNATURE_LIMIT', 'CHECKPOINT_ENCODING']);
-// The exports other than compareCheckpoints and verifyInconsistency are for
+// The exports other than compareCheckpoints and verifyInconsistency are for tlog-publish.mjs,
 // witness-views.mjs and witness-faults.mjs only; they are not public entry points.
 export function policyResult(note, policy, settings) {
   try { verifyCheckpointPolicy(note, policy, settings); return 'MET'; } catch (error) {
