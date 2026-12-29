@@ -70,6 +70,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-tlog-policy-mldsa87-log-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-policy-octets-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-proof-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-proof-renewal-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-tiles-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-entries-vectors.py
       - run: .venv-cross/bin/python tools/verify-tile-client-vectors.py
@@ -81,6 +82,8 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-tlog-commit-record-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-commit-late-signature-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-commit-removed-file-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-commit-publish-cause-vectors.py
+      - run: .venv-cross/bin/python tools/verify-tlog-callback-faults-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-publish-vectors.py
       - run: .venv-cross/bin/python tools/verify-tlog-restore-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-restore-vectors.py
@@ -90,10 +93,13 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-witness-collect-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-overlap-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-keep-lines-vectors.py
+      - run: .venv-cross/bin/python tools/verify-line-limit-quorum-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-clock-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-collect-clock-keep-vectors.py
       - run: .venv-cross/bin/python tools/verify-checkpoint-follow-vectors.py
       - run: .venv-cross/bin/python tools/verify-witness-views-vectors.py
+      - run: .venv-cross/bin/python tools/verify-evidence-after-fault-vectors.py
+      - run: .venv-cross/bin/python tools/verify-entry-file-faults-vectors.py
       - run: .venv-cross/bin/python tools/verify-time-limits-vectors.py
       - run: .venv-cross/bin/python tools/verify-time-limits-each-line-vectors.py
       - run: .venv-cross/bin/python tools/verify-key-forms-vectors.py

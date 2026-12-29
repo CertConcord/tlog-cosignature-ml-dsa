@@ -4,7 +4,9 @@
 import { types as utilTypes } from 'node:util';
 import { logSignatureStatus } from './add-checkpoint.mjs';
 import { computeSmallerRoot, isBrokenEmptyTree, policyResult, readSigned } from './checkpoint-follow.mjs';
+import { readClock } from './clock.mjs';
 import { checkWitnessLine, fetchMonitorNote, monitorEndpoint } from './monitor-client.mjs';
+import { isAbortSignal } from './signal.mjs';
 import { admittedPolicy } from './tlog-policy.mjs';
 import { parseMonitorCheckpointEnvelope } from './transport.mjs';
 
@@ -28,11 +30,10 @@ function admitPrefixes(prefixes, witnesses, origin) {
 
 export async function compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew = 30, maxAge, readTile, signal, compareSignal } = {}) {
   const admitted = admittedPolicy(policy);
-  requireValue(typeof clock === 'function' && typeof readTile === 'function' && signal instanceof AbortSignal &&
-    (compareSignal === undefined || compareSignal instanceof AbortSignal) && seconds(maxFutureSkew) && (maxAge === undefined || seconds(maxAge)), 'WITNESS_VIEWS_SETTINGS');
+  requireValue(typeof clock === 'function' && typeof readTile === 'function' && isAbortSignal(signal) &&
+    (compareSignal === undefined || isAbortSignal(compareSignal)) && seconds(maxFutureSkew) && (maxAge === undefined || seconds(maxAge)), 'WITNESS_VIEWS_SETTINGS');
   const now = () => {
-    let at;
-    try { at = clock(); } catch { /* reported below */ }
+    const at = readClock(clock);
     requireValue(seconds(at), 'WITNESS_VIEWS_CLOCK');
     return at;
   };
@@ -43,8 +44,12 @@ export async function compareWitnessViews(storedNote, policy, { prefixes, clock,
 
   // One request for each address, whatever the number of witnesses there.
   const requests = new Map();
+  let clockFault = null;
   const request = target => {
-    if (!requests.has(target)) requests.set(target, fetchMonitorNote(target, signal).then(note => ({ note, at: now() }), error => {
+    if (!requests.has(target)) requests.set(target, fetchMonitorNote(target, signal).then(note => {
+      // The comparison needs no time, so a fault of the clock must not hide a fork.
+      try { return { note, at: now() }; } catch (fault) { clockFault ??= fault; return { note, at: null }; }
+    }, error => {
       // A body that ends early is a network failure. A status, or a body over the limit or
       // not UTF-8, is an answer.
       if (error !== signal.reason && (error?.code === 'MONITOR_HTTP_STATUS' ||
@@ -68,11 +73,12 @@ export async function compareWitnessViews(storedNote, policy, { prefixes, clock,
       // whether the view shows what this witness holds now.
       try { view = { source, note, ...readSigned(note, admitted, 'received') }; } catch { throw failure('MONITOR_LOG_SIGNATURE'); }
       Object.assign(report, { size: view.size, root: Buffer.from(view.root) });
+      if (at === null) throw clockFault;
       if (logSignatureStatus(checkpoint, logKeys, { at, maxFutureSkew }).status !== 'verified') throw failure('MONITOR_LOG_SIGNATURE');
       checkWitnessLine(checkpoint, key, { at, maxFutureSkew, maxAge });
       report.result = 'VALID';
     } catch (error) {
-      if (typeof error?.code !== 'string' || error.code.startsWith('WITNESS_VIEWS_')) throw error;
+      if (typeof error?.code !== 'string') throw error;
       Object.assign(report, { result: error.code, ...(error.status === undefined ? {} : { status: error.status }) });
     }
     return { report, view };
@@ -131,6 +137,7 @@ export async function compareWitnessViews(storedNote, policy, { prefixes, clock,
       if (verified) break;
     }
 
+  if (clockFault && evidence.length === 0) throw clockFault;
   const complete = unverified.size === 0 && records.every(({ report }) => ['VALID', 'WITNESS_NO_PREFIX'].includes(report.result));
   const result = evidence.length > 0 ? 'INCONSISTENT' : complete ? 'CONSISTENT' : 'INCOMPLETE';
   let newest = null;

@@ -4,6 +4,7 @@ import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, mlDsa87KeyI
 import { mlDsa44C2spKeyID } from './c2sp-key-id.mjs';
 import { maxMonitorCheckpointBytes, parseMonitorCheckpointEnvelope } from './transport.mjs';
 import { c2spNameBytes } from './name.mjs';
+import { isAbortSignal } from './signal.mjs';
 import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
@@ -25,13 +26,25 @@ export function monitorEndpoint(prefix, origin) {
   return url.href;
 }
 
+// The code of a failed read. The error can be the abort reason of the caller, so a code like
+// those of this file says nothing about the answer. An object as the code is left out, because it
+// can give another text each time.
+function codeOfRead(error) {
+  try {
+    const { code } = error;
+    return typeof code === 'number' || typeof code === 'string' && !code.startsWith('MONITOR_') ? code : undefined;
+  } catch { return undefined; }
+}
+
 async function boundedText(response) {
   const reader = response.body?.getReader();
   if (!reader) return '';
   const chunks = [];
   let total = 0;
   for (;;) {
-    const { value, done } = await reader.read();
+    let part;
+    try { part = await reader.read(); } catch (error) { throw Object.assign(new Error('read'), { code: codeOfRead(error) }); }
+    const { value, done } = part;
     if (done) break;
     total += value.byteLength;
     if (total > maxMonitorCheckpointBytes) {
@@ -83,6 +96,8 @@ export async function getMonitorCheckpoint(prefix, origin, witness, logKeys, { s
   const admittedWitnessKey = mlDsa44 ? admitMlDsa44PublicKey(publicKey) : admitMlDsa87PublicKey(publicKey);
   rejectWitnessAsLogKey(admittedLogKeys, admittedWitnessKey, 'MONITOR_POLICY');
   const keyID = mlDsa44 ? mlDsa44C2spKeyID(name, admittedWitnessKey) : mlDsa87KeyID(name, admittedWitnessKey);
+  // `fetch` takes null as no signal.
+  if (signal !== undefined && signal !== null && !isAbortSignal(signal)) throw failure('MONITOR_SIGNAL');
   const note = await fetchMonitorNote(target, signal);
   if (note === null) return { status: 404 };
   let checkpoint;

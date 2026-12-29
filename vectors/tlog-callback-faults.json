@@ -1,0 +1,2015 @@
+{
+  "schemaVersion": 1,
+  "scope": "What the caller of an append gets when a getter, a value or a callback is at fault",
+  "source": {
+    "tiles": "c2spTiles",
+    "checkpoint": "c2spCheckpoint"
+  },
+  "at": 1700000300,
+  "origin": "log.example/callback-faults",
+  "recordPrefixAscii": "certconcord-",
+  "emptyRootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "keys": {
+    "new": {
+      "role": "log",
+      "name": "log.example/callback-faults",
+      "algorithm": "ml-dsa-87",
+      "spkiHex": "30820a32300b060960864801650304031303820a2100073bbc01ac855a44780d6a95aa4d6866786f57525104a662d94942b5b7d5577a0dce87b816ece68653fa278109d6b1e1a0dd7837542b6a2c62844b688855ac3c53ae2e5429f2b44a58b2ba40ae584c09335d13a864d51ba924db86a057b125c9d22a99d39c0edf5dc13d383fe0fa78ca259f7f459fb971df65171eff539da0a75dc008377f70de9672ef6fa6a698661a7c2750766185a00c2f665ff96e4077c61446ab0bc1a5847c6fbfa5d015df568d53e0ae9e9958592ae6c4ee6da94dfd4c164a8bc950d5f31c35fe319569c708665547b711d1b7aba1e82e3a045363bad7f67396cd1ff907f44a4d0f2b202f308f83d24a84a2e3dc563ea523318412ff42aedd841fc95da9ba4a669e01ed5936fb0c76ff0319f001e5500c389a967b5b7470c9c505fb38d78fa6fccf966a774b2604694df21caef9e56861d1a402f9c5d2fb52f7536d063e9e3b50b3eb06aeedfaf8701bdc048fc198f28c3ff04e983daac5ba45d141104f5b675838a58712a4a7c1acff5bd857f0ff6679a6b4a8057f9879d0f639e58da929485f115da76e99dfd6ffe8f5077cac16e74f14b5b39267f5c7ecb11c5a57e60381ce8b2042324c7e62db6e2cf28d8bdc7ec1acfc28cff8c80691193077778d1d2e63f4eb7f16f9a6d4ce7e9483cbce89fd379b04adca54dea6c884d16bb301e905d0415f7e28b10603f941d0c9b9049c4f08afbb91d560600b60f8f2ecb0924d1b140c33cff472ac83ff4638c6c6128518cef8bf4c2348f04fce40cb1d251321a7b82a9a6201eeda2c04ddce0ac5f6cbf05fe0895b6297f25be55d3201633de24df9d55dae9cba1272e18b2f66e92cc55cfb36e8c3cad4a045eba4c3c24b8b47cf078bb46f2e43d2fd167f759ac8761e1d85e6e179bec99683939ef521204a0d918358ea9ca7296d9265bf1c63267f5d2f674222cdda7040af6b2cbbae2533834c1bdf438ad68fa476cc5b364da153d1cd13bc1a7e3a35dfdf03416fa19a82ec081d26256b267ccc77257b4cf89f41491aa512c94f5c2aef3e4bbb7120e10986fa2def1304ae78b5bdacc97526e2a2d358ef2ea0a7137b261e5c2adf9a651bc0875d1b4ba4add1e51f8da8ba173dbdbc0059c5094a569be64df840a186e3881b621e153c69e8f6124a5ec15b9203190c075b6ab3dbf083ba84b906a5d25c9128bdde74e2f3da235ecb1ad60273d9e2ad7610e06ccac6906459ef3e2ec3712986150b384778fea81fd72afc2a319f522bae3e54e9dc5185d4c51dcd27997be4a4d914d13d9e5f07c670a2d8dab0eb5ffb5f9ce95e9053d0d5419d59163a36928194ad84cddc31a3918a27efd720525b0471f25e81b84fefb3bad06f67569d82da63fd79b4c2f5fd802b9c40499b4c886e679dcebbf0fd1e587a2e416f58f47d80a4a29082b7e385595c3f1420ff0f1385cf87d614753959d09183fc3ed3944e61f69d98ffa95dfa2dd5178fa4628a4e343be30cdc1e4a5b0513ddf35276580c7d97c02124949ffdcd57e0d386bc06d6181b9b2b64e038e8dbcb17386d4521519334e7fdb248e16170adcb4f785284563a440146d82680841a09cfc10cc8351b871b9ee78defa9b553f72d7a2ec403c2381e7fb3b2e181ef925dbe14476d7f376e6fcefebc9d50ff2553bb4a322802de959f5708a41d41f49e627fbf128e3cdca64c235f889fa5a19204223f41688d34b4c54f473c3b2cc5bdbbc5058cc5da104a1898f6070061457c3d45b61cb25365f4c484ab27fc14cb5f3707fd83f3495e1bb504a69c24ab2a4bd17af95855f8e4fedf42f39d91109ae3800e634e7a9cbf5a5d75dc448053e6179f7f39aef92514fd4343b4ec02d8426fb92dbcdb1c28b8059fed500e3a6a6e05144bf93db4ea1e830e701b73015e3bd493a16ef1dace1f2de8599c19fdcee5369b829bd858675ef06932f1e10378cd67623014538b2d5c6b458dbe123dba08333415183595ab7338f96cccbf50ed5e41ac2044a23292db18710611e4694f4ff4d398481fcdb99d98d3b1fbfe3815f46e2a367ed5840dd161e30a28b0d9685c934c68292e514530306a970eea294ed2a3368e6b44914910289c553270eabc40199647d6cf0d92f9cede262c73ab837a813e2017b329401e642c2829fe34764373c541e0c16e4be0f34e690f815e5c49e87dd3b5143f20698a2c15486a511ca8485d40cbb286394a2503bc6215dd6aeffa4f4736f071a5bd37f213040218c82eabc80553b2fdbbf49ed2106cb0363ce05332bf01e1baceaf191205c56f17f524c5ca307182bbcdc28c0f24aa48a73fa16a580e2dd70de1e04c377bcdf277ba5132144b92f4215ed5238e208df82ba324de002f1529f8beb5daa266a0c10005899770f11cf00a8202bba21b1cdcf73cb728790aeabfb14b95103e7e5f73c8abb1420993d8468e1e487d17c07516ef1087a3c12b25f8390fd9ea4a0987d108e1f5a22c3835075f37748f57e2f41c46fa30c39dfd8b81e986a643635bc8b0ebb4c12d9b7775a641cd1835babdd6afd9ad9a534aaf48502cf663c3ff43b4d89a003b2d18a2e31caeae2627ea2e31a34c87a6595273c5c4af98665f9944ac6b32643f1d02b279c4757721f2a075131a33a7fdf9dce91b4deb1822ce748745c65074fc319763f621d05412e4421fab35ca925f8deff6be6920c26c32e835b8cbef2f03155d3e3b5ca93ef21684325f35071d10a1a5fac10863e2ca4d37194a948d2f07e833f1dc6609298edbadf51fcaddf7a053eba9edbdc05c16341b84c2e6f72f0fa4c74ae9fc18c25facfdb03528f97d3c0f5cf00e529578e0a4e60c675e3ef5dbeb847e9c68f6dbf5666876253c00dff9c3d908336d18c084453cd0e6920b9d13363cb94b6aee24a9431c2b263a9917ceb89e9e5c1e44badb04af038845a7b131ac154640c3c3ca3307023c2fcb1460619af704f7217f6439c1cac7fffe85754cdae953fdbd600c8ca72b1096ff81f7744a9d006ec7bb496f3de53139e5903ff301f9baa95b0c97084e5e4c582d51b415e8aecc39b59f112334926ba721ac272572bb46b6d6b6eab79214d4e0b0b7943ff38b7fc8ea36271c190f3c861cd5bc6c57fc22fa9acf9393140a580c1c42120d8a66017df13199f1794633002d44afdb4dfb8d6409bb56692ed0b60d86eb79d940c72cf029daa2adbdae4444722a0de268f2234f2cb1aa46d25d1fd630605ac8d08894e2fd5830f86292947464d82ca416f0c88f84906c05ba24f7e3f6835d6aa9e448b5bcbdb9333b1f8790231d098a1bb494dd62feb94a1d7f03c2cb9437b0343ba6a9298c92a60585505ab3153d481cb40e30bae3c44e3f145dbd3c96287ea9926d6fed24381686602c97cc431e15e9fc627afe7e0b65593e3042dccb1c153d9de1f0feda0b41748b64ab481bad004c2e4f19cbd6a2b16640e447b45bcec36ee3ec4651ef7096c575beac933dd5e14f62e37737ab5e4bf17bd2c7c251349ac4c895d32bb913f773742d61e6fbb2d29e39a7061788cac580da1f5464ca78df62232ce3975994de0caab6d8ce2c33aec4e0231959b74705df7e523970d4dfee4c9ec846102fa3724a7befe789911ae15b2c8729f3a7023b2c7018090a3d7e5ee940344cc13d71ea9873d48f5b57ead43e1c8eaefcee81b56458e55177c0a2e669"
+    }
+  },
+  "cases": [
+    {
+      "id": "tlog-callback-faults-getter-of-origin",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "settings",
+        "member": "origin",
+        "thrown": "error"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-public-key-with-repeat-of-nothing",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "settings",
+        "member": "publicKey",
+        "thrown": "frozen-error"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-sign-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "sign",
+        "thrown": "error-with-own-members"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-clock",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "fault": {
+        "at": "settings",
+        "member": "clock",
+        "thrown": "text"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-attempts-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "300"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "attempts",
+        "thrown": "zero"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-previous-key",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 0,
+      "fault": {
+        "at": "settings",
+        "member": "previousKey",
+        "thrown": "null"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-record-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "record",
+        "thrown": "undefined"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-origin-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "origin",
+        "thrown": "object-without-prototype"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-sign-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 0,
+      "fault": {
+        "at": "settings",
+        "member": "sign",
+        "thrown": "undefined"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "settings",
+        "member": "repeat",
+        "thrown": "error"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-repeat-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 0,
+      "fault": {
+        "at": "settings",
+        "member": "repeat",
+        "thrown": "undefined"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-origin",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "settings",
+        "member": "origin",
+        "value": "empty-text"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-public-key-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "publicKey",
+        "value": "text"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-sign",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "fault": {
+        "at": "settings",
+        "member": "sign",
+        "value": "text"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-clock-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "settings",
+        "member": "clock",
+        "value": "number"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-attempts-zero",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "settings",
+        "member": "attempts",
+        "value": "zero"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-attempts-too-many-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "attempts",
+        "value": "seventeen"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-attempts-fraction",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 0,
+      "fault": {
+        "at": "settings",
+        "member": "attempts",
+        "value": "fraction"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-previous-key-null",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 1,
+      "fault": {
+        "at": "settings",
+        "member": "previousKey",
+        "value": "null"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-previous-key-same-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "previousKey",
+        "value": "same-key"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-record-true",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 0,
+      "fault": {
+        "at": "settings",
+        "member": "record",
+        "value": "true"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-wrong-record-null-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "300"
+      },
+      "fault": {
+        "at": "settings",
+        "member": "record",
+        "value": "null"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-settings-null",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "settings-value",
+        "value": "null"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-settings-undefined",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 0,
+      "fault": {
+        "at": "settings-value",
+        "value": "undefined"
+      },
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-first",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 3,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "getter",
+            "thrown": "error"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-last-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 3,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 2,
+            "how": "getter",
+            "thrown": "frozen-error"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "index": "2",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-only-with-repeat-of-nothing",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "getter",
+            "thrown": "error-with-own-members"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-first-of-large-tree",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "getter",
+            "thrown": "text"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-last-with-earlier-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "getter",
+            "thrown": "zero"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-throws-null",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "getter",
+            "thrown": "null"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-throws-undefined-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "getter",
+            "thrown": "undefined"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-throws-object",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "getter",
+            "thrown": "object-without-prototype"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-text-first",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "type",
+            "value": "text"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-null-last-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 3,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 2,
+            "how": "type",
+            "value": "null"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "index": "2",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-number",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "type",
+            "value": "number"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-proxy",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "type",
+            "value": "proxy-of-bytes"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-object-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "type",
+            "value": "object"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-too-long-first",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "long",
+            "bytes": 65536
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-too-long-last-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "300"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "long",
+            "bytes": 65536
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-hole-first",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "hole"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-hole-last-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 3,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 2,
+            "how": "hole"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "index": "2",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entry-transferred-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "transferred"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entries-two-bad",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 4,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "hole"
+          },
+          {
+            "index": 2,
+            "how": "long",
+            "bytes": 65536
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "NOT_COMMITTED",
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-entries-two-bad-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 4,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "getter",
+            "thrown": "error"
+          },
+          {
+            "index": 3,
+            "how": "type",
+            "value": "text"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "index": "1",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-array-proxy",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "array",
+        "how": "proxy"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-array-proxy-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "array",
+        "how": "proxy"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-array-is-text",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 0,
+      "fault": {
+        "at": "array",
+        "how": "not-array",
+        "value": "text"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-array-is-array-like-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "array",
+        "how": "not-array",
+        "value": "array-like"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-array-is-undefined",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 0,
+      "fault": {
+        "at": "array",
+        "how": "not-array",
+        "value": "undefined"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "entries": "NOT_COMMITTED",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-getter-first",
+      "function": "appendEntries",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "getter",
+            "thrown": "error"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "0",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-getter-last",
+      "function": "appendEntries",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 3,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 2,
+            "how": "getter",
+            "thrown": "undefined"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "302",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-getter-last-of-small-tree",
+      "function": "appendEntries",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "getter",
+            "thrown": "object-without-prototype"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "6",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-text",
+      "function": "appendEntries",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "type",
+            "value": "text"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "3",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-too-long-last",
+      "function": "appendEntries",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "long",
+            "bytes": 65536
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "6",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-hole-first",
+      "function": "appendEntries",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "hole"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "300",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-transferred",
+      "function": "appendEntries",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 0,
+            "how": "transferred"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "5",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entries-two-bad",
+      "function": "appendEntries",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 3,
+      "fault": {
+        "at": "entries",
+        "bad": [
+          {
+            "index": 1,
+            "how": "type",
+            "value": "proxy-of-bytes"
+          },
+          {
+            "index": 2,
+            "how": "hole"
+          }
+        ]
+      },
+      "expected": "TLOG_TILES_ENTRIES",
+      "index": "4",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-array-proxy",
+      "function": "appendEntries",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "fault": {
+        "at": "array",
+        "how": "proxy"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-tiles-array-is-null",
+      "function": "appendEntries",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 0,
+      "fault": {
+        "at": "array",
+        "how": "not-array",
+        "value": "null"
+      },
+      "expected": "TLOG_TILES_INPUT",
+      "calls": []
+    },
+    {
+      "id": "tlog-callback-faults-files-hole-first",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "files",
+        "how": "hole",
+        "index": 0
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-hole-last-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "300"
+      },
+      "fault": {
+        "at": "files",
+        "how": "hole",
+        "index": 1
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-hole-in-empty-state-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "files",
+        "how": "hole",
+        "index": 0
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-proxy",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "fault": {
+        "at": "files",
+        "how": "proxy"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-proxy-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "files",
+        "how": "proxy"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-path-number-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 0,
+      "fault": {
+        "at": "files",
+        "how": "path",
+        "index": 0,
+        "value": "number"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-path-undefined-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "files",
+        "how": "path",
+        "index": 1,
+        "value": "undefined"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "UNKNOWN",
+      "previous": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-path-null",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "fault": {
+        "at": "files",
+        "how": "path",
+        "index": 0,
+        "value": "null"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-path-string-object-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "files",
+        "how": "path",
+        "index": 1,
+        "value": "string-object"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "UNKNOWN",
+      "previous": null,
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-files-path-bytes",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 2,
+      "fault": {
+        "at": "files",
+        "how": "path",
+        "index": 1,
+        "value": "bytes"
+      },
+      "expected": "TLOG_COMMIT_READ",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-error",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "error"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "5",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-frozen-error-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "300"
+      },
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "frozen-error"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "301",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-error-with-own-members-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": null
+      },
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "error-with-own-members"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "2",
+      "calls": [
+        "read",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-text-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 0,
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "text"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-zero-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 0,
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "zero"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-null-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "null"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "7",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-undefined-after-many-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 300,
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "undefined"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "303",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "writeFile",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-object",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "fault": {
+        "at": "clock",
+        "how": "throws",
+        "thrown": "object-without-prototype"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "1",
+      "calls": [
+        "read",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-rejects",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "clock",
+        "how": "rejects",
+        "thrown": "error"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "5",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-rejects-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 0,
+      "fault": {
+        "at": "clock",
+        "how": "rejects",
+        "thrown": "undefined"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "readFile",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-resolves-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 1,
+      "repeat": {
+        "previous": "5"
+      },
+      "fault": {
+        "at": "clock",
+        "how": "resolves"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "6",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-resolves-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 0,
+      "fault": {
+        "at": "clock",
+        "how": "resolves"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-thenable-with-repeat",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "repeat": {
+        "previous": "3"
+      },
+      "fault": {
+        "at": "clock",
+        "how": "thenable"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "5",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-zero",
+      "function": "commitAppend",
+      "state": {
+        "size": "0",
+        "rootHex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "count": 1,
+      "fault": {
+        "at": "clock",
+        "how": "returns",
+        "value": "zero"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "1",
+      "calls": [
+        "read",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-negative",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 2,
+      "fault": {
+        "at": "clock",
+        "how": "returns",
+        "value": "negative"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "5",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-fraction-without-entries",
+      "function": "commitAppend",
+      "state": {
+        "size": "5",
+        "rootHex": "811e64d2ac632ef364c39622a07e49b77151f8905e51c864d283c71038570706"
+      },
+      "count": 0,
+      "fault": {
+        "at": "clock",
+        "how": "returns",
+        "value": "fraction"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "NOT_COMMITTED",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-text",
+      "function": "commitAppend",
+      "state": {
+        "size": "300",
+        "rootHex": "f3bbde6e97d820f214079a673e82165f0ba0af8fffa55c6bcdbcd432b5834728"
+      },
+      "count": 2,
+      "fault": {
+        "at": "clock",
+        "how": "returns",
+        "value": "time-as-text"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "302",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-undefined",
+      "function": "commitAppend",
+      "state": {
+        "size": "3",
+        "rootHex": "d1deca5a427347d38c0739881e6e47c7c816c016df226a4759a5457429de56c6"
+      },
+      "count": 1,
+      "fault": {
+        "at": "clock",
+        "how": "returns",
+        "value": "undefined"
+      },
+      "expected": "TLOG_COMMIT_CLOCK",
+      "entries": "COMMITTED",
+      "size": "4",
+      "calls": [
+        "read",
+        "readFile",
+        "readFile",
+        "replace",
+        "writeFile",
+        "writeFile",
+        "replace",
+        "read"
+      ]
+    }
+  ]
+}

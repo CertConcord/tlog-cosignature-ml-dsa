@@ -2,6 +2,7 @@
 // and computes damaged or missing hash tiles again. Nothing here writes a file or signs.
 import { types as utilTypes } from 'node:util';
 import { setImmediate as nextTurn } from 'node:timers/promises';
+import { isAbortSignal } from './signal.mjs';
 import { copyBytes, formatEntriesPath, formatTilePath, inTile, isEmptyRoot, joinedHash, leafHash, splitBundle } from './tlog-tiles.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
@@ -21,7 +22,7 @@ function admitTree(tree) {
 function admitSettings(store, options) {
   try {
     const { signal } = options;
-    requireValue(signal === undefined || signal instanceof AbortSignal, 'TLOG_FILES_SETTINGS');
+    requireValue(signal === undefined || isAbortSignal(signal), 'TLOG_FILES_SETTINGS');
     return { readFile: store.readFile.bind(store), onFinding: store.onFinding.bind(store), signal };
   } catch { throw failure('TLOG_FILES_SETTINGS'); }
 }

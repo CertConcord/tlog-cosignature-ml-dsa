@@ -6,6 +6,7 @@ import { readRecord } from './add-checkpoint-commit.mjs';
 import { isBrokenEmptyTree, lineVerifies } from './checkpoint-follow.mjs';
 import { admitMlDsa87PublicKey, mlDsa87KeyID } from './extension.mjs';
 import { snapshotLogKeys } from './log-keys.mjs';
+import { syncValue } from './sync-value.mjs';
 import { consistencyProofFromTiles, requiredTiles } from './tlog-tiles.mjs';
 import { parseMonitorCheckpointEnvelope } from './transport.mjs';
 
@@ -47,7 +48,7 @@ function readNote(text, note, keys) {
 function admitLogKeys(logKeys, origin) {
   let given;
   try {
-    given = logKeys(origin);
+    given = syncValue(logKeys(origin));
     if (given === null) return null;
     return snapshotLogKeys(given, 'WITNESS_RESTORE_SETTINGS')
       .map(key => ({ ...key, keyID: key.keyID ?? ed25519KeyID(key.name, key.publicKey) }));
@@ -55,12 +56,13 @@ function admitLogKeys(logKeys, origin) {
 }
 
 // The monitor checkpoint of a note: its valid log lines and the lines of this witness. An
-// ML-DSA log line does not cover extension lines, so a monitor does not accept it there.
+// ML-DSA log line does not cover extension lines, so a monitor does not accept it there. A
+// key that `logKeys` gives twice still gives one line.
 function monitorNote({ checkpoint, own }, logKeys) {
   const hasExtensions = checkpoint.body.split('\n').length > 4;
   const logs = validLines(checkpoint, logKeys.filter(({ algorithm }) => algorithm === 'ed25519' || !hasExtensions));
   if (logs.length === 0) return null;
-  return `${checkpoint.body}\n${[...logs, ...own].map(({ name, keyID, signature }) =>
+  return `${checkpoint.body}\n${[...new Set([...logs, ...own])].map(({ name, keyID, signature }) =>
     `\u2014 ${name} ${Buffer.concat([keyID, signature]).toString('base64')}\n`).join('')}`;
 }
 
@@ -105,20 +107,30 @@ export async function checkWitnessState(record, notes, settings, store) {
     const other = isBrokenEmptyTree(tree) ? largest : firstOf.get(tree.size);
     if (isBrokenEmptyTree(tree) || !tree.root.equals(other.root)) conflict(tree, other, null, []);
   }
-  const known = new Map();
+  // A fault of a tile must not hide a conflict of another tree, so all trees are compared first.
+  // A read that failed is not repeated for the next tree.
+  const known = new Map(), failed = new Map();
+  let fault = null;
   if (conflicts.length === 0) for (const tree of trees) {
     if (tree.size === 0n || tree.size === largest.size) continue;
-    const found = new Map();
-    for (const { path } of requiredTiles(largest.size, 0n, tree.size)) {
-      if (!known.has(path)) try { known.set(path, await readTile(path)); } catch { throw failure('WITNESS_RESTORE_READ', { path }); }
-      if (known.get(path) !== null) found.set(path, known.get(path));
-    }
-    const { oldRoot, proof } = consistencyProofFromTiles(largest, tree.size, found);
-    if (!oldRoot.equals(tree.root)) conflict(tree, largest, oldRoot, proof);
+    try {
+      const found = new Map();
+      for (const { path } of requiredTiles(largest.size, 0n, tree.size)) {
+        if (failed.has(path)) throw failed.get(path);
+        if (!known.has(path)) try { known.set(path, await readTile(path)); } catch {
+          failed.set(path, failure('WITNESS_RESTORE_READ', { path }));
+          throw failed.get(path);
+        }
+        if (known.get(path) !== null) found.set(path, known.get(path));
+      }
+      const { oldRoot, proof } = consistencyProofFromTiles(largest, tree.size, found);
+      if (!oldRoot.equals(tree.root)) conflict(tree, largest, oldRoot, proof);
+    } catch (error) { fault ??= error; }
   }
   const { size, root, note } = largest;
   const answer = (result, next = null) => ({ result, largest: { size, root: Buffer.from(root), note }, next, conflicts });
   if (conflicts.length > 0) return answer('INCONSISTENT');
+  if (fault) throw fault;
 
   // The time of a witness must not go back either, also if a smaller tree has the latest one.
   const timestamp = trees.reduce((a, b) => b.timestamp > a ? b.timestamp : a, 0n);

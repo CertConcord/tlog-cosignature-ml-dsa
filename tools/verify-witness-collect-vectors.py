@@ -12,6 +12,7 @@ import base64
 import hashlib
 import importlib.util
 import json
+import itertools
 import re
 from pathlib import Path
 
@@ -100,6 +101,41 @@ def line_result(key, lines, checkpoint, now, accept_bad):
     if not accept_bad and not ml_dsa_valid(key, checkpoint, payload):
         return None, 'ADD_CHECKPOINT_SIGNATURE'
     return found[0], None
+
+
+def needed(name, groups, costs):
+    """The cost and the witnesses of the cheapest set that satisfies one name of the policy, or None."""
+    if name not in groups:
+        return (costs[name], [name]) if name in costs else None
+    threshold, members = groups[name]
+    parts = [part for part in (needed(member, groups, costs) for member in members) if part]
+    # The first combination in the order of the group is used if the costs are equal.
+    return min(((tuple(map(sum, zip(*(cost for cost, _ in chosen)))), [item for _, items in chosen for item in items])
+                for chosen in itertools.combinations(parts, threshold)), key=lambda part: part[0], default=None)
+
+
+def choose(order, sizes, counting, policy, lines, octets, rule=None):
+    """The witnesses of `order` whose new lines are added."""
+    _, _, groups, quorum = policy
+    enough = lambda names: quorum == b'none' or shared.witnessed(quorum, groups, names)
+
+    def fill(chosen):
+        for name in order:
+            if name not in chosen and len(chosen) < lines and sum(sizes[item] for item in [*chosen, name]) <= octets:
+                chosen = [*chosen, name]
+        return chosen
+
+    plain = fill([])
+    if rule == 'policy order only' or enough({*plain, *counting}) or not enough({*order, *counting}):
+        return plain
+    for fewest_lines in (True,) if rule == 'only the fewest lines' else (False,) if rule == 'only the fewest bytes' else (True, False):
+        cost = lambda size: (1, size) if fewest_lines else (size, 1)
+        old = cost(max(sizes.values())) if rule == 'a line in the checkpoint has a cost' else (0, 0)
+        costs = {**{name: cost(sizes[name]) for name in order}, **dict.fromkeys(counting, old)}
+        first = [name for name in needed(quorum, groups, costs)[1] if name in order]
+        if len(first) <= lines and sum(sizes[name] for name in first) <= octets:
+            return fill(first)
+    return plain
 
 
 def derive(case, group_by_name=False, start_time=False, whole_response=False, arrival_order=False, accept_bad=False,
@@ -221,20 +257,17 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
     order = [name for name in witnesses if name in received]
     if arrival_order:
         order.sort(key=lambda name: received[name][1])
-    count, length = len(rows), len(note.encode())
-    for name in order:
-        line = received[name][0]
-        if name in present and change != 'a new line is always appended':
-            rows[rows.index(present[name])] = line
-            note = f"{body}\n{''.join(rows)}"
-            reports[name]['result'] = 'ADDED'
-            continue
-        if not no_space_limit and (count == 64 or length + len(line.encode()) > 1048576):
-            reports[name]['result'] = 'WITNESS_NO_SPACE'
-            continue
-        rows.append(line)
-        note, count, length = f"{body}\n{''.join(rows)}", count + 1, length + len(line.encode())
-        reports[name]['result'] = 'ADDED'
+    replaced = [name for name in order if name in present and change != 'a new line is always appended']
+    for name in replaced:
+        rows[rows.index(present[name])] = present[name] = received[name][0]
+    order = [name for name in order if name not in replaced]
+    counting = {name for name, row in present.items() if int.from_bytes(split(row)[2][:8], 'big') <= later + skew}
+    space = (10 ** 9, 10 ** 9) if no_space_limit else (64 - len(rows), 1048576 - len(note.encode()))
+    added = choose(order, {name: len(received[name][0].encode()) for name in order}, counting, policy, *space, change)
+    for name in received:
+        reports[name]['result'] = 'ADDED' if name in replaced or name in added else 'WITNESS_NO_SPACE'
+    rows += [received[name][0] for name in order if name in added]
+    note = f"{body}\n{''.join(rows)}"
     try:
         code, counted, _, _ = shared.check_note(note, policy, {'at': later, 'maxFutureSkew': skew})
     except shared.Refused as error:

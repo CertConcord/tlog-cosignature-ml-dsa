@@ -4,8 +4,10 @@
 // of this component.
 import { types as utilTypes } from 'node:util';
 import { logSignatureStatus } from './add-checkpoint.mjs';
+import { readClock } from './clock.mjs';
 import { postSignSubtree } from './client.mjs';
 import { subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
+import { isAbortSignal } from './signal.mjs';
 import { admittedPolicy, quorumMet } from './tlog-policy.mjs';
 import { copyBytes, requiredTiles, subtreeProofFromTiles } from './tlog-tiles.mjs';
 import { encodeSubtreeRequest, parseCheckpointEnvelope } from './transport.mjs';
@@ -26,11 +28,10 @@ const tally = (admitted, signatures, counted) => ({ signatures, quorumMet: quoru
 // before the first request, and a fault there fails the call.
 export async function collectSubtreeSignatures(note, policy, { start, end, clock, maxFutureSkew = 30, readTile, signal } = {}) {
   const admitted = admittedPolicy(policy);
-  requireValue(typeof clock === 'function' && typeof readTile === 'function' && signal instanceof AbortSignal &&
+  requireValue(typeof clock === 'function' && typeof readTile === 'function' && isAbortSignal(signal) &&
     Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'SUBTREE_COLLECT_SETTINGS');
   const now = () => {
-    let at;
-    try { at = clock(); } catch { /* reported below */ }
+    const at = readClock(clock);
     requireValue(Number.isSafeInteger(at) && at >= 0, 'SUBTREE_COLLECT_CLOCK');
     return at;
   };

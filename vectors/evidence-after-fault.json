@@ -1,0 +1,4266 @@
+{
+ "schemaVersion": 1,
+ "scope": "A fault of a file, a tile or the clock does not hide a conflict that the other data shows",
+ "source": {
+  "witness": "c2spWitness",
+  "cosignature": "c2spCosignature",
+  "tiles": "c2spTiles",
+  "signedNote": "c2spNote",
+  "policy": "c2spPolicy"
+ },
+ "sourceVectors": {
+  "vectors/witness-restore.json": "a35fb46a202451ef75e6b51a1f7a06425cef41732d8f668439b8c4b1917d3cad",
+  "vectors/tlog-restore.json": "86524f584035fdabe2073ed158bd19141e1345b90789e465ed3622049b3086cc",
+  "vectors/witness-views.json": "febe1d00655548881470c143cccd8040c5e760d03bc22dc3802f88c051c58bca"
+ },
+ "cases": [
+  {
+   "id": "evidence-after-fault-witness-throw-before-the-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-throw-without-a-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "WITNESS_RESTORE_READ",
+   "outcome": {
+    "code": "WITNESS_RESTORE_READ",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-missing-before-the-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "missing"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-missing-without-a-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "missing"
+   },
+   "expected": "TLOG_TILES_MISSING",
+   "outcome": {
+    "code": "TLOG_TILES_MISSING",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-flip-before-the-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "flip"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-flip-without-a-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "flip"
+   },
+   "expected": "TLOG_TILES_ROOT",
+   "outcome": {
+    "code": "TLOG_TILES_ROOT",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-cut-before-the-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-cut-without-a-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut"
+   },
+   "expected": "TLOG_TILES_LENGTH",
+   "outcome": {
+    "code": "TLOG_TILES_LENGTH",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-fault-after-the-fork",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 0,
+      "evidence": {
+       "notes": [
+        0,
+        2
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-fault-between-two-forks",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "e256",
+     "lines": [
+      "log-e256",
+      "w-e256-0"
+     ]
+    },
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 3
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 0,
+      "evidence": {
+       "notes": [
+        0,
+        3
+       ],
+       "computedRootHex": "e18b3d077a73e1bf6049b6366cc3e527f7c6ab30c29a694b37271b4ab81c5659",
+       "proof": [
+        "e41802ec0e0bf86723abcd3d3500c07eb43a79d2c1ea030d4d103b4b3bcf259d",
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     },
+     {
+      "note": 2,
+      "evidence": {
+       "notes": [
+        2,
+        3
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-fault-of-the-tree-of-the-record",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": {
+    "checkpoint": "a303",
+    "timestamp": 1700000110
+   },
+   "notes": [
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 1
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 0,
+      "evidence": {
+       "notes": [
+        0,
+        1
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-fork-of-the-record",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": {
+    "checkpoint": "e512",
+    "timestamp": 1700000110
+   },
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 1
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": null,
+      "evidence": null
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-failed-read-is-not-repeated",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a300",
+     "lines": [
+      "log-a300",
+      "w-a300-0"
+     ]
+    },
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 3
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 2,
+      "evidence": {
+       "notes": [
+        2,
+        3
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-failed-read-of-all-trees",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/1/000.p/2": "throw"
+   },
+   "expected": "WITNESS_RESTORE_READ",
+   "outcome": {
+    "code": "WITNESS_RESTORE_READ",
+    "path": "tile/1/000.p/2",
+    "reads": [
+     "tile/1/000.p/2"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-the-first-of-two-faults",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut",
+    "tile/1/000.p/2": "flip"
+   },
+   "expected": "TLOG_TILES_LENGTH",
+   "outcome": {
+    "code": "TLOG_TILES_LENGTH",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-the-first-of-two-other-faults",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut",
+    "tile/1/000.p/2": "flip"
+   },
+   "expected": "TLOG_TILES_ROOT",
+   "outcome": {
+    "code": "TLOG_TILES_ROOT",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-the-fault-of-the-record-is-last",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": {
+    "checkpoint": "e512",
+    "timestamp": 1700000110
+   },
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut",
+    "tile/1/000.p/2": "flip"
+   },
+   "expected": "TLOG_TILES_LENGTH",
+   "outcome": {
+    "code": "TLOG_TILES_LENGTH",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-two-forks-and-one-has-a-fault",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "x303",
+     "lines": [
+      "log-x303",
+      "w-x303-10"
+     ]
+    },
+    {
+     "checkpoint": "e512",
+     "lines": [
+      "log-e512",
+      "w-e512-10"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d",
+       "proof": [
+        "efc718f2cc327d40fb5924c3c0db36ab98c6382a31f5d875ba712d8157e6e1c1"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-fault-and-the-record-is-current",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log"
+   ],
+   "record": {
+    "checkpoint": "a600",
+    "timestamp": 1700000130
+   },
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303",
+      "w-a303-10"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "WITNESS_RESTORE_READ",
+   "outcome": {
+    "code": "WITNESS_RESTORE_READ",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-log-key-is-listed-twice",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log",
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600",
+      "w-a600-30"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "expected": "BEHIND",
+   "outcome": {
+    "result": "BEHIND",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 0
+    },
+    "next": {
+     "origin": "log.example/restore",
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "timestamp": "1700000130",
+     "monitorNote": {
+      "sha256": "2ebf0fe01d6238d4f47a10e67e6422fd223d09b8fc5de30e5204387ea8b27f12",
+      "lines": [
+       "log-a600",
+       "w-a600-30"
+      ]
+     }
+    },
+    "conflicts": [],
+    "reads": []
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-log-keys-are-listed-twice",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log-new",
+    "log",
+    "log-new",
+    "log"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-new-a303",
+      "log-a303",
+      "w-a303-10"
+     ]
+    }
+   ],
+   "written": [
+    "a303"
+   ],
+   "expected": "BEHIND",
+   "outcome": {
+    "result": "BEHIND",
+    "largest": {
+     "size": "303",
+     "rootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997",
+     "note": 0
+    },
+    "next": {
+     "origin": "log.example/restore",
+     "size": "303",
+     "rootHex": "2b05fffd6c18176a1b58d2b9d77eebc0c79554dd06ab71c4b40568cc7d010997",
+     "timestamp": "1700000110",
+     "monitorNote": {
+      "sha256": "f9aea0fea013c8bbc2bf2e72d2dcf6ab3d0b25fa34c8b937f717d16635621bd6",
+      "lines": [
+       "log-new-a303",
+       "log-a303",
+       "w-a303-10"
+      ]
+     }
+    },
+    "conflicts": [],
+    "reads": []
+   }
+  },
+  {
+   "id": "evidence-after-fault-witness-ed25519-log-key-is-listed-twice",
+   "function": "checkWitnessState",
+   "witness": [
+    "w"
+   ],
+   "logs": [
+    "log-ed",
+    "log-ed"
+   ],
+   "record": null,
+   "notes": [
+    {
+     "checkpoint": "none",
+     "lines": [
+      "ed25519-none",
+      "w-none-10"
+     ]
+    }
+   ],
+   "written": [],
+   "expected": "BEHIND",
+   "outcome": {
+    "result": "BEHIND",
+    "largest": {
+     "size": "1",
+     "rootHex": "452bf6ca2d3933d7159566709add27ef16427e04526dec82a1141149e187bb4b",
+     "note": 0
+    },
+    "next": {
+     "origin": "extension.example/log",
+     "size": "1",
+     "rootHex": "452bf6ca2d3933d7159566709add27ef16427e04526dec82a1141149e187bb4b",
+     "timestamp": "1700000110",
+     "monitorNote": {
+      "sha256": "c2cc362776f4253b3130e233ac843acd2c62ee3822b32d86df4ce50b82bdd86c",
+      "lines": [
+       "log-old",
+       "w-none-10"
+      ]
+     }
+    },
+    "conflicts": [],
+    "reads": []
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-throw-before-the-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-throw-without-a-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "TLOG_RESTORE_READ",
+   "outcome": {
+    "code": "TLOG_RESTORE_READ",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-missing-before-the-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "missing"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-missing-without-a-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "missing"
+   },
+   "expected": "TLOG_TILES_MISSING",
+   "outcome": {
+    "code": "TLOG_TILES_MISSING",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-flip-before-the-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "flip"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-flip-without-a-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "flip"
+   },
+   "expected": "TLOG_TILES_ROOT",
+   "outcome": {
+    "code": "TLOG_TILES_ROOT",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-cut-before-the-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": {
+       "notes": [
+        1,
+        2
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-cut-without-a-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut"
+   },
+   "expected": "TLOG_TILES_LENGTH",
+   "outcome": {
+    "code": "TLOG_TILES_LENGTH",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-fault-after-the-fork",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 2
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 0,
+      "evidence": {
+       "notes": [
+        0,
+        2
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-fault-of-the-tree-of-the-state",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": {
+    "tree": "a303"
+   },
+   "notes": [
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 1
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 0,
+      "evidence": {
+       "notes": [
+        0,
+        1
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-fork-of-the-state",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": {
+    "tree": "x550"
+   },
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 1
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": null,
+      "evidence": null
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-the-state-is-the-largest-tree",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": {
+    "tree": "a600"
+   },
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": null
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 1,
+      "evidence": null
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-fault-and-the-state-is-current",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": {
+    "tree": "a600"
+   },
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "TLOG_RESTORE_READ",
+   "outcome": {
+    "code": "TLOG_RESTORE_READ",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-failed-read-is-not-repeated",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a300",
+     "lines": [
+      "log-a300"
+     ]
+    },
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "throw"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "result": "INCONSISTENT",
+    "largest": {
+     "size": "600",
+     "rootHex": "0db75a2ed5ae30b7b5c58d7d9a3c728db5d3159de96f298f41169d4f415453ad",
+     "note": 3
+    },
+    "next": null,
+    "conflicts": [
+     {
+      "note": 2,
+      "evidence": {
+       "notes": [
+        2,
+        3
+       ],
+       "computedRootHex": "4320948512d70de79c8b0a178eed2140b33d298f794cc746d3dddec3fc547235",
+       "proof": [
+        "453ce5904b76b1a4f7371f26c2a202d4f5e88f6a450a42c972f4ab93cc44351c",
+        "b9ce085f440ae7b84059cfcbd5080a0730e5dd313df24a8f1909b761ac74a18d",
+        "32a27ff75d9529bd5200318b465d445dd9aba6c67cabb99010e831109a531778",
+        "27679c9fadfd1bdfc8aee2893c70a61a1bd510a53483e151fc43faa0a6571c00",
+        "5e3964ed894380cc9ad84c6038f4c5d400995ecf7c909a98cf78e0a7be0e66d0",
+        "5fa2ba9ae9a18d9666f982782ce01583fdfecbcd3ecc07626f38a67b8dd5eb38",
+        "5cc3e5f1fff51937da0513cacf58d9b7cfdd688ed1ea4c3d7bc1e43f71e133ad",
+        "6edcfd1c288c2ca56d646f699935097cc3c6fcc383db5f01510df6b6df63ec6d"
+       ]
+      }
+     }
+    ],
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-failed-read-of-all-trees",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "a303",
+     "lines": [
+      "log-a303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/1/000.p/2": "throw"
+   },
+   "expected": "TLOG_RESTORE_READ",
+   "outcome": {
+    "code": "TLOG_RESTORE_READ",
+    "path": "tile/1/000.p/2",
+    "reads": [
+     "tile/1/000.p/2"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-the-first-of-two-faults",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "x303",
+     "lines": [
+      "log-x303"
+     ]
+    },
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut",
+    "tile/0/002.p/88": "missing"
+   },
+   "expected": "TLOG_TILES_LENGTH",
+   "outcome": {
+    "code": "TLOG_TILES_LENGTH",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-the-first-of-two-other-faults",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": null,
+   "notes": [
+    {
+     "checkpoint": "x550",
+     "lines": [
+      "log-x550"
+     ]
+    },
+    {
+     "checkpoint": "x303",
+     "lines": [
+      "log-x303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut",
+    "tile/0/002.p/88": "missing"
+   },
+   "expected": "TLOG_TILES_MISSING",
+   "outcome": {
+    "code": "TLOG_TILES_MISSING",
+    "path": "tile/0/002.p/88",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-log-the-fault-of-the-state-is-last",
+   "function": "checkLogState",
+   "policy": [
+    "log <log>",
+    "quorum none"
+   ],
+   "state": {
+    "tree": "x550"
+   },
+   "notes": [
+    {
+     "checkpoint": "x303",
+     "lines": [
+      "log-x303"
+     ]
+    },
+    {
+     "checkpoint": "a600",
+     "lines": [
+      "log-a600"
+     ]
+    }
+   ],
+   "written": [
+    "a600"
+   ],
+   "changes": {
+    "tile/0/001": "cut",
+    "tile/0/002.p/88": "missing"
+   },
+   "expected": "TLOG_TILES_LENGTH",
+   "outcome": {
+    "code": "TLOG_TILES_LENGTH",
+    "path": "tile/0/001",
+    "reads": [
+     "tile/1/000.p/2",
+     "tile/0/002.p/88",
+     "tile/0/001"
+    ]
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-the-clock-fails-at-a-404",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "status": 404,
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_CHECKPOINT"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-and-the-clock-fails-at-a-404",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "status": 404,
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-the-clock-throws",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_PREFIX"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-the-clock-promise",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "promise"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_PREFIX"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-the-clock-negative",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "negative"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_PREFIX"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-of-another-size",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "a5",
+     "lines": [
+      "a5",
+      "a5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5"
+    ],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "9ca4570cc8c37ed39dd6872b3ca483552565d9940b178c9098db0dbd27da3b56"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_PREFIX"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "29ba6fba062043768a802f35106ef9af268ea3a5b786d023e4bbd94b77e03a92",
+       "62a2c2a31fecda38bf32855cd419020f5c9611a888b48d0ba4b357d2200e1b55"
+      ],
+      "computedRootHex": "70ecee6c2d8a222486624759341da64036d17be4d8b191dcdf51af1ed5f23ac5",
+      "proof": [
+       "aa789e7001609e1ea8444529553c990de3249dff3e5158556691b4bd7e876dff",
+       "7daa893f1812358f677f0a9e270a6ae7c90becd443ebba5367e1914e849dc960",
+       "4d664b48b065d18cac56a365c09c732a246cf92ad45ea7a0d0b6d41b30920449",
+       "346f3f9250eb3d3c26bfdd19a72a4f2799c31052be010e0af1612fbe4f4f6506"
+      ]
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-of-another-size-and-a-tile-fails",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "a6",
+     "lines": [
+      "a6",
+      "a6-w2"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "tiles": {
+    "w1": "fails"
+   },
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5",
+     "w2 tile/0/000.p/6"
+    ],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "6",
+      "rootHex": "36f446ff5d38cf11d9803cb490b9cc5a753611cd75e1ad49c3bd6a21c109b4d8"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w2"
+      ],
+      "noteSha256": [
+       "29ba6fba062043768a802f35106ef9af268ea3a5b786d023e4bbd94b77e03a92",
+       "a1a33f37d40b33b17e2afcb7a65b4c2b3575a1cd80316080d390e0270838f359"
+      ],
+      "computedRootHex": "70ecee6c2d8a222486624759341da64036d17be4d8b191dcdf51af1ed5f23ac5",
+      "proof": [
+       "aa789e7001609e1ea8444529553c990de3249dff3e5158556691b4bd7e876dff",
+       "7daa893f1812358f677f0a9e270a6ae7c90becd443ebba5367e1914e849dc960",
+       "4d664b48b065d18cac56a365c09c732a246cf92ad45ea7a0d0b6d41b30920449",
+       "d0690e166424285b662e52f48c5c9a76155ff8d39113a52aa188602b4705913c"
+      ]
+     },
+     {
+      "sources": [
+       "w1",
+       "w2"
+      ],
+      "noteSha256": [
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004",
+       "a1a33f37d40b33b17e2afcb7a65b4c2b3575a1cd80316080d390e0270838f359"
+      ],
+      "computedRootHex": "9ca4570cc8c37ed39dd6872b3ca483552565d9940b178c9098db0dbd27da3b56",
+      "proof": [
+       "346f3f9250eb3d3c26bfdd19a72a4f2799c31052be010e0af1612fbe4f4f6506",
+       "3df841b41aa465351d09dcec145ea58fcc13b39f2f5719dd6f476b96e5606374",
+       "91b59fbeace30d98b1bc1c4a566e4da7ec1cddfcd2a5ee0bbdaae70ae5196dfd"
+      ]
+     }
+    ],
+    "unverified": [
+     {
+      "source": "w1",
+      "size": "5",
+      "code": "CHECKPOINT_FOLLOW_TILE",
+      "path": "tile/0/000.p/5"
+     }
+    ],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-between-two-views",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "b6",
+     "lines": [
+      "b6",
+      "b6-w2"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5",
+     "w2 tile/0/000.p/6"
+    ],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "49cecfdab0ab450c29e7e0e016c6b91df3d059f1d3b6396c2a5d25f515694ba5"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "6",
+      "rootHex": "aedc26222d9720db97c12cf73e9685b01434e460722550e3f148ad6093cfc2db"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "w1",
+       "w2"
+      ],
+      "noteSha256": [
+       "5b02360e08bdcfcc3951692613998ec9daa88ad7962ce94b4c7b5e8dd3ecf395",
+       "c989830e872246d0740cf6227967d80a3ce5cd04783ec80bbdb4cbe7e88f570d"
+      ],
+      "computedRootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016",
+      "proof": [
+       "66ce33519add6a0f112a915c7778ab654b351ea0b6c428365bd6a628fa28cd06",
+       "3df841b41aa465351d09dcec145ea58fcc13b39f2f5719dd6f476b96e5606374",
+       "79d0e34c11d71a0e3a5807bbf956a14e6baf14c8f1305f05aab5b50bcbf1a65f"
+      ]
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-with-the-view-before-the-fault",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w2"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "49cecfdab0ab450c29e7e0e016c6b91df3d059f1d3b6396c2a5d25f515694ba5"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-with-the-view-after-the-fault",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w2"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws",
+    "at"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "49cecfdab0ab450c29e7e0e016c6b91df3d059f1d3b6396c2a5d25f515694ba5"
+     },
+     {
+      "name": "w2",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w2"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "59e8c003b1e3db7dccfee534e2a960424f008e74e598b6094db066578ddf30b5"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-and-the-clock-fails-once",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "n6",
+     "lines": [
+      "n6",
+      "n6-w2"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws",
+    "at"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5",
+     "w2 tile/0/000.p/6"
+    ],
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-of-another-size",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5"
+    ],
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-and-a-tile-fails",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "tiles": {
+    "w1": "fails"
+   },
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5"
+    ],
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-an-answer-that-is-no-checkpoint",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "length": 0,
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "MONITOR_RESPONSE"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-and-an-answer-that-is-no-checkpoint",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "length": 0,
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-a-checkpoint-of-another-log",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "other5",
+     "lines": [
+      "other5"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "MONITOR_ORIGIN"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-and-a-checkpoint-of-another-log",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "other5",
+     "lines": [
+      "other5"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-a-view-that-the-log-did-not-sign",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5-w2"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "MONITOR_LOG_SIGNATURE"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-no-fork-and-a-view-that-the-log-did-not-sign",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    },
+    "b": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5-w2"
+     ],
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-a-view-that-the-log-did-not-sign-is-no-fork",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-a-witness-line-that-is-damaged",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "a5",
+     "lines": [
+      "a5",
+      "a5-w1-damaged"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "9ca4570cc8c37ed39dd6872b3ca483552565d9940b178c9098db0dbd27da3b56"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_PREFIX"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "6246835d005ad1f806d8963e130726d94791cbfd8bc4012e191f3786ef7497d2"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-another-status",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "status": 500
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "MONITOR_HTTP_STATUS",
+      "status": 500
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-a-lost-connection",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "close": true
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NETWORK"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-at-one-address-of-two-witnesses",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1",
+      "b5-w2"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_VIEWS_CLOCK",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b5d6cfdc4b0072499fed3237e777ffee088c87d6cec625e85e7d756f8ee4aee6"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-the-clock-fails-at-the-last-reading",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n3",
+    "lines": [
+     "n3"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "n5",
+     "lines": [
+      "n5",
+      "n5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "WITNESS_VIEWS_CLOCK",
+   "outcome": {
+    "expected": "WITNESS_VIEWS_CLOCK",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [
+     "w1 tile/0/000.p/5"
+    ],
+    "clockReads": 2
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-fork-and-a-body-that-is-not-utf-8",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    },
+    "b": {
+     "bodyHex": "ff",
+     "afterReads": 1
+    }
+   },
+   "prefixes": {
+    "w1": "a",
+    "w2": "b"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ],
+     "b": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "MONITOR_RESPONSE"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  },
+  {
+   "id": "evidence-after-fault-views-the-last-reading-is-not-needed-for-a-fork",
+   "function": "compareWitnessViews",
+   "policy": [
+    "log <log>",
+    "witness w1 <w1>",
+    "witness w2 <w2>",
+    "witness w3 <w3>",
+    "quorum none"
+   ],
+   "stored": {
+    "checkpoint": "n5",
+    "lines": [
+     "n5"
+    ]
+   },
+   "servers": {
+    "a": {
+     "checkpoint": "b5",
+     "lines": [
+      "b5",
+      "b5-w1"
+     ]
+    }
+   },
+   "prefixes": {
+    "w1": "a"
+   },
+   "maxAge": 3600,
+   "clock": [
+    "at",
+    "throws"
+   ],
+   "expected": "INCONSISTENT",
+   "outcome": {
+    "expected": "INCONSISTENT",
+    "requests": {
+     "a": [
+      "GET /223ce5cf184348dcab03daad2816b3fffe0ed63841811ca70437c129f91b9374/checkpoint"
+     ]
+    },
+    "tileReads": [],
+    "witnesses": [
+     {
+      "name": "w1",
+      "result": "VALID",
+      "size": "5",
+      "rootHex": "90cb98755179be050099a641396d665a5a18df0bd0ba260fd9a17ef5c0797016"
+     },
+     {
+      "name": "w2",
+      "result": "WITNESS_NO_PREFIX"
+     },
+     {
+      "name": "w3",
+      "result": "WITNESS_NO_PREFIX"
+     }
+    ],
+    "evidence": [
+     {
+      "sources": [
+       "stored",
+       "w1"
+      ],
+      "noteSha256": [
+       "1014d2aa2220cd85513e3d9014c13570f39011b5a34607830d292019b77d4e0a",
+       "b155fa1bcb1e0f8b7f3bcc805b9959cd8384ac2246e75b81e7a013adc6cdb004"
+      ],
+      "computedRootHex": null,
+      "proof": []
+     }
+    ],
+    "unverified": [],
+    "newest": null,
+    "clockReads": 1
+   }
+  }
+ ]
+}

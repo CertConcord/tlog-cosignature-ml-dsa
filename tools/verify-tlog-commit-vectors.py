@@ -89,8 +89,9 @@ class Refused(Exception):
     pass
 
 
-def refuse(code, entries, size=None, path=None):
-    raise Refused({'code': code, 'entries': entries, **({'size': str(size)} if size is not None else {}), **({'path': path} if path else {})})
+def refuse(code, entries, size=None, path=None, index=None):
+    raise Refused({'code': code, 'entries': entries, **({'size': str(size)} if size is not None else {}),
+                   **({'path': path} if path else {}), **({'index': str(index)} if index is not None else {})})
 
 
 def append(run, name, added, attempts, rule=None):
@@ -242,27 +243,47 @@ def append(run, name, added, attempts, rule=None):
     return {**answer, 'checkpoint': checkpoint, 'published': published}
 
 
-def check(entries, given, said=NOT, size=None):
-    """The checks of `appendEntries` on the old files."""
+def bundle_entries(data, width):
+    parts, offset = [], 0
+    for _ in range(width):
+        if offset + 2 > len(data):
+            return None
+        end = offset + 2 + int.from_bytes(data[offset:offset + 2], 'big')
+        parts.append(data[offset + 2:end])
+        offset = end
+    return parts if offset == len(data) else None
+
+
+def check(entries, given, said=NOT, size=None, *, repeated=None, rule=None):
+    """Read the old files or check the range of a repeated append."""
     expected = tree(entries)[1]
+    bundles = {}
     for path, data in given.items():
+        width = int(path.partition('.p/')[2] or 256)
         if data is not None and 'entries' in path:
-            at = count = 0
-            while at + 2 <= len(data):
-                at, count = at + 2 + int.from_bytes(data[at:at + 2], 'big'), count + 1
-            if at != len(data) or count != int(path.partition('.p/')[2] or 256):
+            parts = bundle_entries(data, width)
+            if parts is None:
                 refuse('TLOG_TILES_ENTRIES', said, size, path)
-        elif data is not None and len(data) != 32 * int(path.partition('.p/')[2] or 256):
+            bundles[path] = parts
+        elif data is not None and len(data) != 32 * width:
             refuse('TLOG_TILES_LENGTH', said, size, path)
     # If several files are missing, a tile is named before a bundle.
     for path, data in sorted(given.items(), key=lambda item: 'entries' in item[0]):
         if data is None:
             refuse('TLOG_TILES_MISSING', said, size, path)
-    if any(given[path] != expected[path] for path in given if 'entries' not in path):
-        refuse('TLOG_TILES_ROOT', said, size)
-    for path in given:
-        if given[path] != expected[path]:
-            refuse('TLOG_TILES_ENTRY_HASH', said, size, path)
+    # A partial tile is checked against the root only, so the fault names no path.
+    for full in (False, True):
+        for path in given:
+            if 'entries' not in path and ('.p/' not in path) is full and given[path] != expected[path]:
+                refuse('TLOG_TILES_ROOT', said, size, path if full else None)
+    for path, parts in bundles.items():
+        first = 256 * int(path.split('/')[2].split('.')[0])
+        bounded = repeated is not None and (len(parts) == 256 or rule == 'partial bundles are also sliced')
+        for index, entry in enumerate(parts, first):
+            if bounded and rule != 'full bundles are checked whole' and not repeated[0] <= index < repeated[1]:
+                continue
+            if leaf(entry) != leaf(entries[index]):
+                refuse('TLOG_TILES_ENTRY_HASH', said, size, path, index if repeated is not None else None)
 
 
 # States that do not continue the one that was read. Their content has no other meaning.
@@ -348,16 +369,17 @@ class Run:
     def read_all(self, entries, start, end):
         """Reads the entries from `start` to `end` and checks them against the root of `entries`."""
         paths = [path_of('entries', index, min(256, len(entries) - 256 * index)) for index in range(start // 256, (end - 1) // 256 + 1)]
-        yield from self.read_paths(entries, paths + [path for path in tree(entries)[1] if 'entries' not in path], UNKNOWN)
+        yield from self.read_paths(entries, paths + [path for path in tree(entries)[1] if 'entries' not in path], UNKNOWN,
+                                   repeated=(start, end))
 
-    def read_paths(self, entries, paths, said, size=None):
+    def read_paths(self, entries, paths, said, size=None, *, repeated=None):
         given = {}
         for path in paths:
             try:
                 given[path] = yield 'readFile', path
             except Fault:
                 refuse('TLOG_COMMIT_READ', said, size, path)
-        check(entries, given, said, size)
+        check(entries, given, said, size, repeated=repeated, rule=self.rule)
 
     def change(self, fault, action, name=None):
         """A write of the store. None is a value other than true or false."""

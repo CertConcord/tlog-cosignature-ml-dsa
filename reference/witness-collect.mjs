@@ -3,8 +3,10 @@
 // decision to publish the result.
 import { addCheckpointEndpoint, admitResponseKey, responseLine, sendAddCheckpoint } from './add-checkpoint-client.mjs';
 import { logSignatureStatus } from './add-checkpoint.mjs';
+import { readThrowingClock } from './clock.mjs';
 import { maxConsistencyProofHashes } from './consistency.mjs';
-import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { isAbortSignal } from './signal.mjs';
+import { admittedPolicy, cheapestQuorum, quorumMet, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { consistencyProofFromTiles, requiredTiles } from './tlog-tiles.mjs';
 import { maxCheckpointBytes, maxCheckpointSignatures, parseCheckpointEnvelope } from './transport.mjs';
 
@@ -36,14 +38,14 @@ function applyPolicy(note, policy, settings) {
 // its witness lines stay, and only the other witnesses are asked.
 export async function collectWitnessLines(note, policy, { clock, maxFutureSkew = 30, attempts = 4, keepLines = false, readTile, signal } = {}) {
   const admitted = admittedPolicy(policy);
-  requireValue(typeof clock === 'function' && typeof readTile === 'function' && signal instanceof AbortSignal &&
+  requireValue(typeof clock === 'function' && typeof readTile === 'function' && isAbortSignal(signal) &&
     Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0 &&
     Number.isInteger(attempts) && attempts >= 2 && attempts <= maxCollectAttempts && typeof keepLines === 'boolean', 'WITNESS_COLLECT_SETTINGS');
   // A clock can be set back during the call. The largest time read so far is used, so a log
   // line that passed at the start passes at the end, and no received line is lost.
   let latest = 0;
   const now = () => {
-    const at = clock();
+    const at = readThrowingClock(clock);
     requireValue(Number.isSafeInteger(at) && at >= 0, 'WITNESS_COLLECT_CLOCK');
     latest = Math.max(latest, at);
     return latest;
@@ -60,7 +62,7 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
   const requestText = (oldSize, proof) =>
     `old ${oldSize}\n${proof.map(hash => hash.toString('base64') + '\n').join('')}\n${checkpoint.body}\n${logLines.join('')}`;
 
-  const records = admitted.witnesses.map(({ name, key, url }) => ({ key: admitResponseKey(key.name, key.publicKey), line: null, target: url === undefined ? null : witnessTarget(url),
+  const records = admitted.witnesses.map(({ name, key, url }) => ({ name, key: admitResponseKey(key.name, key.publicKey), line: null, target: url === undefined ? null : witnessTarget(url),
     report: { name: Buffer.from(name, 'latin1'), keyName: key.name, keyIDHex: key.keyID.toString('hex'), result: url === undefined ? 'WITNESS_NO_URL' : 'WITNESS_URL' } }));
   const lines = note.slice(checkpoint.body.length + 1).split(/(?<=\n)/);
   for (const record of keepLines ? records : []) {
@@ -70,6 +72,7 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
     // not counted yet, so its witness is asked, and a new line takes its place.
     const { timestamp } = responseLine(lines[place], checkpoint, record.key, { at: 0xffffffffffffffffn, maxFutureSkew: 0 });
     record.place = place;
+    record.timestamp = timestamp;
     if (timestamp > BigInt(started) + BigInt(maxFutureSkew)) continue;
     record.target = null;
     record.report.result = 'KEPT';
@@ -140,18 +143,42 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
 
   // The policy file gives no preference to a line. Its order is used here to make the
   // result independent of the order of arrival.
-  let bytes = Buffer.byteLength(note);
+  const at = now(), limit = BigInt(at) + BigInt(maxFutureSkew);
   for (const { line, place, report } of records) {
-    if (line === null) continue;
     // Two lines of one key have the same length.
-    if (place !== undefined) { lines[place] = line; report.result = 'ADDED'; continue; }
-    const length = Buffer.byteLength(line);
-    if (lines.length === maxCheckpointSignatures || bytes + length > maxCheckpointBytes) { report.result = 'WITNESS_NO_SPACE'; continue; }
-    lines.push(line);
-    bytes += length;
-    report.result = 'ADDED';
+    if (line !== null && place !== undefined) { lines[place] = line; report.result = 'ADDED'; }
+  }
+  const received = records.filter(({ line, place }) => line !== null && place === undefined)
+    .map(record => ({ record, name: record.name, length: Buffer.byteLength(record.line) }));
+  const freeLines = maxCheckpointSignatures - lines.length, freeBytes = maxCheckpointBytes - Buffer.byteLength(note);
+  // The received lines that fit, those of `first` before the others. Null if `first` does not fit.
+  const select = first => {
+    const used = new Set();
+    let count = 0, bytes = 0;
+    for (const item of [...received.filter(({ name }) => first.includes(name)), ...received.filter(({ name }) => !first.includes(name))]) {
+      if (count < freeLines && bytes + item.length <= freeBytes) { used.add(item); count++; bytes += item.length; }
+      else if (first.includes(item.name)) return null;
+    }
+    return used;
+  };
+  let used = select([]);
+  // The names of the witnesses whose line is in the checkpoint already and counts.
+  const present = records.filter(({ line, place, timestamp }) => place !== undefined && (line !== null || timestamp <= limit)).map(({ name }) => name);
+  if (used.size < received.length && !quorumMet(admitted, [...present, ...[...used].map(({ name }) => name)])) {
+    // Lines that the quorum does not need must not take the space of those that it needs. Only
+    // new lines need space. If the set with the fewest lines does not fit, the one with the
+    // fewest bytes is tried.
+    for (const linesFirst of [true, false]) {
+      const costs = received.map(({ name, length }) => [name, linesFirst ? [1, length] : [length, 1]]);
+      const first = cheapestQuorum(admitted, new Map([...present.map(name => [name, [0, 0]]), ...costs])), better = first && select(first);
+      if (better) { used = better; break; }
+    }
+  }
+  for (const item of received) {
+    if (used.has(item)) lines.push(item.record.line);
+    item.record.report.result = used.has(item) ? 'ADDED' : 'WITNESS_NO_SPACE';
   }
   const text = `${checkpoint.body}\n${lines.join('')}`;
-  const verified = applyPolicy(text, policy, { at: now(), maxFutureSkew });
+  const verified = applyPolicy(text, policy, { at, maxFutureSkew });
   return { note: text, quorumMet: verified !== null, verified, witnesses: records.map(({ report }) => report) };
 }

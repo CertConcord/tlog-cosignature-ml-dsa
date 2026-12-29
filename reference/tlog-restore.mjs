@@ -48,13 +48,18 @@ export async function checkLogState(state, notes, policy, store) {
   const isLargest = ({ size, root }) => size === largest.size && root.equals(largest.root);
   // The files of the state can be missing at their public paths. They are of its tree only.
   const pending = new Map(isLargest(own) ? stored.files.map(({ path, bytes }) => [path, bytes]) : []);
-  const known = new Map();
+  const known = new Map(), failed = new Map();
   const readFiles = async files => {
     const found = new Map();
     for (const { path } of files) {
       if (!known.has(path)) {
+        // A read that failed is not repeated for the next tree.
+        if (failed.has(path)) throw failed.get(path);
         let bytes = pending.get(path);
-        if (bytes === undefined) try { bytes = await readFile(path); } catch { throw failure('TLOG_RESTORE_READ', { path }); }
+        if (bytes === undefined) try { bytes = await readFile(path); } catch {
+          failed.set(path, failure('TLOG_RESTORE_READ', { path }));
+          throw failed.get(path);
+        }
         known.set(path, bytes);
       }
       if (known.get(path) !== null) found.set(path, known.get(path));
@@ -76,15 +81,20 @@ export async function checkLogState(state, notes, policy, store) {
     const other = isBrokenEmptyTree(tree) ? largest : firstOf.get(tree.size);
     if (isBrokenEmptyTree(tree) || !tree.root.equals(other.root)) conflict(tree, other, null, []);
   }
+  // A fault of a file must not hide a conflict of another tree, so all trees are compared first.
+  let fault = null;
   if (conflicts.length === 0) for (const tree of trees) {
     if (tree.size === 0n || tree.size === largest.size) continue;
-    const files = await readFiles(requiredTiles(largest.size, 0n, tree.size));
-    const { oldRoot, proof } = consistencyProofFromTiles(largest, tree.size, files);
-    if (!oldRoot.equals(tree.root)) conflict(tree, largest, oldRoot, proof);
+    try {
+      const files = await readFiles(requiredTiles(largest.size, 0n, tree.size));
+      const { oldRoot, proof } = consistencyProofFromTiles(largest, tree.size, files);
+      if (!oldRoot.equals(tree.root)) conflict(tree, largest, oldRoot, proof);
+    } catch (error) { fault ??= error; }
   }
   const { size, root, note } = largest, tree = { size, root: Buffer.from(root) };
   const answer = (result, next = null) => ({ result, largest: { ...tree, note }, next, conflicts });
   if (conflicts.length > 0) return answer('INCONSISTENT');
+  if (fault) throw fault;
   if (stored.size === size) return answer('CURRENT');
 
   // An append continues the partial files of this size, so they must be there.

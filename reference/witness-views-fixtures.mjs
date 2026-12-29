@@ -12,16 +12,21 @@ export const viewNote = (vector, { fill = 0, fillOctets = 0, ...side }) => noteO
 const label = source => source === null ? 'stored' : source.toString();
 const flip = bytes => { const copy = Buffer.from(bytes); copy[0] ^= 1; return copy; };
 
+// `item.clock` lists the values of the clock, the last one also for later reads: `at` is the
+// time of the vector, and the others are faults. A reply with `afterReads` waits for that many.
+const clockValues = { at: vector => vector.at, throws: () => { throw new Error('clock'); }, promise: async () => 0, negative: () => -1 };
 // `change.clock` gives the time of each read, counted from 1.
 export async function runViews(vector, item, change = {}) {
+  let responses = 0;
   const abort = new AbortController(), requests = {}, servers = {}, tileReads = [];
   const address = id => `http://127.0.0.1:${servers[id].address().port}`;
   for (const [id, reply] of Object.entries(item.servers)) {
     requests[id] = [];
-    servers[id] = createServer((request, response) => {
+    servers[id] = createServer(async (request, response) => {
       request.resume();
       requests[id].push(`${request.method} ${request.url}`);
       if (reply.silent) return;
+      while (responses < (reply.afterReads ?? 0) && !request.socket.destroyed) await new Promise(resolve => setTimeout(resolve, 5));
       if (reply.close) { request.socket.destroy(); return; }
       const body = reply.checkpoint ? viewNote(vector, reply) : reply.bodyHex ? Buffer.from(reply.bodyHex, 'hex') : 'x'.repeat(reply.length ?? 0);
       if (reply.cut) {
@@ -34,11 +39,10 @@ export async function runViews(vector, item, change = {}) {
     await listen(servers[id]);
   }
   if (item.abort === 'start') abort.abort();
-  let responses = 0;
-  // The clock is read once for each response with a checkpoint or a 404.
+  // The clock is read once for each 404 and each 200 with a body that can be read.
   const clock = () => {
     if (++responses === item.abortAfterResponses) setImmediate(() => abort.abort());
-    return change.clock ? change.clock(responses) : vector.at;
+    return change.clock ? change.clock(responses) : clockValues[item.clock?.[responses - 1] ?? item.clock?.at(-1) ?? 'at'](vector);
   };
   const readTile = async (path, { source, size, root }) => {
     tileReads.push(`${label(source)} ${path}`);
@@ -53,7 +57,7 @@ export async function runViews(vector, item, change = {}) {
   try {
     const result = await compareWitnessViews(viewNote(vector, item.stored), policyOf(vector, item.policy),
       { prefixes, clock, readTile, signal: abort.signal, ...(item.maxAge !== undefined && { maxAge: item.maxAge }) });
-    return { value: result, outcome: { expected: result.result, requests, tileReads,
+    return { value: result, clockReads: responses, outcome: { expected: result.result, requests, tileReads,
       witnesses: result.witnesses.map(({ name, result: code, status, size, root }) => ({ name: name.toString(), result: code,
         ...(status !== undefined && { status }), ...(size !== undefined && { size: size.toString(), rootHex: root.toString('hex') }) })),
       evidence: result.evidence.map(({ sources, evidence: { storedNote, receivedNote, computedRoot, proof } }) => ({ sources: sources.map(label),
@@ -62,7 +66,7 @@ export async function runViews(vector, item, change = {}) {
       newest: result.newest && { source: label(result.newest.source), size: result.newest.size.toString(), noteSha256: sha(result.newest.note), policy: result.newest.policy } } };
   } catch (error) {
     if (typeof error.code !== 'string') throw error;
-    return { outcome: { expected: error.code, ...(error.note && { note: error.note }), requests, tileReads } };
+    return { clockReads: responses, outcome: { expected: error.code, ...(error.note && { note: error.note }), requests, tileReads } };
   } finally {
     await Promise.all(Object.values(servers).map(server => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); }));
   }

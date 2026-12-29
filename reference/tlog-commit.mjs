@@ -7,8 +7,9 @@ import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { cosignatureLine } from './add-checkpoint.mjs';
 import { mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
+import { readClock } from './clock.mjs';
 import { admitMlDsa87PublicKey, subtreeInput, verifyCosignature } from './extension.mjs';
-import { admitEntries, appendEntries, consistencyProofFromTiles, copyBytes, entriesFromTiles, parseEntriesPath, parseTilePath, requiredAppendFiles, requiredEntryFiles, requiredTiles } from './tlog-tiles.mjs';
+import { admitEntries, appendEntries, checkStoredFiles, consistencyProofFromTiles, copyBytes, ownEntriesFromTiles, parseEntriesPath, parseTilePath, requiredAppendFiles, requiredEntryFiles, requiredTiles } from './tlog-tiles.mjs';
 
 export const maxAppendAttempts = 16;
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
@@ -41,12 +42,14 @@ function admitRepeat(repeat) {
 
 function admitSettings(settings, store, outcome) {
   try {
-    const { origin, publicKey, sign, clock, attempts = 4, previousKey, repeat, record } = settings;
+    requireValue(settings !== null && settings !== undefined, 'TLOG_COMMIT_SETTINGS');
     // Until it is known whether the entries are in the log, no error may say that they are not.
-    if (repeat !== undefined) {
-      outcome.entries = 'UNKNOWN';
-      outcome.previous = admitRepeat(repeat);
-    }
+    // `repeat` is therefore read before all that can fail, and once.
+    outcome.entries = 'UNKNOWN';
+    const { repeat } = settings;
+    if (repeat === undefined) outcome.entries = 'NOT_COMMITTED';
+    else outcome.previous = admitRepeat(repeat);
+    const { origin, publicKey, sign, clock, attempts = 4, previousKey, record } = settings;
     const methods = Object.fromEntries(['read', 'readFile', 'replace', 'writeFile', 'publish'].map(name => [name, store[name].bind(store)]));
     requireValue(typeof clock === 'function' && (record === undefined || typeof record === 'function') &&
       Number.isInteger(attempts) && attempts >= 1 && attempts <= maxAppendAttempts, 'TLOG_COMMIT_SETTINGS');
@@ -60,20 +63,26 @@ function admitSettings(settings, store, outcome) {
   } catch { throw failure('TLOG_COMMIT_SETTINGS'); }
 }
 
-// The store is outside this module, so its state is checked like input. No error has the
-// error of the store as its cause. Exported for tlog-restore.mjs only; not a public entry
-// point.
+// The store is outside this module, so its state is checked like input. The caller does not
+// get what `read` threw: only TLOG_COMMIT_PUBLISH has a cause. Exported for tlog-restore.mjs
+// only; not a public entry point.
 export async function readState(read) {
   try {
     const value = await read();
     if (value === null) return { previous: null, size: 0n, root: Buffer.from(emptyRoot), files: [] };
-    requireValue(!utilTypes.isProxy(value) && Array.isArray(value.files), 'TLOG_COMMIT_READ');
+    requireValue(!utilTypes.isProxy(value), 'TLOG_COMMIT_READ');
     const { size, files } = value, root = copyBytes(value.root, 32);
+    requireValue(!utilTypes.isProxy(files) && Array.isArray(files), 'TLOG_COMMIT_READ');
     requireValue(isState(size, root), 'TLOG_COMMIT_READ');
-    const copies = copyFiles(files);
-    for (const { path, bytes } of copies) {
-      requireValue(bytes !== null, 'TLOG_COMMIT_READ');
+    // By index, because the array can have methods and an iterator of its own.
+    // The length is read once: a getter of an item could make the array shorter.
+    const { length } = files, copies = [];
+    for (let i = 0; i < length; i++) {
+      requireValue(Object.hasOwn(files, i), 'TLOG_COMMIT_READ');
+      const { path, bytes: given } = files[i], bytes = copyBytes(given, given.byteLength);
+      requireValue(typeof path === 'string' && bytes !== null, 'TLOG_COMMIT_READ');
       (path.startsWith('tile/entries/') ? parseEntriesPath : parseTilePath)(path);
+      copies.push({ path, bytes });
     }
     return { previous: { size, root }, size, root, files: copies };
   } catch { throw failure('TLOG_COMMIT_READ'); }
@@ -98,7 +107,8 @@ async function readOldFiles(readFile, size) {
 // from there can have added its entries at that size only. The state is another one now.
 // Returns the size and root at the end of the entries, or null if others are in that place.
 // The earlier `replace` can then never take effect. If the entries end the state, the files that
-// the next append needs are among those that are checked here.
+// the next append needs are among those that are checked here. In a full bundle, a wrong entry of
+// another call does not matter.
 async function findEntries(readFile, { previous: stored, size, root }, previous, added) {
   const start = previous?.size ?? 0n, end = start + BigInt(added.length);
   requireValue(size > start || start === 0n && stored !== null, 'TLOG_COMMIT_READ');
@@ -110,7 +120,7 @@ async function findEntries(readFile, { previous: stored, size, root }, previous,
   const rootAt = at => at === size ? root : consistencyProofFromTiles({ size, root }, at, pick(requiredTiles(size, 0n, at))).oldRoot;
   requireValue(start === 0n || rootAt(start).equals(previous.root), 'TLOG_COMMIT_READ');
   if (size < end) return null;
-  const found = entriesFromTiles({ size, root }, start, end, pick(own)).every(({ entry }, i) => entry.equals(added[i]));
+  const found = ownEntriesFromTiles({ size, root }, start, end, pick(own)).every(({ entry }, i) => entry.equals(added[i]));
   return found ? { size: end, root: Buffer.from(rootAt(end)) } : null;
 }
 
@@ -129,7 +139,7 @@ async function writeFiles({ writeFile, replace }, { size, root, files }) {
 
 // Each key signs the same tree with the same time. No line is returned if one key fails.
 async function signCheckpoint({ origin, clock, signers }, { size, root }) {
-  const at = clock();
+  const at = readClock(clock);
   requireValue(Number.isSafeInteger(at) && at > 0, 'TLOG_COMMIT_CLOCK');
   const context = { name: origin, origin, start: 0n, end: size, root, timestamp: BigInt(at) };
   let checkpoint = `${origin}\n${size}\n${root.toString('base64')}\n\n`;
@@ -161,7 +171,9 @@ async function commit(entries, settings, store, outcome) {
     requireValue(attempt < attempts, 'TLOG_COMMIT_BUSY');
     state = await readState(methods.read);
     // An earlier call can have stopped before its files were written. They are needed below,
-    // and the next state no longer has them.
+    // and the next state no longer has them. The steps below read only the last files
+    // again, so a wrong full file would stay at its public path without an error.
+    checkStoredFiles(state, state.files);
     await writeFiles(methods, state);
     let next;
     try {
@@ -213,9 +225,11 @@ async function commit(entries, settings, store, outcome) {
   // Another call can have stored and signed a larger state while the signers worked. The
   // checkpoint of the smaller size is then not released.
   if (await isCovered(methods.read, state)) return covered;
-  let published;
-  try { published = await methods.publish({ size, root: Buffer.from(root), timestamp }, checkpoint); } catch { /* reported below */ }
-  requireValue(typeof published === 'boolean', 'TLOG_COMMIT_PUBLISH');
+  // The caller needs what `publish` threw: it can be the evidence of a fork. Nothing of it is
+  // read or changed here.
+  let published, thrown;
+  try { published = await methods.publish({ size, root: Buffer.from(root), timestamp }, checkpoint); } catch (cause) { thrown = { cause }; }
+  requireValue(typeof published === 'boolean', 'TLOG_COMMIT_PUBLISH', thrown);
   return { size, root, checkpoint, published };
 }
 
@@ -240,8 +254,14 @@ async function commit(entries, settings, store, outcome) {
 // publishes the checkpoint. If a larger state is stored before the signature is complete, the
 // call succeeds without a checkpoint: the entries are in the log, `checkpoint` is null, and the
 // checkpoint of the larger size covers them. If appends always overlap, none of them publishes
-// a checkpoint, so finish one call before the next one starts (draft section 9). After a restore
-// of the state store, call `checkLogState` first (see tlog-restore.mjs).
+// a checkpoint, so finish one call before the next one starts (draft section 9).
+//
+// If `publish` throws, the error TLOG_COMMIT_PUBLISH has the thrown value as its `cause`. If that
+// is TLOG_PUBLISH_FORK or TLOG_PUBLISH_ROOT of publishCheckpoint, the stored state is a fork:
+// keep the evidence of the first, or both checkpoints for the second, and make no other append,
+// also none without entries, until a person has found out which tree is right.
+//
+// After a restore of the state store, call `checkLogState` first (see tlog-restore.mjs).
 //
 // While a log changes its ML-DSA-87 key, `settings.previousKey: { publicKey, sign }` adds a
 // line by the old key after that of `publicKey` (draft section 5).

@@ -3,6 +3,7 @@ import { types as utilTypes } from 'node:util';
 import { maxConsistencyProofHashes, verifyConsistency } from './consistency.mjs';
 import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, isSmallOrder, mlDsa87KeyID, subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
+import { syncValue } from './sync-value.mjs';
 import { maxMonitorCheckpointBytes, maxMonitorSignatures, parseCheckpointEnvelope } from './transport.mjs';
 import { mlDsa44C2spKeyID, mlDsa87C2spKeyID } from './c2sp-key-id.mjs';
 import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
@@ -211,7 +212,7 @@ export function processAddCheckpoint(requestText, settings) {
   let body = '';
   for (const signer of signers) {
     const { sign, input } = signer;
-    body += cosignatureLine(context, sign(input), signer);
+    body += cosignatureLine(context, syncValue(sign(input)), signer);
   }
   return { status: 200, body, record: { ...record, monitorNote: retained + body } };
 }
@@ -237,7 +238,7 @@ function prepareAddCheckpoint(requestText, settings) {
     throw error;
   }
   const { oldSize, proof, checkpoint } = request;
-  const keys = logKeys(checkpoint.origin);
+  const keys = syncValue(logKeys(checkpoint.origin));
   if (keys === null) return refuse(404);
   const admittedLogKeys = snapshotLogKeys(keys, 'ADD_CHECKPOINT_POLICY');
   if (admittedLogKeys.some(key => key.algorithm === 'ml-dsa-87'))
@@ -246,7 +247,7 @@ function prepareAddCheckpoint(requestText, settings) {
   const logStatus = logSignatureStatus(checkpoint, admittedLogKeys, { at });
   if (logStatus.status !== 'verified') return refuse(403);
   if (oldSize > checkpoint.size) return refuse(400);
-  const state = latest(checkpoint.origin);
+  const state = syncValue(latest(checkpoint.origin));
   const stateSize = state?.size;
   requireValue(state && typeof stateSize === 'bigint' && stateSize >= 0n && stateSize <= 0xffffffffffffffffn,
     'ADD_CHECKPOINT_POLICY');
@@ -295,7 +296,7 @@ export function processMonitorCheckpoint(path, lookup) {
   requireValue(typeof lookup === 'function', 'MONITOR_POLICY');
   const match = typeof path === 'string' ? /^([0-9a-f]{64})\/checkpoint$/.exec(path) : null;
   if (!match) return empty(404);
-  const note = lookup(match[1]);
+  const note = syncValue(lookup(match[1]));
   if (note === null) return empty(404);
   requireValue(typeof note === 'string' && note.endsWith('\n') &&
     Buffer.byteLength(note) <= maxMonitorCheckpointBytes, 'MONITOR_POLICY');

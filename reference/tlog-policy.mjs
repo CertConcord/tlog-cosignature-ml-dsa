@@ -182,6 +182,23 @@ export function quorumMet({ groups, quorum }, counted) {
   return witnessed.has(quorum);
 }
 
+// For witness-collect.mjs; not a public entry point. `costs` maps the names of the witnesses
+// that can be used to pairs of numbers, compared by the first one first. Returns the names of
+// a set that meets the quorum with the smallest sum, or null if all of them do not meet it. A
+// name is a member of at most one group, so the cheapest members of each group are enough. Of
+// two members with one cost, the one that the group lists first is used.
+export function cheapestQuorum({ groups, quorum }, costs) {
+  if (quorum === 'none') return [];
+  const best = new Map([...costs].map(([name, cost]) => [name, { cost, names: [name] }]));
+  for (const { name, threshold, members } of groups) {
+    const used = members.map(member => best.get(member)).filter(Boolean)
+      .sort(({ cost: a }, { cost: b }) => a[0] - b[0] || a[1] - b[1]).slice(0, threshold);
+    if (used.length === threshold)
+      best.set(name, { cost: [0, 1].map(i => used.reduce((sum, { cost }) => sum + cost[i], 0)), names: used.flatMap(({ names }) => names) });
+  }
+  return best.get(quorum)?.names ?? null;
+}
+
 // Applies an admitted policy to one checkpoint. Every line whose name and key ID
 // match a listed key must verify. A valid witness cosignature outside the time
 // window is reported in notCounted and does not refuse the checkpoint.

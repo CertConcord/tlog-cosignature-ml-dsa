@@ -2,6 +2,7 @@
 // delete a partial file once the full one is available, so a partial file that is gone is
 // replaced with the full one. No hash is checked here: the bytes mean nothing before a
 // function of tlog-tiles.mjs has checked them against a signed root.
+import { isAbortSignal } from './signal.mjs';
 import { formatEntriesPath, formatTilePath, parseEntriesPath, parseTilePath } from './tlog-tiles.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
@@ -47,7 +48,7 @@ async function boundedBody(response, limit) {
 // length.
 export function createTileReader(prefix, { signal } = {}) {
   const base = admitPrefix(prefix);
-  if (!(signal instanceof AbortSignal)) throw failure('TILE_READER_SETTINGS');
+  if (!isAbortSignal(signal)) throw failure('TILE_READER_SETTINGS');
 
   // The bytes, or null if the status says that the file is gone and `optional` is set.
   async function get(path, limit, optional) {

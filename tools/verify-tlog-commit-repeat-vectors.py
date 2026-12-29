@@ -77,8 +77,8 @@ def entries_of(case, name):
     return tuple(entries)
 
 
-def replay(case):
-    run = Run(None if case['initial'] is None else numbered('old', case['initial']), vector['at'])
+def replay(case, at=vector['at'], rule=None):
+    run = Run(None if case['initial'] is None else numbered('old', case['initial']), at, rule)
 
     def begin(name):
         call, repeats = case['calls'][name], {}
@@ -199,10 +199,7 @@ if __name__ == '__main__':
     assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 36
     for case in vector['cases']:
         run, answers = replay(case)
-        for name, expected in case['answers'].items():
-            # The vector also names the place of a changed entry.
-            expected = {key: value for key, value in expected.items() if key != 'index'} if expected else expected
-            assert answers[name] == expected, (case['id'], name, answers[name], expected)
+        assert answers == case['answers'], (case['id'], answers, case['answers'])
         assert run.events == case['events'], (case['id'], run.events)
         assert case['expected'] == '_AND_'.join(map(commit.text, answers.values())), case['id']
         if not any(step.startswith(('change ', 'remove ')) for step in case['steps']):

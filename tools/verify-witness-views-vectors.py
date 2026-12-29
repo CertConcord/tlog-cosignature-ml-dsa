@@ -77,6 +77,31 @@ def witness_line(note, key, max_age):
     return 'VALID' if shared.ml_dsa_verifies(key, note['origin'], note['size'], note['root'], payload) else 'MONITOR_WITNESS_SIGNATURE'
 
 
+def readable(reply, policy):
+    """A 404, or a 200 whose body is UTF-8 and within the limit."""
+    if reply.keys() & {'silent', 'close', 'cut'}:
+        return False
+    if reply.get('status', 200) != 200:
+        return reply['status'] == 404
+    if 'bodyHex' in reply:
+        try:
+            return len(bytes.fromhex(reply['bodyHex']).decode().encode()) <= BODY_LIMIT
+        except UnicodeDecodeError:
+            return False
+    size = read_note(reply, policy)['bytes'] if 'checkpoint' in reply else reply.get('length', 0)
+    return size <= BODY_LIMIT
+
+
+def failed_clocks(case):
+    """The servers whose answer meets a clock that fails, and the number of clock readings."""
+    values = case.get('clock', ['at'])
+    replies = sorted((reply.get('afterReads', 0), name) for name, reply in case['servers'].items() if name in case['prefixes'].values()
+                     and not case.get('abort') and readable(reply, follow.read_policy(case['policy'])))
+    # The order is known only if each answer waits for the ones before it.
+    assert len(set(values)) == 1 or [after for after, _ in replies] == list(range(len(replies)))
+    return {name for i, (_, name) in enumerate(replies) if values[min(i, len(values) - 1)] != 'at'}, len(replies)
+
+
 def ask(case, name, key, policy, origin):
     """The report of one witness and its view, if the view takes part."""
     if name not in case['prefixes']:
@@ -88,7 +113,7 @@ def ask(case, name, key, policy, origin):
         return {'name': name, 'result': 'WITNESS_NETWORK'}, None
     if reply.get('status') == 404:
         return {'name': name, 'result': 'WITNESS_NO_CHECKPOINT'}, None
-    if 'status' in reply:
+    if reply.get('status', 200) != 200:
         return {'name': name, 'result': 'MONITOR_HTTP_STATUS', 'status': reply['status']}, None
     if 'checkpoint' not in reply:
         assert reply.get('length') in (None, 0, BODY_LIMIT + 1)
@@ -100,11 +125,11 @@ def ask(case, name, key, policy, origin):
         return {'name': name, 'result': 'MONITOR_ORIGIN'}, None
     if not note['logs']:
         return {'name': name, 'result': 'MONITOR_LOG_SIGNATURE'}, None
-    code = witness_line(note, key, case['maxAge']) if log_line_acceptable(note, policy) else 'MONITOR_LOG_SIGNATURE'
+    code = 'WITNESS_VIEWS_CLOCK' if case['prefixes'][name] in failed_clocks(case)[0] else witness_line(note, key, case['maxAge']) if log_line_acceptable(note, policy) else 'MONITOR_LOG_SIGNATURE'
     return {'name': name, 'result': code, 'size': str(note['size']), 'rootHex': note['root'].hex()}, {**note, 'source': name, 'tree': checkpoints[reply['checkpoint']].get('tree')}
 
 
-def derive(case, stored_only=False, any_line=False, absent_is_fine=False, stop_at_fault=False, drop_bad_views=False, fault_is_fine=False):
+def derive(case, stored_only=False, any_line=False, absent_is_fine=False, stop_at_fault=False, drop_bad_views=False, fault_is_fine=False, clock_first=False, drop_untimed=False):
     policy = follow.read_policy(case['policy'])
     stored = {**read_note(case['stored'], policy), 'source': 'stored', 'tree': checkpoints[case['stored']['checkpoint']].get('tree')}
     requests = {name: [] for name in case['servers']}
@@ -116,7 +141,7 @@ def derive(case, stored_only=False, any_line=False, absent_is_fine=False, stop_a
             requests[name] = [f"GET {path}{digest(stored['origin'])}/checkpoint"]
     answers = [ask(case, name.decode(), key, policy, stored['origin']) for name, key in policy[1].items()]
     reports = [report for report, _ in answers]
-    everyone = [stored] + [view for report, view in answers if view and not (drop_bad_views and report['result'] != 'VALID')]
+    everyone = [stored] + [view for report, view in answers if view and not (drop_bad_views and report['result'] != 'VALID') and not (drop_untimed and report['result'] == 'WITNESS_VIEWS_CLOCK')]
     distinct = []
     for item in everyone:
         if all((item['size'], item['root']) != (other['size'], other['root']) for other in distinct):
@@ -166,6 +191,11 @@ def derive(case, stored_only=False, any_line=False, absent_is_fine=False, stop_a
     if absent_is_fine:
         fine |= {'WITNESS_NO_CHECKPOINT'}
     complete = (fault_is_fine or not unverified) and all(report['result'] in fine for report in reports)
+    failed, count = failed_clocks(case)
+    values = case.get('clock', ['at'])
+    # A consistent result needs one more reading.
+    if failed and (clock_first or not evidence) or not evidence and complete and values[min(count, len(values) - 1)] != 'at':
+        return {'expected': 'WITNESS_VIEWS_CLOCK', 'requests': requests, 'tileReads': reads}
     result = 'INCONSISTENT' if evidence else 'CONSISTENT' if complete else 'INCOMPLETE'
     newest = None
     if result == 'CONSISTENT':
@@ -178,33 +208,34 @@ def derive(case, stored_only=False, any_line=False, absent_is_fine=False, stop_a
 
 FIELDS = ('expected', 'note', 'requests', 'tileReads', 'witnesses', 'evidence', 'unverified', 'newest')
 short = lambda case: case['id'].removeprefix('witness-views-')
-assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 61
-for case in vector['cases']:
-    actual, expected = derive(case), {field: case[field] for field in FIELDS if field in case}
-    assert actual == expected, (case['id'], {field: (actual.get(field), expected.get(field)) for field in FIELDS if actual.get(field) != expected.get(field)})
-    # The stored evidence holds from its own fields.
-    for item in case.get('evidence', []):
-        sides = {'stored': case['stored'], **{name: case['servers'][server] for name, server in case['prefixes'].items()}}
-        small, large = sorted((read_note(sides[name], follow.read_policy(case['policy'])) for name in item['sources']), key=lambda note: note['size'])
-        if item['computedRootHex'] is None:
-            assert follow.contradicts(small, large) and not item['proof'], case['id']
-        else:
-            computed = bytes.fromhex(item['computedRootHex'])
-            assert computed != small['root'] and follow.holds(small['size'], large['size'], computed, large['root'], [bytes.fromhex(part) for part in item['proof']]), case['id']
+if __name__ == '__main__':
+    assert len(vector['cases']) == len({case['id'] for case in vector['cases']}) == 61
+    for case in vector['cases']:
+        actual, expected = derive(case), {field: case[field] for field in FIELDS if field in case}
+        assert actual == expected, (case['id'], {field: (actual.get(field), expected.get(field)) for field in FIELDS if actual.get(field) != expected.get(field)})
+        # The stored evidence holds from its own fields.
+        for item in case.get('evidence', []):
+            sides = {'stored': case['stored'], **{name: case['servers'][server] for name, server in case['prefixes'].items()}}
+            small, large = sorted((read_note(sides[name], follow.read_policy(case['policy'])) for name in item['sources']), key=lambda note: note['size'])
+            if item['computedRootHex'] is None:
+                assert follow.contradicts(small, large) and not item['proof'], case['id']
+            else:
+                computed = bytes.fromhex(item['computedRootHex'])
+                assert computed != small['root'] and follow.holds(small['size'], large['size'], computed, large['root'], [bytes.fromhex(part) for part in item['proof']]), case['id']
 
-changed = lambda **rule: {short(case) for case in vector['cases'] if derive(case, **rule)['expected'] != case['expected']}
-bad_line = {'witness-line-is-stale', 'witness-line-is-damaged', 'witness-line-is-missing', 'witness-line-is-of-other-witness',
-            'witness-line-is-in-the-future', 'witness-line-has-timestamp-zero', 'one-address-with-the-line-of-one-witness'}
-bad_fork = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT' and all(
-    any(name != 'stored' and next(item for item in case['witnesses'] if item['name'] == name)['result'] != 'VALID' for name in entry['sources']) for entry in case['evidence'])}
-controls = {
-    'views are compared with the stored checkpoint only': (changed(stored_only=True), {'views-fork-from-each-other', 'each-side-of-the-evidence-has-65-lines', 'views-fork-and-one-witness-line-is-stale'}),
-    'a bad witness line permits a consistent result': (changed(any_line=True), bad_line),
-    'a 404 permits a consistent result': (changed(absent_is_fine=True), {'one-witness-answers-404', 'all-witnesses-answer-404'}),
-    'a tile fault ends the comparison': (changed(stop_at_fault=True), {'middle-tiles-fail-and-ends-fork'}),
-    'a tile fault permits a consistent result': (changed(fault_is_fine=True), {'middle-tiles-fail-and-ends-agree', 'largest-tiles-fail', 'a-failed-read-is-not-repeated'}),
-    'a view with a bad line is dropped': (changed(drop_bad_views=True), bad_fork),
-}
-for control, (actual, expected) in controls.items():
-    assert actual and actual == expected, (control, sorted(actual), sorted(expected))
-print(f"witness views vectors verified: {len(vector['cases'])} cases;", '; '.join(f'{control}: {len(actual)} changed' for control, (actual, _) in controls.items()))
+    changed = lambda **rule: {short(case) for case in vector['cases'] if derive(case, **rule)['expected'] != case['expected']}
+    bad_line = {'witness-line-is-stale', 'witness-line-is-damaged', 'witness-line-is-missing', 'witness-line-is-of-other-witness',
+                'witness-line-is-in-the-future', 'witness-line-has-timestamp-zero', 'one-address-with-the-line-of-one-witness'}
+    bad_fork = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT' and all(
+        any(name != 'stored' and next(item for item in case['witnesses'] if item['name'] == name)['result'] != 'VALID' for name in entry['sources']) for entry in case['evidence'])}
+    controls = {
+        'views are compared with the stored checkpoint only': (changed(stored_only=True), {'views-fork-from-each-other', 'each-side-of-the-evidence-has-65-lines', 'views-fork-and-one-witness-line-is-stale'}),
+        'a bad witness line permits a consistent result': (changed(any_line=True), bad_line),
+        'a 404 permits a consistent result': (changed(absent_is_fine=True), {'one-witness-answers-404', 'all-witnesses-answer-404'}),
+        'a tile fault ends the comparison': (changed(stop_at_fault=True), {'middle-tiles-fail-and-ends-fork'}),
+        'a tile fault permits a consistent result': (changed(fault_is_fine=True), {'middle-tiles-fail-and-ends-agree', 'largest-tiles-fail', 'a-failed-read-is-not-repeated'}),
+        'a view with a bad line is dropped': (changed(drop_bad_views=True), bad_fork),
+    }
+    for control, (actual, expected) in controls.items():
+        assert actual and actual == expected, (control, sorted(actual), sorted(expected))
+    print(f"witness views vectors verified: {len(vector['cases'])} cases;", '; '.join(f'{control}: {len(actual)} changed' for control, (actual, _) in controls.items()))

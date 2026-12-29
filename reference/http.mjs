@@ -1,6 +1,7 @@
 import { types as utilTypes } from 'node:util';
 import { admitPreviousKey } from './add-checkpoint.mjs';
 import { subtreeInput, verifyCosignature } from './extension.mjs';
+import { syncValue } from './sync-value.mjs';
 import { copiedSignature, parseCheckpointEnvelope, parseSubtreeRequest, verifySubtreeRequestForClient, verifySubtreeRequestForHttp } from './transport.mjs';
 
 const failure = code => Object.assign(new Error(code), { code });
@@ -72,7 +73,7 @@ export function processSignSubtree(requestText, settings) {
     throw error;
   }
 
-  const known = originKnown(request.origin);
+  const known = syncValue(originKnown(request.origin));
   if (typeof known !== 'boolean') throw failure('SUBTREE_POLICY');
   if (!known) return empty(404);
 
@@ -80,7 +81,7 @@ export function processSignSubtree(requestText, settings) {
     root: request.root, timestamp: 0n };
   const signer = old ? previous : { sign, signatureLength: 4627, verify: verifyCosignature };
   const { sign: signInput, signatureLength, verify } = signer;
-  const signature = copiedSignature(signInput(subtreeInput(context)), signatureLength);
+  const signature = copiedSignature(syncValue(signInput(subtreeInput(context))), signatureLength);
   if (!verify(context, signature, admittedKey)) throw failure('SUBTREE_SIGNER_SIGNATURE');
   return { status: 200, body: signature.toString('base64') + '\n' };
 }

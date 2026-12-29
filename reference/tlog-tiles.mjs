@@ -18,7 +18,7 @@ const mapEntries = Map.prototype.entries;
 const emptyHash = createHash('sha256').digest();
 // This and joinedHash, leafHash, splitBundle and inTile are exported for tlog-files.mjs only;
 // they are not public entry points.
-export const isEmptyRoot = root => root.equals(emptyHash);
+export const isEmptyRoot = root => emptyHash.equals(root);
 export const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
 export const leafHash = entry => createHash('sha256').update(Buffer.from([0])).update(entry).digest();
 const isSize = value => typeof value === 'bigint' && value >= 0n && value <= 0xffffffffffffffffn;
@@ -272,9 +272,11 @@ function planEntries(size, start, end) {
   return { tiles: listTiles(size, [], bundles.map(bundle => bundle.index)), bundles };
 }
 
-// Compares each entry of a bundle with its leaf hash and returns the entries with indexes.
-const checkBundle = (bundle, data, hashOf) => data.get(bundle).map((bytes, offset) => {
+// Compares each entry of a bundle in [start, end) with its leaf hash and returns these entries
+// with indexes.
+const checkBundle = (bundle, data, hashOf, start = 0n, end = 1n << 64n) => data.get(bundle).flatMap((bytes, offset) => {
   const index = bundle.index * 256n + BigInt(offset);
+  if (index < start || index >= end) return [];
   if (!leafHash(bytes).equals(hashOf(index, index + 1n))) throw Object.assign(failure('TLOG_TILES_ENTRY_HASH', bundle.path), { index });
   return { index, bytes };
 });
@@ -288,7 +290,18 @@ export function requiredEntryFiles(size, start, end) {
 
 // `size` and `root` must come from a verified checkpoint. Returns the entries
 // [start, end) after every entry of every listed bundle has matched its leaf hash.
-export function entriesFromTiles({ size, root }, start, end, supplied) {
+export function entriesFromTiles(tree, start, end, supplied) {
+  return readEntries(tree, start, end, supplied, true);
+}
+
+// The same, but a wrong entry outside [start, end) is no fault if its bundle is full. A partial
+// bundle is checked as a whole, because the next append needs all of it. Exported for
+// tlog-commit.mjs only; not a public entry point.
+export function ownEntriesFromTiles(tree, start, end, supplied) {
+  return readEntries(tree, start, end, supplied, false);
+}
+
+function readEntries({ size, root }, start, end, supplied, whole) {
   const { tiles, bundles } = planEntries(size, start, end);
   const treeRoot = admitRoot(size, root);
   const data = admitFiles(tiles, bundles, supplied);
@@ -296,7 +309,7 @@ export function entriesFromTiles({ size, root }, start, end, supplied) {
   const hashOf = authenticateTiles(size, treeRoot, tiles, data);
   const result = [];
   for (const bundle of bundles)
-    for (const { index, bytes } of checkBundle(bundle, data, hashOf))
+    for (const { index, bytes } of whole || bundle.width < tileWidth ? checkBundle(bundle, data, hashOf) : checkBundle(bundle, data, hashOf, start, end))
       if (index >= start && index < end) result.push({ index, entry: copyBytes(bytes, bytes.length) });
   return result;
 }
@@ -305,6 +318,41 @@ function planAppend(size) {
   requireValue(isSize(size), 'TLOG_TILES_RANGE');
   const index = size >> 8n, width = Number(size & 255n);
   return { tiles: size === 0n ? [] : listTiles(size, [], []), bundles: width === 0 ? [] : [{ index, width, path: formatEntriesPath({ index, width }) }] };
+}
+
+// `files` are files of a tree that a log has stored but not published. Checks them as far as they
+// show it themselves, without another file: each path and length, the root if the partial tile of
+// every level is among them, each full tile against its parent, and each entry against its leaf
+// hash. A partial tile is not checked if that of another level is not there, and a full tile or a
+// bundle is not checked if its parent is not there. An error names the lower file of two that differ;
+// the upper one can be the wrong one. Exported for tlog-commit.mjs only; not a public
+// entry point.
+export function checkStoredFiles({ size, root }, files) {
+  const tiles = new Map(), bundles = [], seen = new Set();
+  for (const { path, bytes } of files) {
+    const bundle = path.startsWith('tile/entries/'), { level = 0, index, width } = bundle ? parseEntriesPath(path) : parseTilePath(path);
+    // The path of a file of one tree has the one width of its place.
+    requireValue(width === widthAt(size, level, index) && !seen.has(path), 'TLOG_TILES_UNREQUESTED', path);
+    seen.add(path);
+    if (bundle) bundles.push({ index, path, entries: splitBundle(bytes, width, path) });
+    else {
+      requireValue(bytes.length === 32 * width, 'TLOG_TILES_LENGTH', path);
+      tiles.set(`${level}/${index}`, { level, index, width, path, bytes });
+    }
+  }
+  const last = size === 0n ? [] : listTiles(size, [], []).map(({ level, index }) => tiles.get(`${level}/${index}`));
+  if (last.length > 0 && last.every(Boolean))
+    requireValue(rangeHash(new Map(last.map(({ level, index, bytes }) => [`${level}/${index}`, bytes])))(0n, size).equals(root), 'TLOG_TILES_ROOT');
+  for (const { level, index, width, path, bytes } of tiles.values()) {
+    const parent = width === tileWidth && tiles.get(`${level + 1}/${index >> 8n}`);
+    if (parent) requireValue(inTile(bytes, 0, tileWidth).equals(inTile(parent.bytes, Number(index & 255n), 1)), 'TLOG_TILES_ROOT', path);
+  }
+  for (const { index, path, entries } of bundles) {
+    const tile = tiles.get(`0/${index}`);
+    if (tile) entries.forEach((entry, i) => {
+      if (!leafHash(entry).equals(inTile(tile.bytes, i, 1))) throw Object.assign(failure('TLOG_TILES_ENTRY_HASH', path), { index: index * 256n + BigInt(i) });
+    });
+  }
 }
 
 // Lists the files that an append to a tree of `size` entries continues: the partial tile
@@ -341,9 +389,14 @@ export function admitEntries(size, entries) {
   const { length } = entries, copies = [];
   requireValue(isSize(size + BigInt(length)), 'TLOG_TILES_RANGE');
   for (let i = 0; i < length; i++) {
-    const entry = entries[i], bytes = !utilTypes.isProxy(entry) && utilTypes.isUint8Array(entry) ? Reflect.apply(nativeByteLength, entry, []) : Infinity;
-    if (bytes > 0xffff) throw Object.assign(failure('TLOG_TILES_ENTRIES'), { index: size + BigInt(i) });
-    copies.push(copyBytes(entry, bytes));
+    let copy = null;
+    // A getter can throw, and so does a value without bytes or with a buffer that was transferred.
+    try {
+      const entry = entries[i], bytes = Reflect.apply(nativeByteLength, entry, []);
+      if (bytes <= 0xffff) copy = copyBytes(entry, bytes);
+    } catch { /* reported below */ }
+    if (copy === null) throw Object.assign(failure('TLOG_TILES_ENTRIES'), { index: size + BigInt(i) });
+    copies.push(copy);
   }
   return copies;
 }

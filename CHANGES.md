@@ -2,6 +2,64 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: a repeated append does not depend on other entries
+
+- A call of `commitAppend` with `repeat` reads its entries from the entry bundles. If another entry in one of these bundles was wrong, the call failed with `TLOG_TILES_ENTRY_HASH` and UNKNOWN, although its own entries were right. If the bundle is full and can be split into 256 entries, only the entries of the call are now compared with their hashes. Files of the state that are not written yet are still checked as a whole.
+- If the checkpoint fits into 1,048,576 bytes and the whole request does not, `encodeSubtreeRequest` fails with `SUBTREE_REQUEST`. Before, it returned a text that `parseSubtreeRequest` refuses.
+
+## Draft 01 snapshot: a fault does not hide a fork that was found
+
+- `checkWitnessState` and `checkLogState` compare several checkpoints. If a tile or a file for one of them could not be read, was missing or was wrong, the call failed, also if another checkpoint showed a conflict. The call now compares the others too, so it can read more files after a fault. It gives `INCONSISTENT` if there is a conflict, and the same error as before if there is none.
+- `compareWitnessViews` failed with `WITNESS_VIEWS_CLOCK` if the clock failed at one response, and the checkpoints received were lost. It now compares them first and gives `INCONSISTENT` if there is a fork. The new code `WITNESS_VIEWS_CLOCK` in `witnesses` names a view for which the clock failed. Without a fork the call fails with the same error as before, but only after the comparison.
+- If `logKeys` lists a key twice, `checkWitnessState` could give a `monitorNote` with the same line twice, which monitors refuse. Each line is now there once.
+
+## Draft 01 snapshot: a full checkpoint keeps the lines that the quorum needs
+
+- If not all received witness lines fit into a checkpoint, `collectWitnessLines` adds them in policy order as before. If the checkpoint then does not satisfy the policy although all received lines would, it now adds the lines that the quorum needs first. Before, `quorumMet` was false in this case. If the limits of lines and of bytes are both in the way, a set that fits can still be missed.
+- If the lines of two checkpoints of one size do not fit into one note, `publishCheckpoint` could write a joined note that does not satisfy the policy although the given one does. It now uses the one of the joined, the stored and the given note that satisfies the policy first. If this is the given note, the lines that only the stored one had are lost.
+- `publishCheckpoint` failed with `TLOG_POLICY_LOG_SIGNATURE_REQUIRED` if the joined note had no space for the only log line that counts. It now uses the stored or the given note.
+- The first two need a checkpoint near 64 signature lines or 1,048,576 bytes, and the third one near 1,048,576 bytes.
+
+## Draft 01 snapshot: a promise from a synchronous callback is a wrong value
+
+- If `logKeys`, `latest`, `originKnown`, `lookup` or a synchronous `sign` gives an ordinary promise that is rejected, the rejection is no longer left unhandled. The error of the function is the same as before, except as the next line says. An `async` signer was one way to get this. The draft names the functions whose signer must be synchronous.
+- `processAddCheckpoint` and `processAddCheckpointBytes` refuse a promise from `latest` with `ADD_CHECKPOINT_POLICY`, also if the promise has the members of a state. Before, it used these members.
+
+## Draft 01 snapshot: files of a stopped append are checked before they are written
+
+- If an append stops after its state is stored, the next `commitAppend` writes the files of that state. It now compares them with each other first, and fails with a `TLOG_TILES` error if two do not fit. The draft says which faults this cannot show. Before, a damaged full tile or full entry bundle was written to its public path, and the log signed without an error. To look for such files in an existing log, call `checkLogFiles`.
+- `commitAddCheckpoint` and `commitThenSign` read each method of the store once.
+- `publishCheckpoint` could replace a checkpoint that satisfies the policy by one of the same size that satisfies it only later, if the lines of both do not fit into one note. It now keeps the stored one, also if the quorum of that one is only reached before the other.
+- When `publishCheckpoint` decides whether a stored quorum can be met later, it counts witness times up to 2^53 - 1 plus `maxFutureSkew`. Before, `maxFutureSkew` was left out.
+
+## Draft 01 snapshot: a getter or a clock that throws cannot hide the state of an append
+
+- If a getter of `settings` other than that of `repeat` threw in a call of `commitAppend` with `repeat`, the error had `entries` NOT_COMMITTED, although the entries could be in the log. A caller that then added them again had them twice. The error now has UNKNOWN and `previous`. If the getter of `repeat` itself throws, the error has UNKNOWN and no `previous`.
+- If an entry cannot be read, because its getter throws or its buffer was transferred, `commitAppend` and `appendEntries` fail with `TLOG_TILES_ENTRIES` and the `index`. Before, the caller got the thrown value. If that was a frozen error, null or undefined, `entries` and `previous` were lost.
+- If `clock` throws, `commitAddCheckpoint` and `commitThenSign` fail with `ADD_CHECKPOINT_POLICY`. Before, the caller got the thrown value.
+- If a `clock` gives an ordinary promise that is rejected, the function fails as before, and the rejection is no longer left unhandled.
+- `commitAppend` and `checkLogState` do not call methods of the array `files` of a state. A Proxy in its place, or a hole in it, fails with the error for a wrong state.
+- `compareWitnessViews` reports `WITNESS_ABORTED` whatever the reason of the abort is. Before, a reason with a code that starts with `MONITOR_` gave `MONITOR_RESPONSE`.
+
+## Draft 01 snapshot: the caller of an append gets the evidence of a fork
+
+- If `publish` throws, the error `TLOG_COMMIT_PUBLISH` of `commitAppend` has the thrown value as its `cause`. Before, a log that calls `publishCheckpoint` there with `readTile` got no evidence when it had signed a fork, and the error looked like a failed write.
+- Look at `error.cause?.code`. After `TLOG_PUBLISH_FORK` or `TLOG_PUBLISH_ROOT`, make no further append, also none without entries, until a person has found out which tree is right. Keep the `evidence` of `TLOG_PUBLISH_FORK`, and keep it out of ordinary log files: it holds a checkpoint that was not published. `TLOG_PUBLISH_ROOT` has none, so keep the checkpoint that `publish` got.
+- If `clock` throws, `commitAppend` fails with `TLOG_COMMIT_CLOCK`. Before, it gave the error of the clock with added members. If it threw a frozen error, null or undefined, the caller did not see whether the entries were in the log.
+- If `clock` throws, `publishCheckpoint` fails with `TLOG_PUBLISH_CLOCK`. Before, the caller got the thrown value.
+- Some forks stay without an error, for example a smaller tree, or a larger one that has no quorum yet when the published checkpoint has one. The draft names them, and the results of witnesses that are a sign of a fork.
+
+An `AbortSignal` is now checked before it is used:
+
+- All functions with a `signal` refuse an object that only inherits from a signal or from `AbortSignal.prototype`, a Proxy of a signal, and a signal with an own accessor property. Before, such a value was used, failed at its first use, or ran code of the caller. A real signal whose prototype was replaced by one that inherits from `AbortSignal.prototype` was accepted and is refused now. `postSignSubtree`, `postAddCheckpoint` and `getMonitorCheckpoint` have the new errors `SUBTREE_SIGNAL`, `ADD_CHECKPOINT_SIGNAL` and `MONITOR_SIGNAL` for it.
+
+## Draft 01 snapshot: offline proofs move to a new log key
+
+- `renewTlogProof` is new. It moves a `tlog-proof` file to a later checkpoint of the same log. The new file stays valid when a verifier removes the old ML-DSA-44 or Ed25519 log key, if the new policy does not list the old key. With a policy that lists both log keys, the new file can still need the old one. Before, a caller had to build the new file from its parts, and a fork that did not change the entry itself was not seen.
+- Renew files while the old algorithm is still trusted. The witness lines of the old checkpoint are not carried over, so keep the old file if you need their times. Lines that the new checkpoint has stay in the new file.
+- The error `TLOG_PROOF_RENEWAL_FORK` has evidence for `verifyInconsistency`. Check it with a policy that lists the old and the new log key.
+- `renewTlogProof` may be given one buffer for all tiles.
+
 ## Draft 01 snapshot: a check of all files of a log
 
 - `checkLogFiles` is new. It finds missing and damaged files of a tiled log, and gives the right bytes of a hash tile if the root proves them. Call it after a restore, after `checkLogState`. Before, a log with a lost or damaged full file could sign and publish, and only readers of its entries found the fault.

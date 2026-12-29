@@ -1,3 +1,4 @@
+import { isAbortSignal } from './signal.mjs';
 import { verifySubtreeRequestForClient, verifySubtreeResponse } from './transport.mjs';
 
 const failure = (code, status) => Object.assign(new Error(code), { code, ...(status === undefined ? {} : { status }) });
@@ -42,6 +43,8 @@ export async function postSignSubtree(prefix, requestText, witness, { signal } =
   const admitted = { name, publicKey, at, maxFutureSkew };
   const { publicKey: capturedKey } = verifySubtreeRequestForClient(requestText, admitted);
   const stableWitness = { ...admitted, publicKey: capturedKey };
+  // `fetch` takes null as no signal.
+  if (signal !== undefined && signal !== null && !isAbortSignal(signal)) throw failure('SUBTREE_SIGNAL');
   const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'),
     redirect: 'manual', signal });
   if (response.status !== 200) {

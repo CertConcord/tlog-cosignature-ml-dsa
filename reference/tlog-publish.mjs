@@ -2,6 +2,7 @@
 // The store and the clock belong to the caller. Nothing is signed here.
 import { types as utilTypes } from 'node:util';
 import { computeSmallerRoot, isBrokenEmptyTree } from './checkpoint-follow.mjs';
+import { readClock } from './clock.mjs';
 import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { copyBytes, parseTilePath } from './tlog-tiles.mjs';
 import { maxCheckpointBytes, maxCheckpointSignatures, parseCheckpointEnvelope } from './transport.mjs';
@@ -21,7 +22,7 @@ function admitSettings(settings, store) {
       Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0 &&
       Number.isInteger(attempts) && attempts >= 1 && attempts <= maxPublishAttempts, 'TLOG_PUBLISH_SETTINGS');
     const now = () => {
-      const at = clock();
+      const at = readClock(clock);
       requireValue(Number.isSafeInteger(at) && at >= 0, 'TLOG_PUBLISH_CLOCK');
       return at;
     };
@@ -39,10 +40,28 @@ function readNote(text, policy, time) {
   return { ...checkpoint, text, quorumMet: true };
 }
 
-// Whether a verified note satisfies the policy now or will do so when time passes. The time
-// of a witness line can be reached between the read and the write.
-const everMet = (note, policy) => note.quorumMet ||
-  readNote(note.text, policy, { at: Number.MAX_SAFE_INTEGER, maxFutureSkew: 0 }).quorumMet;
+// The first limit, `at` plus `maxFutureSkew`, at which a verified note satisfies the policy, or null
+// if it never does. A quorum that is met now gives zero. Another one is met when the time of a
+// witness line is reached, which can be between the read and the write. The clock gives no time
+// after 2^53 - 1.
+function quorumFrom(note, policy, { at, maxFutureSkew }) {
+  if (note.quorumMet) return 0n;
+  const skew = BigInt(maxFutureSkew), limit = BigInt(at) + skew, last = BigInt(Number.MAX_SAFE_INTEGER) + skew;
+  const times = admittedPolicy(policy).witnesses.map(({ key }) => note.signatures.find(line => sameLine(line, key)))
+    .filter(Boolean).map(timeOf).filter(time => time > limit && time <= last);
+  return [...new Set(times)].sort((a, b) => a < b ? -1 : 1).find(time => readNote(note.text, policy, { at: Number(time - skew), maxFutureSkew }).quorumMet) ?? null;
+}
+
+// The first of these verified notes that satisfies the policy at the earliest time. If none ever
+// does, the first one.
+function earliest(notes, policy, time) {
+  let best = notes[0], from = null;
+  for (const item of notes) {
+    const start = quorumFrom(item, policy, time);
+    if (start !== null && (from === null || start < from)) [best, from] = [item, start];
+  }
+  return best;
+}
 
 // Joins two verified notes of one tree. The log signature of an Ed25519 key covers the
 // extension lines, so lines of the stored note other than witness lines are used only if
@@ -106,14 +125,17 @@ async function requireConsistent(stored, next, readTile) {
 // `store.read()` gives the checkpoint that clients read, or null. `store.replace(previous,
 // next)` writes `next` if the stored text is still `previous`, or if there is none and
 // `previous` is null. After a checkpoint that satisfies the policy is published, every
-// later one satisfies it and has no smaller size. This needs one store and one policy for
-// all writers and a clock that does not go back. A larger checkpoint is compared with the
+// later one satisfies it and has no smaller size. This needs one store, one policy and
+// one `maxFutureSkew` for all writers and a clock that does not go back. A larger checkpoint is compared with the
 // stored one only if the caller gives `readTile`.
 //
 // The result describes the note that is stored at the end: `checkpoint` is its text and
 // `quorumMet` its policy result. `published` is false if the stored note was kept because
 // the new one is smaller, or because it has no quorum and the stored one has, or will have
-// when the time of its lines is reached. A call can be repeated after any error.
+// when the time of its lines is reached. If the lines of two notes of one size do not fit into
+// one note, the stored one is also kept when it has its quorum before the joined one and not after
+// the new one, or when the joined one has no log line that counts and the new one has its quorum
+// no earlier. A call can be repeated after any error.
 export async function publishCheckpoint(note, policy, settings, store) {
   const admitted = admittedPolicy(policy);
   const { now, maxFutureSkew, attempts, readTile, read, replace } = admitSettings(settings, store);
@@ -134,9 +156,15 @@ export async function publishCheckpoint(note, policy, settings, store) {
       if (next.size < stored.size) return kept;
       if (next.size === stored.size) {
         requireValue(next.root.equals(stored.root), 'TLOG_PUBLISH_ROOT');
-        next = readNote(merge(stored, next, admitted, time), policy, time);
-      }
-      if (!next.quorumMet && everMet(stored, policy) && !(next.size === stored.size && everMet(next, policy))) return kept;
+        // The joined note can lose lines to the limits of a note, also the only log line that counts.
+        // One of the two others is used if it satisfies the policy at an earlier time.
+        let joined = null;
+        try { joined = readNote(merge(stored, next, admitted, time), policy, time); } catch (error) {
+          if (error.code !== 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED') throw error;
+        }
+        next = joined?.quorumMet ? joined : earliest([joined, stored, next].filter(Boolean), policy, time);
+        if (next === stored) return kept;
+      } else if (!next.quorumMet && quorumFrom(stored, policy, time) !== null) return kept; // It has a quorum now or later.
       if (next.text === previous) return { ...kept, published: true };
       if (readTile && next.size > stored.size && !(compared?.size === stored.size && compared.root.equals(stored.root))) {
         if (await requireConsistent(stored, next, readTile)) {
@@ -144,7 +172,7 @@ export async function publishCheckpoint(note, policy, settings, store) {
           const later = { at: now(), maxFutureSkew };
           next = readNote(note, policy, later);
           try { stored = readNote(previous, policy, later); } catch { throw failure('TLOG_PUBLISH_STORED'); }
-          if (!next.quorumMet && everMet(stored, policy)) return { ...kept, quorumMet: stored.quorumMet };
+          if (!next.quorumMet && quorumFrom(stored, policy, later) !== null) return { ...kept, quorumMet: stored.quorumMet };
         }
         compared = stored;
       }

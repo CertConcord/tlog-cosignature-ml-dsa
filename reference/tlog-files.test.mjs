@@ -218,9 +218,12 @@ test('no module of the log files gives its own bytes to an importer', async () =
   const modules = await Promise.all(['tlog-tiles', 'tlog-files'].map(name => import(`./${name}.mjs`)));
   for (const module of modules) for (const [name, value] of Object.entries(module)) assert.ok(['function', 'number'].includes(typeof value), name);
   // The hash of the empty tree is given as a copy.
-  const [{ subtreeProofFromTiles }] = modules, empty = { size: 0n, root: emptyRoot }, given = () => subtreeProofFromTiles(empty, 0n, 0n, new Map()).root;
+  const [{ isEmptyRoot, subtreeProofFromTiles }] = modules, empty = { size: 0n, root: emptyRoot }, given = () => subtreeProofFromTiles(empty, 0n, 0n, new Map()).root;
   given().fill(0);
   assert.deepEqual(given(), emptyRoot);
+  // The comparison does not hand the hash to its argument.
+  assert.throws(() => isEmptyRoot({ equals: () => assert.fail('the argument was called') }), TypeError);
+  assert.deepEqual([emptyRoot, Buffer.alloc(32)].map(isEmptyRoot), [true, false]);
   for (const root of [Buffer.alloc(32), Buffer.alloc(32, 1)]) {
     assert.throws(() => subtreeProofFromTiles({ size: 0n, root }, 0n, 0n, new Map()), { code: 'TLOG_TILES_ROOT' });
     await assert.rejects(checkLogFiles({ size: 0n, root }, { readFile: () => null, onFinding: () => {} }), { code: 'TLOG_FILES_TREE' });

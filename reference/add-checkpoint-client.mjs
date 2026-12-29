@@ -3,6 +3,7 @@ import { types as utilTypes } from 'node:util';
 import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, mlDsa87KeyID, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { mlDsa44C2spKeyID } from './c2sp-key-id.mjs';
 import { c2spNameBytes } from './name.mjs';
+import { isAbortSignal } from './signal.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
 const maxResponseBytes = 65536;
@@ -106,6 +107,8 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
     throw failure('ADD_CHECKPOINT_TIME');
   const { checkpoint } = parseAddCheckpointRequest(requestText);
   const key = admitResponseKey(name, publicKey);
+  // `fetch` takes null as no signal.
+  if (signal !== undefined && signal !== null && !isAbortSignal(signal)) throw failure('ADD_CHECKPOINT_SIGNAL');
   const response = await sendAddCheckpoint(target, requestText, signal);
   return response.status === 409 ? response : responseLine(response.body, checkpoint, key, { at, maxFutureSkew });
 }

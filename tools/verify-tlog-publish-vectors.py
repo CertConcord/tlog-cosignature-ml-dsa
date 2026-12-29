@@ -6,7 +6,7 @@ case and gives the answers, the writes and the note that clients read at the end
 and signatures are checked with tools/tlog_policy_verify.py. For each case and for random
 orders with faults, a published checkpoint that satisfies the policy must be followed only
 by ones that satisfy it and have no smaller size, and a call that reports a publication must
-have stored its note. Models with one rule changed must break this.
+have stored its note. Models with changed rules must break this.
 """
 
 import base64
@@ -125,6 +125,12 @@ def later(old, new, at, rules):
     return first if stamp_of(second) > at + skew and 'future line wins' not in rules else second
 
 
+def first_time(text, lines, at):
+    """The first time of the clock, from `at`, at which a note satisfies the policy."""
+    reached = {stamp_of(line) - skew for line in check(text, lines, at)[4]}
+    return next((time for time in [at, *sorted(time for time in reached if at < time < 1 << 53)] if check(text, lines, time)[5]), float('inf'))
+
+
 def join(stored, new, lines, at, rules):
     logs, witnesses, _, _ = policy_of(lines)
     old, own = ({split(line)[0]: line for line in note[4]} for note in (stored, new))
@@ -177,11 +183,22 @@ def publish(text, lines, clock, attempts=4, rules=()):
                 if new[3] != stored[3]:
                     raise Refused('TLOG_PUBLISH_ROOT')
                 if 'lines are not joined' not in rules:
-                    written = join(stored, new, lines, at, rules)
+                    joined = written = join(stored, new, lines, at, rules)
+                    # Lines can be left out. The first note with the smallest time is used.
+                    notes = [written] if 'the joined note is always used' in rules else [written, previous, text]
+                    if 'the new note is not used' in rules:
+                        notes.pop()
+                    # A joined note can also lose the only log line that counts.
+                    if check(written, lines, at) == 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED' and len(notes) > 1:
+                        notes = notes[1:]
+                    else:
+                        usable(written, at)
+                    written = min(notes, key=lambda note: first_time(note, lines, at))
+                    keep = written == previous != joined
                     new = usable(written, at)
             elif not keep and not new[5] and 'larger size needs no quorum' not in rules:
-                # The lines of the stored note count whatever their time.
-                keep = stored[5] if 'only the present time counts' in rules else check(previous, lines, 1 << 63)[5]
+                # The lines of the stored note count if the clock can reach their time.
+                keep = stored[5] if 'only the present time counts' in rules else first_time(previous, lines, at) < float('inf')
             if keep:
                 return {'checkpoint': previous, 'published': False, 'quorumMet': stored[5]}
             if written == previous:
@@ -258,8 +275,8 @@ def expected_of(answer):
     return answer.get('code') or ('PUBLISHED' if answer['published'] else 'KEPT') + ('_MET' if answer['quorumMet'] else '_UNMET')
 
 
-for item in vector['cases']:
-    run = Run(note_of(item['stored']), item.get('at', vector['at']), tuple(item['policy']))
+def replay(item, rules=()):
+    run = Run(note_of(item['stored']), item.get('at', vector['at']), tuple(item['policy']), rules)
     for name, call in item['calls'].items():
         run.start(name, note_of(call['note']), call.get('attempts', 4))
     for step in item['steps']:
@@ -272,13 +289,14 @@ for item in vector['cases']:
         else:
             assert run.pending[name][0] == kind, (item['id'], step)
             run.act(name, *fault)
+    return run
+
+
+def outcome_of(run):
     answers = {name: answer and {**answer, **({'checkpoint': digest(answer['checkpoint'])} if 'checkpoint' in answer else {})} for name, answer in run.answers.items()}
-    assert answers == item['answers'], (item['id'], answers)
-    assert '_AND_'.join(map(expected_of, run.answers.values())) == item['expected'], item['id']
-    assert run.writes == item['writes'], item['id']
     final = None if run.stored is None else {'sha256': digest(run.stored), 'lines': names_of(run.stored)}
-    assert final == item['final'] and not run.broken, item['id']
-assert len({item['id'] for item in vector['cases']}) == 72
+    return {'expected': '_AND_'.join(map(expected_of, run.answers.values())), 'answers': answers, 'writes': run.writes, 'final': final}
+
 
 POLICY = ('log <log>', 'witness w1 <w1>', 'witness w2 <w2>', 'group q all w1 w2', 'quorum q')
 sizes = {'two': 2, 'three': 3, 'four': 4}
@@ -306,14 +324,22 @@ def random_order(seed, rules=()):
     return run.broken, met
 
 
-results = [random_order(seed) for seed in range(5000)]
-assert not any(broken for broken, _ in results)
-assert 1000 < sum(met for _, met in results) < 5000
-CONTROLS = {'lines are not joined': 'quorum', 'larger size needs no quorum': 'quorum', 'smaller size is written': 'size',
-            'future line wins': 'quorum', 'only the present time counts': 'quorum', 'store does not compare': 'quorum', 'false is success': 'answer'}
-found = {}
-for rule, fault in CONTROLS.items():
-    found[rule] = sum(fault in random_order(seed, (rule,))[0] for seed in range(1000))
-    assert found[rule], rule
-print(f"tlog-publish vectors verified: {len(vector['cases'])} cases; 5000 random orders keep the rule, {sum(met for _, met in results)} end with a quorum; "
-      + '; '.join(f'{rule}: {count}' for rule, count in found.items()))
+if __name__ == '__main__':
+    for item in vector['cases']:
+        result = replay(item)
+        assert outcome_of(result) == {name: item[name] for name in ('expected', 'answers', 'writes', 'final')} and not result.broken, (item['id'], outcome_of(result))
+    assert len({item['id'] for item in vector['cases']}) == 72
+
+    # The comparison of the three notes hides this rule from the property, but not from the cases.
+    assert sum(outcome_of(replay(item, ('future line wins',)))['final'] != item['final'] for item in vector['cases']) == 2
+    results = [random_order(seed) for seed in range(5000)]
+    assert not any(broken for broken, _ in results)
+    assert 1000 < sum(met for _, met in results) < 5000
+    CONTROLS = {'lines are not joined': 'quorum', 'larger size needs no quorum': 'quorum', 'smaller size is written': 'size',
+                'future line wins and the joined note is always used': 'quorum', 'only the present time counts': 'quorum', 'store does not compare': 'quorum', 'false is success': 'answer'}
+    found = {}
+    for rule, fault in CONTROLS.items():
+        found[rule] = sum(fault in random_order(seed, rule.split(' and '))[0] for seed in range(1000))
+        assert found[rule], rule
+    print(f"tlog-publish vectors verified: {len(vector['cases'])} cases; 5000 random orders keep the rule, {sum(met for _, met in results)} end with a quorum; "
+          + '; '.join(f'{rule}: {count}' for rule, count in found.items()))

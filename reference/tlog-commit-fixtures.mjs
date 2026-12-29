@@ -63,7 +63,7 @@ export async function runCase(vector, item, signer) {
   let time = vector.at;
   const old = item.initial === null ? null : treeOf(oldEntries(vector, item));
   let state = old && { size: old.size, root: old.root, files: [] }, published = null;
-  const kept = {}, late = {}, started = {}, errors = {}, stateOf = value => value && { size: String(value.size), rootHex: value.root.toString('hex') };
+  const kept = {}, late = {}, started = {}, errors = {}, causes = {}, stateOf = value => value && { size: String(value.size), rootHex: value.root.toString('hex') };
   const files = new Map(old?.files.map(({ path, bytes }) => [path, bytes])), events = [], pending = {}, answers = {}, notes = [];
   for (const path of item.damagedFiles ?? []) files.set(path, flip(files.get(path)));
   const storeOf = id => {
@@ -146,7 +146,8 @@ export async function runCase(vector, item, signer) {
       const { code, entries, size, path, index, previous: tried, ...rest } = error;
       if ('previous' in error !== (entries === 'UNKNOWN') || JSON.stringify(stateOf(tried)) !== JSON.stringify(entries === 'UNKNOWN' ? started[id] : undefined)) throw new Error('wrong previous state');
       errors[id] = error;
-      if (error.message !== code || Object.keys(rest).length || 'cause' in error) throw new Error('error with other content');
+      if (error.message !== code || Object.keys(rest).some(name => name !== 'cause') || JSON.stringify(Object.keys(causes[id] ?? {})) !== JSON.stringify(Object.keys(rest)) || rest.cause !== causes[id]?.cause)
+        throw new Error('error with other content');
       return { code, entries, ...(size !== undefined && { size: String(size) }), ...(path && { path }), ...(index !== undefined && { index: String(index) }),
         ...(vector.answersHavePrevious && 'previous' in error && { previous: stateOf(tried) }) };
     }).then(answer => { answers[id] = answer; }, error => { answers[id] = { broken: error }; });
@@ -156,7 +157,11 @@ export async function runCase(vector, item, signer) {
   const act = async (id, fault) => {
     const call = pending[id];
     delete pending[id];
-    try { call.resolve(call.effect(fault)); } catch (error) { call.reject(error); }
+    try { call.resolve(call.effect(fault)); } catch (error) {
+      // Only what `publish` throws is in the error of the call.
+      if (call.kind === 'publish') causes[id] = { cause: error };
+      call.reject(error);
+    }
     await settle();
   };
   for (const step of item.steps) {

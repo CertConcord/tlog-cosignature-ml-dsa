@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { cosignatureLine, prepareAddCheckpointBytes, processAddCheckpointBytes } from './add-checkpoint.mjs';
+import { readClock } from './clock.mjs';
 import { copyBytes } from './tlog-tiles.mjs';
 
 export const maxCommitAttempts = 16;
@@ -36,15 +37,14 @@ export async function readRecord(read, origin) {
 //
 // `exchange` runs a request against one state. Its result has a `record` if a write must
 // come before the answer. The result is returned after that write, or without one.
-async function commitState(requestBytes, settings, store, exchange) {
+// `read` and `replace` are the functions of the store, from methodsOf.
+async function commitState(requestBytes, settings, { read, replace }, exchange) {
   const { name, publicKey, logKeys, sign, previousKey, clock, attempts = 4 } = settings ?? {};
-  requireValue(typeof clock === 'function' && Number.isInteger(attempts) && attempts >= 1 && attempts <= maxCommitAttempts &&
-    typeof store?.read === 'function' && typeof store.replace === 'function', 'ADD_CHECKPOINT_POLICY');
-  const read = store.read.bind(store), replace = store.replace.bind(store);
+  requireValue(typeof clock === 'function' && Number.isInteger(attempts) && attempts >= 1 && attempts <= maxCommitAttempts, 'ADD_CHECKPOINT_POLICY');
   // The caller can change its buffer while the store works.
   const bytes = utilTypes.isProxy(requestBytes) ? null : copyBytes(requestBytes, requestBytes?.byteLength);
   requireValue(bytes !== null, 'ADD_CHECKPOINT_REQUEST_BYTES');
-  const run = latest => exchange(bytes, { name, publicKey, at: clock(), logKeys, latest, sign, previousKey });
+  const run = latest => exchange(bytes, { name, publicKey, at: readClock(clock), logKeys, latest, sign, previousKey });
 
   // This pass ends where the state is needed, so a request without a valid log signature
   // never reaches the store.
@@ -66,11 +66,20 @@ async function commitState(requestBytes, settings, store, exchange) {
   throw failure('ADD_CHECKPOINT_BUSY');
 }
 
+// Reads each method of the store once and binds it.
+function methodsOf(store, names) {
+  return Object.fromEntries(names.map(name => {
+    const method = store?.[name];
+    requireValue(typeof method === 'function', 'ADD_CHECKPOINT_POLICY');
+    return [name, method.bind(store)];
+  }));
+}
+
 // The store gets its own copy of the root.
 const stateOf = ({ origin, size, root, timestamp }) => ({ origin, size, root: Buffer.from(root), timestamp });
 
 export async function commitAddCheckpoint(requestBytes, settings, store) {
-  const { answer } = await commitState(requestBytes, settings, store, (bytes, options) => {
+  const { answer } = await commitState(requestBytes, settings, methodsOf(store, ['read', 'replace']), (bytes, options) => {
     const { record, ...answer } = processAddCheckpointBytes(bytes, options);
     return { answer, record: record && { ...stateOf(record), monitorNote: record.monitorNote } };
   });
@@ -85,9 +94,8 @@ export async function commitAddCheckpoint(requestBytes, settings, store) {
 // writes it unless the log has a note of a larger size or a later time. A 200 has
 // `noteStored`, true if publish gave true.
 export async function commitThenSign(requestBytes, settings, store) {
-  requireValue(typeof store?.publish === 'function' && typeof store.read === 'function', 'ADD_CHECKPOINT_POLICY');
-  const publish = store.publish.bind(store), read = store.read.bind(store);
-  const { answer, candidate } = await commitState(requestBytes, settings, store, (bytes, options) => {
+  const methods = methodsOf(store, ['read', 'replace', 'publish']), { read, publish } = methods;
+  const { answer, candidate } = await commitState(requestBytes, settings, methods, (bytes, options) => {
     const prepared = prepareAddCheckpointBytes(bytes, options);
     return prepared.answer ? prepared : { ...prepared, record: stateOf(prepared.candidate.record) };
   });

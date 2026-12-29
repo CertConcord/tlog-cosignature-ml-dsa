@@ -97,6 +97,10 @@ test('wrong settings, stores and policies reach no store', async () => {
   for (const settings of [undefined, null, {}, { clock: vector.at }]) await refused('TLOG_PUBLISH_SETTINGS', policy, settings, store);
   for (const target of [undefined, null, {}, { ...store, read: undefined }, { ...store, replace: undefined }]) await refused('TLOG_PUBLISH_SETTINGS', policy, { clock }, target);
   for (const time of [-1, 1.5, '1', undefined]) await refused('TLOG_PUBLISH_CLOCK', policy, { clock: () => time }, store);
+  // What the clock throws is not given to the caller, so it cannot look like a fork.
+  for (const value of [Object.assign(new Error('clock'), { code: 'TLOG_PUBLISH_ROOT' }), Object.freeze(new Error('clock')), 'text', null, undefined])
+    await assert.rejects(publishCheckpoint(next, policy, { clock: () => { throw value; } }, store),
+      error => error.code === 'TLOG_PUBLISH_CLOCK' && error !== value && !('cause' in error));
   for (const given of [undefined, null, {}, { ...policy }]) await refused('TLOG_POLICY', given, { clock }, store);
   for (const value of [undefined, null, Buffer.from(next), 3]) await assert.rejects(publishCheckpoint(value, policy, { clock }, store), { code: 'CHECKPOINT_ENCODING' });
   assert.deepEqual(store.calls, []);

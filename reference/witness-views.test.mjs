@@ -60,8 +60,8 @@ test('the URL of a witness in the policy is not used', async () => {
 });
 
 test('a clock that fails is an error and not a result', async () => {
-  for (const clock of [() => -1, () => undefined, () => { throw Object.assign(new Error('clock'), { code: 'CLOCK' }); }])
-    await serveNote(received, prefixes => assert.rejects(compareWitnessViews(storedNote, policy, { ...settings(), prefixes, clock, signal: new AbortController().signal }), { code: 'WITNESS_VIEWS_CLOCK' }));
+  for (const compareSignal of [undefined, AbortSignal.abort()]) for (const clock of [() => -1, () => undefined, () => { throw Object.assign(new Error('clock'), { code: 'CLOCK' }); }])
+    await serveNote(received, prefixes => assert.rejects(compareWitnessViews(storedNote, policy, { ...settings(), prefixes, clock, compareSignal, readTile: () => null, signal: new AbortController().signal }), { code: 'WITNESS_VIEWS_CLOCK' }));
 });
 
 test('the tile reader learns which checkpoint the tile is for', async () => {

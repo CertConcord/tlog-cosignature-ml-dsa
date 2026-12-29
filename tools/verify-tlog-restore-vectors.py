@@ -156,21 +156,34 @@ def check_state(state, pending, notes, read, kind, rules=()):
             conflicts.append((i, place, None))
         elif tree != other:
             conflicts.append((i, j, None))
-    known = {}
+    known, faults = {}, []
 
     def read_once(path):
         if path not in known:
-            known[path] = pending[path] if state == largest and path in pending else read(path)
+            try:
+                known[path] = pending[path] if state == largest and path in pending else read(path)
+            except Refused as error:
+                known[path] = error
+        if isinstance(known[path], Refused):
+            raise known[path]
         return known[path]
 
     if not conflicts and 'other sizes are not compared' not in rules:
         for i, tree in everything:
             if 0 < len(tree) < len(largest):
-                check_files(follow.tiles_for(len(largest), len(tree)), largest, read_once, kind)
+                try:
+                    check_files(follow.tiles_for(len(largest), len(tree)), largest, read_once, kind)
+                except Refused as error:
+                    faults.append(error)
+                    if 'a fault ends the comparison' in rules:
+                        break
+                    continue
                 if largest[:len(tree)] != tree:
                     conflicts.append((i, place, len(tree)))
-    if conflicts:
+    if conflicts and not ('a fault comes before a conflict' in rules and faults):
         return 'INCONSISTENT', place, conflicts, None
+    if faults:
+        raise faults[-1 if 'the last fault is given' in rules else 0]
     if size(state) == size(largest) or 'an older state is accepted' in rules:
         return 'CURRENT', place, [], None
     width = len(largest) % 256
@@ -224,10 +237,10 @@ def signed_tree(place, text, logs):
 
 
 def change(octets, name, path):
-    if octets is None or name is None:
-        return octets
     if name == 'throw':
         raise Refused('TLOG_RESTORE_READ', path=path)
+    if octets is None or name is None:
+        return octets
     if name == 'flip':
         return octets[:-1] + bytes([octets[-1] ^ 1])
     if name == 'cut':
@@ -235,7 +248,7 @@ def change(octets, name, path):
     assert name == 'missing'
 
 
-def derive(case):
+def derive(case, rules=()):
     lines = ''.join(re.sub(r'<([a-z0-9-]+)>', lambda match: vkeys[match[1]], line) + '\n' for line in case['policy'])
     logs, stored, disk, reads, notes = shared.parse_policy(lines.encode())[0], case['state'], {}, [], [note_of(note) for note in case['notes']]
     for name in case['written']:
@@ -279,7 +292,7 @@ def derive(case):
         # A tree of the policy corpus has one entry that is not known; its root stands for it.
         known = [None if size == 0 and node != follow.EMPTY else by_root.get(node, (node,)) for size, node in given]
         assert all(tree is None or len(tree) == size for tree, (size, _) in zip(known, given))
-        result, place, conflicts, following = check_state(known[-1], pending, known[:-1], read, Bytes())
+        result, place, conflicts, following = check_state(known[-1], pending, known[:-1], read, Bytes(), rules)
         size, node = given[-1 if place is None else place]
         found = []
         for i, other, computed in conflicts:
@@ -378,13 +391,14 @@ def random_order(seed, rules=()):
     return None, seen
 
 
-results = [random_order(seed) for seed in range(5000)]
-assert not any(broken for broken, _ in results)
-assert set().union(*(seen for _, seen in results)) == {'CURRENT', 'BEHIND', 'INCONSISTENT', 'NO_RESULT'}
-found = {}
-for rule in ('the state is not checked', 'the largest checkpoint is not given', 'an older state is accepted',
-             'the smallest checkpoint is used', 'other sizes are not compared'):
-    found[rule] = sum(random_order(seed, (rule,))[0] is not None for seed in range(1000))
-    assert found[rule], rule
-print(f"tlog-restore vectors verified: {len(cases)} cases; 5000 random orders keep every signed tree; broken orders of 1000: "
-      + '; '.join(f'{rule}: {count}' for rule, count in found.items()))
+if __name__ == '__main__':
+    results = [random_order(seed) for seed in range(5000)]
+    assert not any(broken for broken, _ in results)
+    assert set().union(*(seen for _, seen in results)) == {'CURRENT', 'BEHIND', 'INCONSISTENT', 'NO_RESULT'}
+    found = {}
+    for rule in ('the state is not checked', 'the largest checkpoint is not given', 'an older state is accepted',
+                 'the smallest checkpoint is used', 'other sizes are not compared'):
+        found[rule] = sum(random_order(seed, (rule,))[0] is not None for seed in range(1000))
+        assert found[rule], rule
+    print(f"tlog-restore vectors verified: {len(cases)} cases; 5000 random orders keep every signed tree; broken orders of 1000: "
+          + '; '.join(f'{rule}: {count}' for rule, count in found.items()))

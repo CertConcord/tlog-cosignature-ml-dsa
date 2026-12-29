@@ -97,14 +97,23 @@ def check_witness(record, notes, compare, rules=()):
             conflicts.append((item[0], place, None))
         elif item[1] != other[1]:
             conflicts.append((item[0], other[0], None))
+    faults = []
     if not conflicts:
         for i, tree, _ in everything:
             if 0 < len(tree) < top and 'other sizes are not compared' not in rules:
-                compare(largest, tree)
+                try:
+                    compare(largest, tree)
+                except Refused as error:
+                    faults.append(error)
+                    if 'a fault ends the comparison' in rules:
+                        break
+                    continue
                 if largest[:len(tree)] != tree:
                     conflicts.append((i, place, len(tree)))
-    if conflicts:
+    if conflicts and not ('a fault comes before a conflict' in rules and faults):
         return 'INCONSISTENT', place, conflicts, None
+    if faults:
+        raise faults[-1 if 'the last fault is given' in rules else 0]
     latest = max(time for _, _, time in everything)
     if 'the time is not raised' in rules and record is not None:
         latest = record[1]
@@ -172,16 +181,15 @@ def monitor_note(checkpoint, lines, own, logs):
     kept = valid_lines(checkpoint, lines, [key for key in logs if key[2] == 'ed25519' or not extended])
     if not kept:
         return None
-    text = checkpoint['body'] + '\n' + ''.join(kept + own)
+    every = list(dict.fromkeys(kept + own))
+    text = checkpoint['body'] + '\n' + ''.join(every)
     names = {line: name for name, line in texts.items()}
-    return {'sha256': sha(text.encode()).hex(), 'lines': [names[line] for line in kept + own]}
+    return {'sha256': sha(text.encode()).hex(), 'lines': [names[line] for line in every]}
 
 
-def change(octets, name, path):
+def change(octets, name):
     if octets is None or name is None:
         return octets
-    if name == 'throw':
-        raise Refused('WITNESS_RESTORE_READ', path=path)
     if name == 'flip':
         return octets[:-1] + bytes([octets[-1] ^ 1])
     if name == 'cut':
@@ -189,7 +197,7 @@ def change(octets, name, path):
     assert name == 'missing'
 
 
-def derive(case):
+def derive(case, rules=()):
     disk, known_tiles, reads, stored = {}, {}, [], case['record']
     for name in case['written']:
         disk.update(disk_of[name])
@@ -197,7 +205,9 @@ def derive(case):
     def read(path):
         if path not in known_tiles:
             reads.append(path)
-            known_tiles[path] = change(disk.get(path), case.get('changes', {}).get(path), path)
+            known_tiles[path] = Refused('WITNESS_RESTORE_READ', path=path) if case.get('changes', {}).get(path) == 'throw' else change(disk.get(path), case.get('changes', {}).get(path))
+        if isinstance(known_tiles[path], Refused):
+            raise known_tiles[path]
         return known_tiles[path]
 
     try:
@@ -219,7 +229,7 @@ def derive(case):
         known = [(None if size == 0 and node != follow.EMPTY else by_root.get(node, (node,)), time) for size, node, time in given]
         assert all(tree is None or len(tree) == size for (tree, _), (size, _, _) in zip(known, given))
         result, place, conflicts, following = check_witness(known[-1] if stored is not None else None, known[:len(signed)],
-                                                            lambda largest, tree: compare_tiles(largest, tree, read))
+                                                            lambda largest, tree: compare_tiles(largest, tree, read), rules)
         size, node, _ = given[-1 if place is None else place]
         found = []
         for i, other, computed in conflicts:
@@ -307,16 +317,17 @@ def random_order(seed, rules=()):
     return None, seen
 
 
-results = [random_order(seed) for seed in range(5000)]
-assert not any(broken for broken, _ in results)
-assert set().union(*(seen for _, seen in results)) == {'CURRENT', 'BEHIND', 'INCONSISTENT'}
-found = {}
-for rule in ('the record is not checked', 'the largest checkpoint is not given', 'the latest checkpoint is not given',
-             'the smallest checkpoint is used', 'other sizes are not compared', 'the time is not raised'):
-    broken = [random_order(seed, (rule,))[0] for seed in range(5000)]
-    found[rule] = sum(item is not None for item in broken)
-    assert found[rule], rule
-    if rule == 'the record is not checked':
-        assert set(broken) == {None, 'two trees', 'size', 'time'}
-print(f"witness-restore vectors verified: {len(vector['cases'])} cases; 5000 random orders keep the property; broken orders of 5000: "
-      + '; '.join(f'{rule}: {count}' for rule, count in found.items()))
+if __name__ == '__main__':
+    results = [random_order(seed) for seed in range(5000)]
+    assert not any(broken for broken, _ in results)
+    assert set().union(*(seen for _, seen in results)) == {'CURRENT', 'BEHIND', 'INCONSISTENT'}
+    found = {}
+    for rule in ('the record is not checked', 'the largest checkpoint is not given', 'the latest checkpoint is not given',
+                 'the smallest checkpoint is used', 'other sizes are not compared', 'the time is not raised'):
+        broken = [random_order(seed, (rule,))[0] for seed in range(5000)]
+        found[rule] = sum(item is not None for item in broken)
+        assert found[rule], rule
+        if rule == 'the record is not checked':
+            assert set(broken) == {None, 'two trees', 'size', 'time'}
+    print(f"witness-restore vectors verified: {len(vector['cases'])} cases; 5000 random orders keep the property; broken orders of 5000: "
+          + '; '.join(f'{rule}: {count}' for rule, count in found.items()))

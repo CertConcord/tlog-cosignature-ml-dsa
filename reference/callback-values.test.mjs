@@ -18,10 +18,12 @@ import { processSignSubtreeBytes } from './http.mjs';
 import { collectSubtreeSignatures } from './subtree-collect.mjs';
 import { commitAppend } from './tlog-commit.mjs';
 import { parseTlogPolicy } from './tlog-policy.mjs';
+import { formatTlogProof, parseTlogProof, tlogLeafHash } from './tlog-proof.mjs';
+import { renewTlogProof } from './tlog-proof-renewal.mjs';
 import { publishCheckpoint } from './tlog-publish.mjs';
 import { checkLogFiles } from './tlog-files.mjs';
 import { checkLogState } from './tlog-restore.mjs';
-import { appendEntries, consistencyProofFromTiles, parseEntriesPath, requiredAppendFiles, requiredTiles, subtreeProofFromTiles } from './tlog-tiles.mjs';
+import { appendEntries, consistencyProofFromTiles, inclusionProofFromTiles, parseEntriesPath, requiredAppendFiles, requiredTiles, subtreeProofFromTiles } from './tlog-tiles.mjs';
 import { encodeSubtreeRequest } from './transport.mjs';
 import { collectWitnessLines } from './witness-collect.mjs';
 import { checkWitnessState } from './witness-restore.mjs';
@@ -119,6 +121,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 after(() => { server.closeAllConnections(); server.close(); });
 const address = `http://127.0.0.1:${server.address().port}`;
 const policy = parseTlogPolicy(Buffer.from(`log ${mlDsa87C2spVerifierKey(origin, key.log.publicKey)}\nwitness w1 ${mlDsa87WitnessVerifierKey(wname, key.w.publicKey)} ${address}\nquorum w1\n`));
+const logOnly = parseTlogPolicy(Buffer.from(`log ${mlDsa87C2spVerifierKey(origin, key.log.publicKey)}\nquorum none\n`));
 const signal = () => new AbortController().signal;
 
 // ---- a stored log state of 258 entries whose files are not yet at their public paths
@@ -173,6 +176,9 @@ const scenarios = {
     readTile: callback('readTile', path => { const bytes = Buffer.from(hashTile(300)(path)); if (path === 'tile/0/000') bytes[0] ^= 1; return bytes; }) }),
   collectWitnessLines: () => collectWitnessLines(note(300), policy, { clock: () => at, signal: signal(), readTile: callback('readTile', hashTile(300)) }),
   collectSubtreeSignatures: () => collectSubtreeSignatures(note(300, witLine(300)), policy, { start: 0n, end: 256n, clock: () => at, signal: signal(), readTile: callback('readTile', hashTile(300)) }),
+  renewTlogProof: () => renewTlogProof(proofOf(6, note(6), 3n), tlogLeafHash(Buffer.from(`${prefix}3`)), logOnly, { checkpoint: note(300, witLine(300)), policy, at, readTile: callback('readTile', hashTile(300)) }),
+  'renewTlogProof fork': () => renewTlogProof(proofOf(1, forkNote(1, tlogLeafHash(Buffer.from('other'))), 0n), tlogLeafHash(Buffer.from('other')), logOnly, { checkpoint: note(300, witLine(300)), policy, at, readTile: callback('readTile', hashTile(300)) })
+    .catch(error => { if (!error.evidence) throw error; return error.evidence; }),
   publishCheckpoint: () => { let text = note(6, witLine(6)); return publishCheckpoint(note(300, witLine(300)), policy, { clock: () => at, readTile: callback('readTile', hashTile(300)) },
     { read: callback('read', () => text), replace: callback('replace', (_, next) => { text = next; return true; }) }); },
 };
@@ -180,9 +186,13 @@ function bundle(path) {
   const { index, width } = parseEntriesPath(path);
   return Buffer.concat(Array.from({ length: width }, (_, i) => { const bytes = Buffer.from(`${prefix}${Number(index) * 256 + i}`), size = Buffer.alloc(2); size.writeUInt16BE(bytes.length); return Buffer.concat([size, bytes]); }));
 }
-function forkNote() {
-  const root = Buffer.alloc(32, 7), input = subtreeInput({ name: origin, origin, start: 0n, end: 6n, root, timestamp: BigInt(at) });
-  return `${origin}\n6\n${root.toString('base64')}\n\n\u2014 ${origin} ${Buffer.concat([mlDsa87C2spKeyID(origin, key.log.publicKey), stamp(), signOf('log', input)]).toString('base64')}\n`;
+function proofOf(size, checkpoint, index) {
+  const { proof: path } = inclusionProofFromTiles(tree(size), index, new Map(requiredTiles(BigInt(size), index, index + 1n).map(({ path }) => [path, tree(size).read(path)])));
+  return parseTlogProof(formatTlogProof({ index, proof: path, checkpoint }));
+}
+function forkNote(size = 6, root = Buffer.alloc(32, 7)) {
+  const input = subtreeInput({ name: origin, origin, start: 0n, end: BigInt(size), root, timestamp: BigInt(at) });
+  return `${origin}\n${size}\n${root.toString('base64')}\n\n\u2014 ${origin} ${Buffer.concat([mlDsa87C2spKeyID(origin, key.log.publicKey), stamp(), signOf('log', input)]).toString('base64')}\n`;
 }
 
 async function run(next) {
@@ -202,9 +212,9 @@ async function run(next) {
 }
 
 // The files of one check are used when all of them are there, so a file can be asked for while an
-// earlier one is still needed. Only publishCheckpoint and checkLogFiles copy each file before they
-// ask for the next.
-const fileSites = ['readTile', 'readFile'], keepsFiles = (scenario, site) => fileSites.includes(site) && !['publishCheckpoint', 'checkLogFiles'].includes(scenario);
+// earlier one is still needed. The functions listed here copy each file before they ask for the next.
+const fileSites = ['readTile', 'readFile'], copying = ['publishCheckpoint', 'checkLogFiles', 'renewTlogProof', 'renewTlogProof fork'];
+const keepsFiles = (scenario, site) => fileSites.includes(site) && !copying.includes(scenario);
 
 // The callbacks that each scenario reaches, so that none passes because it ends early.
 const reached = {
@@ -224,6 +234,8 @@ const reached = {
   'compareWitnessViews wrong tile': ['readTile'],
   collectWitnessLines: ['readTile'],
   collectSubtreeSignatures: ['readTile'],
+  renewTlogProof: ['readTile'],
+  'renewTlogProof fork': ['readTile'],
   publishCheckpoint: ['read', 'readTile', 'replace'],
 };
 test('each scenario has its list of callbacks', () => assert.deepEqual(Object.keys(reached), Object.keys(scenarios)));
@@ -234,7 +246,7 @@ for (const scenario of Object.keys(scenarios)) test(`${scenario}: values changed
   assert.deepEqual(Object.keys(plain.calls).sort(), reached[scenario]);
   if (scenario.endsWith('wrong tile')) assert.deepEqual(plain.outcome.value.unverified, [{ source: Buffer.from('w1').toString('hex'), size: '300n', code: 'TLOG_TILES_ROOT', path: 'tile/0/000' }]);
   const like = ({ outcome, writes }, other) => isDeepStrictEqual([outcome, writes], [other.outcome, other.writes]);
-  // One buffer for all files: publishCheckpoint and checkLogFiles work, and the others refuse these tiles.
+  // One buffer for all files: the functions that copy each file work, and the others refuse these tiles.
   for (const site of fileSites.filter(name => sites[name])) {
     const { outcome, writes } = await run({ scenario, site, direction: 'shared' });
     if (!keepsFiles(scenario, site)) assert.deepEqual([outcome, writes], [plain.outcome, plain.writes]);
