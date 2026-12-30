@@ -4,7 +4,7 @@
 import { createHash, verify } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
 import { isSmallOrder, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
-import { admittedPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { admittedPolicy, countedKinds, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { consistencyProofFromTiles, copyBytes, requiredTiles } from './tlog-tiles.mjs';
 import { parseMonitorCheckpointEnvelope, validSubtreeProof } from './transport.mjs';
 
@@ -19,7 +19,7 @@ const requireValue = (condition, code, extra) => { if (!condition) throw failure
 // comparison. The last two are the limits of the policy check, which are lower than those
 // of a monitor checkpoint; a malformed note fails in readSigned.
 const noteFailures = new Set(['TLOG_POLICY_LOG_SIGNATURE', 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED',
-  'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_QUORUM_NOT_MET',
+  'TLOG_POLICY_WITNESS_SIGNATURE', 'TLOG_POLICY_EMPTY_ROOT', 'TLOG_POLICY_QUORUM_NOT_MET',
   'CHECKPOINT_SIGNATURE_LIMIT', 'CHECKPOINT_ENCODING']);
 // The exports other than compareCheckpoints and verifyInconsistency are for tlog-publish.mjs,
 // tlog-proof-renewal.mjs, tlog-restore.mjs, witness-faults.mjs, witness-restore.mjs and
@@ -84,8 +84,8 @@ export async function compareCheckpoints(storedNote, receivedNote, policy, { at,
   const storedPolicy = policyResult(storedNote, policy, { at, maxFutureSkew });
   const receivedPolicy = policyResult(receivedNote, policy, { at, maxFutureSkew, maxAge });
   const { stored, received } = readPair(storedNote, receivedNote, admitted);
-  const verdict = (result, evidence = null) => ({ result, stored: { ...stored, policy: storedPolicy },
-    received: { ...received, policy: receivedPolicy }, evidence });
+  const verdict = (result, evidence = null) => ({ result, stored: { ...stored, policy: storedPolicy, ...countedKinds(admitted) },
+    received: { ...received, policy: receivedPolicy, ...countedKinds(admitted) }, evidence });
   const inconsistent = (computedRoot, proof) => verdict('INCONSISTENT', { storedNote, receivedNote, computedRoot, proof });
 
   if (needsNoProof(stored, received)) return inconsistent(null, []);
@@ -103,17 +103,24 @@ export async function compareCheckpoints(storedNote, receivedNote, policy, { at,
 export function readEvidence(evidence) {
   requireValue(evidence !== null && typeof evidence === 'object' && !utilTypes.isProxy(evidence), 'CHECKPOINT_FOLLOW_EVIDENCE');
   const { storedNote, receivedNote, computedRoot, proof } = evidence;
-  requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof) && proof.length <= maxProofHashes, 'CHECKPOINT_FOLLOW_EVIDENCE');
-  return { storedNote, receivedNote, computedRoot, proof };
+  requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof), 'CHECKPOINT_FOLLOW_EVIDENCE');
+  const proofLength = proof.length;
+  requireValue(proofLength <= maxProofHashes, 'CHECKPOINT_FOLLOW_EVIDENCE');
+  return { storedNote, receivedNote, computedRoot, proof, proofLength };
 }
 
 // A proof that fails shows nothing, because anyone can make one. The evidence is a proof
 // that holds for a root the smaller checkpoint does not have.
-export function requireInconsistency(stored, received, computedRoot, proof) {
-  if (needsNoProof(stored, received)) requireValue(computedRoot === null && proof.length === 0, 'CHECKPOINT_FOLLOW_EVIDENCE');
+export function requireInconsistency(stored, received, { computedRoot, proof, proofLength }) {
+  if (needsNoProof(stored, received)) requireValue(computedRoot === null && proofLength === 0, 'CHECKPOINT_FOLLOW_EVIDENCE');
   else {
     const [smaller, larger] = stored.size < received.size ? [stored, received] : [received, stored];
-    const root = copyBytes(computedRoot, 32), hashes = Array.from(proof, hash => copyBytes(hash, 32));
+    const root = copyBytes(computedRoot, 32);
+    const hashes = [];
+    for (let i = 0; i < proofLength; i++) {
+      requireValue(Object.hasOwn(proof, i), 'CHECKPOINT_FOLLOW_EVIDENCE');
+      hashes.push(copyBytes(proof[i], 32));
+    }
     requireValue(smaller.size > 0n && smaller.size < larger.size && root && hashes.every(Boolean), 'CHECKPOINT_FOLLOW_EVIDENCE');
     requireValue(validSubtreeProof({ start: 0n, end: smaller.size, root, proof: hashes }, larger), 'CHECKPOINT_FOLLOW_EVIDENCE');
     requireValue(!root.equals(smaller.root), 'CHECKPOINT_FOLLOW_EVIDENCE');
@@ -124,8 +131,8 @@ export function requireInconsistency(stored, received, computedRoot, proof) {
 // the reader's own policy.
 export function verifyInconsistency(evidence, policy) {
   const admitted = admittedPolicy(policy);
-  const { storedNote, receivedNote, computedRoot, proof } = readEvidence(evidence);
-  const { stored, received } = readPair(storedNote, receivedNote, admitted);
-  requireInconsistency(stored, received, computedRoot, proof);
+  const inspected = readEvidence(evidence);
+  const { stored, received } = readPair(inspected.storedNote, inspected.receivedNote, admitted);
+  requireInconsistency(stored, received, inspected);
   return { stored, received };
 }

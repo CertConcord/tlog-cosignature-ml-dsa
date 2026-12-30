@@ -13,6 +13,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -135,7 +137,8 @@ def derive(case, keep_unverified=False, need_every_key=False, one_vote_per_name=
     lines = case['policy']
     for key_id, text in verifier_keys.items():
         lines = [line.replace(f'<{key_id}>', text.decode()) for line in lines]
-    policy = shared.parse_policy(('\n'.join(lines) + '\n').encode())
+    legacy = count_for(case)
+    policy = shared.parse_policy(('\n'.join(lines) + '\n').encode(), count_ml_dsa_44=legacy)
     try:
         code, counted, rejected, logs = shared.check_note(note, policy, {'at': at, 'maxFutureSkew': skew})
     except shared.Refused as error:

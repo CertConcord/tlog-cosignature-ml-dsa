@@ -1,6 +1,9 @@
 // How many listed witness keys must sign both of two inconsistent checkpoints before both
 // can meet the quorum of one C2SP tlog-policy file. Offline, and without a checkpoint.
-import { admittedPolicy } from './tlog-policy.mjs';
+import { admittedPolicy, canCount, countedKinds } from './tlog-policy.mjs';
+
+const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
+const requireValue = (condition, code) => { if (!condition) throw failure(code); };
 
 const sum = costs => costs.reduce((total, cost) => total + cost, 0);
 
@@ -13,8 +16,19 @@ function shared(members, threshold, costs) {
 }
 
 export function quorumIntersection(policy) {
-  const { witnesses, groups, quorum } = admittedPolicy(policy);
-  if (quorum === 'none') return { minKeys: 0, minNames: 0, first: [], second: [], common: [], quorumNone: true };
+  const admitted = admittedPolicy(policy), { quorum } = admitted;
+  if (quorum === 'none') return { minKeys: 0, minNames: 0, first: [], second: [], common: [], quorumNone: true, ...countedKinds(admitted) };
+  // Only witnesses that can count, and the groups that they can satisfy, can be part of a set.
+  const witnesses = admitted.witnesses.filter(witness => canCount(admitted, witness)), groups = [];
+  const satisfiable = new Set(witnesses.map(({ name }) => name));
+  for (const { name, threshold, members } of admitted.groups) {
+    const usable = members.filter(member => satisfiable.has(member));
+    if (usable.length < threshold) continue;
+    satisfiable.add(name);
+    groups.push({ name, threshold, members: usable });
+  }
+  // Without such a set there is no number to report.
+  requireValue(satisfiable.has(quorum), 'TLOG_POLICY_QUORUM_UNREACHABLE');
   const witnessOf = new Map(witnesses.map(item => [item.name, item])), groupOf = new Map(groups.map(item => [item.name, item]));
 
   // Groups are defined after their members, so file order gives each cost in one pass.
@@ -52,5 +66,5 @@ export function quorumIntersection(policy) {
   const report = accept => witnesses.filter(({ name }) => accept(name)).map(({ name, key }) =>
     ({ name: Buffer.from(name, 'latin1'), keyName: key.name, keyIDHex: key.keyID.toString('hex'), algorithm: key.algorithm }));
   return { minKeys: keyCost.get(quorum), minNames: nameCost.get(quorum), first: report(name => first.has(name)), second: report(name => second.has(name)),
-    common: report(name => first.has(name) && second.has(name)), quorumNone: false };
+    common: report(name => first.has(name) && second.has(name)), quorumNone: false, ...countedKinds(admitted) };
 }

@@ -6,6 +6,7 @@ import { processAddCheckpoint } from './add-checkpoint.mjs';
 import { mlDsa44RawPublicKey, mlDsa87C2spVerifierKey, mlDsa87WitnessVerifierKey, signedNoteKeyID } from './c2sp-key-id.mjs';
 import { getMonitorCheckpoint } from './monitor-client.mjs';
 import { parseTlogPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { formatTlogProof, parseTlogProof, verifyTlogProof } from './tlog-proof.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
@@ -79,9 +80,10 @@ export async function runCase(vector, item) {
     return outcome;
   }
 
-  const policy = parseTlogPolicy(expandPolicy(vector, item.policy));
+  const counting = countingForCase(item.id), policy = parseTlogPolicy(expandPolicy(vector, item.policy), counting);
   const { value, error } = attempt(() => item.entry === 'verifyCheckpointPolicy' ? verifyCheckpointPolicy(note, policy, { at })
     : verifyTlogProof(parseTlogProof(formatTlogProof({ index: 0n, proof: [], checkpoint: note })), Buffer.from(rootHex, 'hex'), policy, { at }));
+  removeCountMarker(value ?? (error?.code === 'TLOG_POLICY_QUORUM_NOT_MET' ? error : null), counting);
   outcome.expected = error ? error.code : 'VALID';
   if (value) outcome.logs = value.logs.map(log => log.algorithm);
   const witnesses = value?.witnesses ?? error?.witnesses;

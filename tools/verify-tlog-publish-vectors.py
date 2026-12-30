@@ -18,6 +18,8 @@ import random
 import re
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -91,8 +93,8 @@ def note_of(value):
 
 
 @functools.lru_cache(None)
-def policy_of(lines):
-    return shared.parse_policy(''.join(re.sub(r'<([a-z0-9-]+)>', lambda m: vkeys[m[1]], line) + '\n' for line in lines).encode())
+def policy_of(lines, count_ml_dsa_44=False):
+    return shared.parse_policy(''.join(re.sub(r'<([a-z0-9-]+)>', lambda m: vkeys[m[1]], line) + '\n' for line in lines).encode(), count_ml_dsa_44=count_ml_dsa_44)
 
 
 class Refused(Exception):
@@ -100,12 +102,12 @@ class Refused(Exception):
 
 
 @functools.lru_cache(100000)
-def check(text, lines, at):
+def check(text, lines, at, count_ml_dsa_44=False):
     """The body, origin, size, root, signature lines and quorum of a note, or the code of its fault."""
     if '\n\n' not in text or not text.endswith('\n') or len(text.encode()) > 1048576:
         return 'CHECKPOINT_ENCODING'
     try:
-        code = shared.check_note(text, policy_of(lines), {'at': at, 'maxFutureSkew': skew})[0]
+        code = shared.check_note(text, policy_of(lines, count_ml_dsa_44), {'at': at, 'maxFutureSkew': skew})[0]
     except shared.Refused as error:
         code = str(error)
     if code not in ('VALID', 'TLOG_POLICY_QUORUM_NOT_MET'):
@@ -125,37 +127,51 @@ def later(old, new, at, rules):
     return first if stamp_of(second) > at + skew and 'future line wins' not in rules else second
 
 
-def first_time(text, lines, at):
+def first_time(text, lines, at, count_ml_dsa_44):
     """The first time of the clock, from `at`, at which a note satisfies the policy."""
-    reached = {stamp_of(line) - skew for line in check(text, lines, at)[4]}
-    return next((time for time in [at, *sorted(time for time in reached if at < time < 1 << 53)] if check(text, lines, time)[5]), float('inf'))
+    policy = policy_of(lines, count_ml_dsa_44)
+    eligible = {key[:2] for key in policy[1].values() if shared.can_count(policy, key)}
+    reached = {stamp_of(line) - skew for line in check(text, lines, at, count_ml_dsa_44)[4] if split(line)[0] in eligible}
+    times = [at, *sorted(time for time in reached if at < time < 1 << 53)]
+    return next((time for time in times if check(text, lines, time, count_ml_dsa_44)[5]), float('inf'))
 
 
-def join(stored, new, lines, at, rules):
-    logs, witnesses, _, _ = policy_of(lines)
+def join(stored, new, lines, at, rules, count_ml_dsa_44):
+    policy = policy_of(lines, count_ml_dsa_44)
+    logs, witnesses, _, _ = policy
     old, own = ({split(line)[0]: line for line in note[4]} for note in (stored, new))
     same = stored[0] == new[0]
-    result = []
+    result, extra = [], set()
     for key in logs:
         a, b = old.pop(key[:2], None), own.pop(key[:2], None)
         a = a if same else None
         result.append((b or a) if key[2] == 'ed25519' else later(a, b, at, rules))
     for key in witnesses.values():
-        result.append(later(old.pop(key[:2], None), own.pop(key[:2], None), at, rules))
+        line = later(old.pop(key[:2], None), own.pop(key[:2], None), at, rules)
+        result.append(line)
+        if line and not shared.can_count(policy, key):
+            extra.add(line)
+    priority = [line for line in result if line and line not in extra] + [line for line in result if line in extra]
     result += own.values()
+    priority += own.values()
     if same:
-        result += [line for identity, line in old.items() if identity not in own]
-    text, count = new[0] + '\n', 0
-    for line in filter(None, result):
-        if count < 64 and len((text + line).encode()) <= 1048576:
-            text, count = text + line, count + 1
-    return text
+        remaining = [line for identity, line in old.items() if identity not in own]
+        result += remaining
+        priority += remaining
+    header, kept = new[0] + '\n', set()
+    octets = len(header.encode())
+    for line in priority:
+        width = len(line.encode())
+        if len(kept) < 64 and octets + width <= 1048576:
+            kept.add(line)
+            octets += width
+    return header + ''.join(line for line in result if line in kept)
 
 
-def publish(text, lines, clock, attempts=4, rules=()):
+def publish(text, lines, clock, attempts=4, rules=(), *, count_ml_dsa_44=False):
     """The steps of the draft. Yields each operation of the store and gets its answer."""
     def usable(note, at):
-        result = check(note, lines, at)
+        result = check(note, lines, at, count_ml_dsa_44)
         if isinstance(result, str):
             raise Refused(result)
         return result
@@ -173,7 +189,7 @@ def publish(text, lines, clock, attempts=4, rules=()):
         at = now()
         new, written = usable(text, at), text
         if previous is not None:
-            stored = check(previous, lines, at)
+            stored = check(previous, lines, at, count_ml_dsa_44)
             if isinstance(stored, str):
                 raise Refused('TLOG_PUBLISH_STORED')
             if stored[1] != new[1]:
@@ -183,22 +199,22 @@ def publish(text, lines, clock, attempts=4, rules=()):
                 if new[3] != stored[3]:
                     raise Refused('TLOG_PUBLISH_ROOT')
                 if 'lines are not joined' not in rules:
-                    joined = written = join(stored, new, lines, at, rules)
+                    joined = written = join(stored, new, lines, at, rules, count_ml_dsa_44)
                     # Lines can be left out. The first note with the smallest time is used.
                     notes = [written] if 'the joined note is always used' in rules else [written, previous, text]
                     if 'the new note is not used' in rules:
                         notes.pop()
                     # A joined note can also lose the only log line that counts.
-                    if check(written, lines, at) == 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED' and len(notes) > 1:
+                    if check(written, lines, at, count_ml_dsa_44) == 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED' and len(notes) > 1:
                         notes = notes[1:]
                     else:
                         usable(written, at)
-                    written = min(notes, key=lambda note: first_time(note, lines, at))
+                    written = min(notes, key=lambda note: first_time(note, lines, at, count_ml_dsa_44))
                     keep = written == previous != joined
                     new = usable(written, at)
             elif not keep and not new[5] and 'larger size needs no quorum' not in rules:
                 # The lines of the stored note count if the clock can reach their time.
-                keep = stored[5] if 'only the present time counts' in rules else first_time(previous, lines, at) < float('inf')
+                keep = stored[5] if 'only the present time counts' in rules else first_time(previous, lines, at, count_ml_dsa_44) < float('inf')
             if keep:
                 return {'checkpoint': previous, 'published': False, 'quorumMet': stored[5]}
             if written == previous:
@@ -214,13 +230,14 @@ def publish(text, lines, clock, attempts=4, rules=()):
 class Run:
     """One store and the calls that use it. `history` has every text that was stored."""
 
-    def __init__(self, stored, at, lines, rules=()):
+    def __init__(self, stored, at, lines, rules=(), *, count_ml_dsa_44=False):
         self.stored, self.at, self.lines, self.rules = stored, at, lines, rules
+        self.count_ml_dsa_44 = count_ml_dsa_44
         self.answers, self.writes, self.pending, self.calls, self.history, self.broken = {}, [], {}, {}, [stored], set()
 
     def start(self, name, text, attempts=4):
         self.answers[name] = None
-        self.calls[name] = publish(text, self.lines, lambda: self.at, attempts, self.rules)
+        self.calls[name] = publish(text, self.lines, lambda: self.at, attempts, self.rules, count_ml_dsa_44=self.count_ml_dsa_44)
         self.advance(name, None)
 
     def advance(self, name, value):
@@ -236,8 +253,8 @@ class Run:
             self.answers[name] = {'code': str(error)}
 
     def write(self, name, text):
-        before = self.stored if self.stored is None else check(self.stored, self.lines, self.at)
-        after = check(text, self.lines, self.at)
+        before = self.stored if self.stored is None else check(self.stored, self.lines, self.at, self.count_ml_dsa_44)
+        after = check(text, self.lines, self.at, self.count_ml_dsa_44)
         if isinstance(after, str):
             self.broken.add('form')
         elif before is not None:
@@ -276,7 +293,8 @@ def expected_of(answer):
 
 
 def replay(item, rules=()):
-    run = Run(note_of(item['stored']), item.get('at', vector['at']), tuple(item['policy']), rules)
+    legacy = count_for(item)
+    run = Run(note_of(item['stored']), item.get('at', vector['at']), tuple(item['policy']), rules, count_ml_dsa_44=legacy)
     for name, call in item['calls'].items():
         run.start(name, note_of(call['note']), call.get('attempts', 4))
     for step in item['steps']:
@@ -329,6 +347,12 @@ if __name__ == '__main__':
         result = replay(item)
         assert outcome_of(result) == {name: item[name] for name in ('expected', 'answers', 'writes', 'final')} and not result.broken, (item['id'], outcome_of(result))
     assert len({item['id'] for item in vector['cases']}) == 72
+
+    case = next(item for item in vector['cases'] if item['id'] == 'tlog-publish-mldsa44-witness-line-is-kept')
+    run = replay(case)
+    assert not run.broken and 'd44' in names_of(run.stored)
+    run.write('drop d44', run.stored.replace(texts['d44'], '', 1))
+    assert run.broken == {'quorum'}
 
     # The comparison of the three notes hides this rule from the property, but not from the cases.
     assert sum(outcome_of(replay(item, ('future line wins',)))['final'] != item['final'] for item in vector['cases']) == 2

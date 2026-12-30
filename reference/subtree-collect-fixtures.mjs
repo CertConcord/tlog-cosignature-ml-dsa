@@ -5,12 +5,13 @@ import { noteOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
 import { verifierKey } from './key-rotation-fixtures.mjs';
 import { collectSubtreeSignatures, verifySubtreeSignatures } from './subtree-collect.mjs';
 import { parseTlogPolicy } from './tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { listen } from './witness-collect-fixtures.mjs';
 
 const never = () => new Promise(() => {});
 // `<w1>` is the verifier key of w1 and `<url:a>` the address of server a.
-export const policyOf = (vector, lines, address = id => `http://127.0.0.1:1/${id}`) => parseTlogPolicy(Buffer.from(lines.map(line =>
-  line.replace(/<url:([a-z]+)>/g, (_, id) => address(id)).replace(/<([a-z0-9-]+)>/g, (_, id) => verifierKey(vector.keys[id])) + '\n').join('')));
+export const policyOf = (vector, lines, address = id => `http://127.0.0.1:1/${id}`, counting) => parseTlogPolicy(Buffer.from(lines.map(line =>
+  line.replace(/<url:([a-z]+)>/g, (_, id) => address(id)).replace(/<([a-z0-9-]+)>/g, (_, id) => verifierKey(vector.keys[id])) + '\n').join('')), counting);
 const signatureOf = (vector, id) => Buffer.from(vector.signatures[id].base64, 'base64');
 const quorum = ({ quorumMet, quorumNone }) => ({ quorumMet, quorumNone });
 const fault = error => { if (typeof error.code !== 'string') throw error; return { expected: error.code, ...(error.path && { path: error.path }), ...(error.keyIDHex && { keyIDHex: error.keyIDHex }) }; };
@@ -52,8 +53,9 @@ export async function runCollect(vector, item, change = {}) {
     return bytes;
   };
   try {
-    const result = await collectSubtreeSignatures(noteOf(vector, item.note), policyOf(vector, item.policy, address),
+    const result = await collectSubtreeSignatures(noteOf(vector, item.note), policyOf(vector, item.policy, address, countingForCase(item.id)),
       { start: BigInt(item.start), end: BigInt(item.end), clock, readTile, signal: abort.signal });
+    removeCountMarker(result, countingForCase(item.id));
     return { value: result, outcome: { expected: 'COLLECTED', requests, tileReads, rootHex: result.subtree.root.toString('hex'), ...quorum(result),
       signatures: result.signatures.map(({ name, signature }) => ({ name: name.toString(), sha256: sha(signature) })),
       witnesses: result.witnesses.map(({ name, result: code, status }) => ({ name: name.toString(), result: code, ...(status !== undefined && { status }) })) } };
@@ -70,7 +72,9 @@ export const offlineInputs = (vector, { subtree: { origin, start, end, rootHex }
   })];
 export function checkOffline(vector, item) {
   try {
-    const result = verifySubtreeSignatures(...offlineInputs(vector, item), policyOf(vector, item.policy));
+    const counting = countingForCase(item.id);
+    const result = verifySubtreeSignatures(...offlineInputs(vector, item), policyOf(vector, item.policy, undefined, counting));
+    removeCountMarker(result, counting);
     return { expected: 'VERIFIED', ...quorum(result), counted: result.signatures.map(({ name }) => name.toString()), notListed: result.notListed };
   } catch (error) { return fault(error); }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { verifierKey } from './key-rotation-fixtures.mjs';
 import { runCase } from './line-limit-quorum-fixtures.mjs';
 import { signedNoteKeyID } from './c2sp-key-id.mjs';
@@ -16,8 +17,10 @@ const fields = ['expected', 'requests', 'tileReads', 'clockReads', 'noteSha256',
 
 assert.equal(vector.cases.length, 47);
 for (const item of vector.cases) test(item.id, { timeout: 60000 }, async () => {
-  const outcome = await runCase(vector, item);
-  assert.deepEqual({ expected: outcome.answers && expectedOf(outcome), ...outcome }, Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]])));
+  const replay = () => runCase(vector, item).then(outcome => ({ expected: outcome.answers && expectedOf(outcome), ...outcome }));
+  const expected = Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]]));
+  assert.deepEqual(await replay(), expected);
+  await checkCountingDefault(item.id, expected, replay);
 });
 
 test('the source vectors of the cases with too many lines are unchanged', () => {
@@ -39,8 +42,8 @@ test('a joined note without space for the log line that counts is not used', asy
     const given = noteOf([last - 1, last], ...witnesses);
     let stored = first;
     const store = { read: async () => stored, replace: async (_, next) => { stored = next; return true; } };
-    const result = await publishCheckpoint(given, policy, { clock: () => vector.at }, store);
-    assert.deepEqual([result, stored], [{ checkpoint: published ? given : first, published, quorumMet: quorumIsMet }, published ? given : first]);
+    const result = await publishCheckpoint(given, policy, { clock: () => vector.at, largerTreeNotCompared: true }, store);
+    assert.deepEqual([result, stored], [{ checkpoint: published ? given : first, published, quorumMet: quorumIsMet, comparedWithStored: false }, published ? given : first]);
   }
 });
 
@@ -54,7 +57,7 @@ test('the cheapest quorum has the smallest cost of all sets of witnesses', () =>
       groups.push({ name: `g${groups.length}`, threshold: 1 + random(members.length), members });
       free.push(`g${groups.length - 1}`);
     }
-    const policy = { groups, quorum: free[random(free.length)] };
+    const policy = { groups, quorum: free[random(free.length)], countMlDsa44: true };
     const costs = new Map(names.filter(() => random(6)).map(name => [name, [random(3), random(4)]]));
     const costOf = set => [0, 1].map(i => set.reduce((sum, name) => sum + costs.get(name)[i], 0));
     let least = null;

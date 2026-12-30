@@ -83,18 +83,25 @@ def derive_publish(case, rules=()):
 
 
 # The largest reading of the clock decides. No line in these cases has a time between two readings of one that counts.
-model = lambda case, rule=None: collect.derive({**case, **({'later': max(case['clock'])} if 'clock' in case else {})}, change=rule)
+def model(case, rule=None, *, count_ml_dsa_44=None):
+    return collect.derive({**case, **({'later': max(case['clock'])} if 'clock' in case else {})},
+                          change=rule, count_ml_dsa_44=count_ml_dsa_44)
 
 
 def changed_by(function, rule):
     """The names of the cases of one function that a changed rule changes."""
     found = set()
     for case in vector['cases']:
-        if case['function'] == function:
-            new = model(case, rule) == collect.stored_result(case) if function == 'collectWitnessLines' \
-                else all(value == case[field] for field, value in derive_publish(case, (rule,))[0].items())
-            if not new:
-                found.add(case['id'].removeprefix('line-limit-quorum-'))
+        if case['function'] != function:
+            continue
+        if rule == 'only the fewest bytes':
+            same = model(case, rule, count_ml_dsa_44=True) == model(case, count_ml_dsa_44=True)
+        elif function == 'collectWitnessLines':
+            same = model(case, rule) == collect.stored_result(case)
+        else:
+            same = all(value == case[field] for field, value in derive_publish(case, (rule,))[0].items())
+        if not same:
+            found.add(case['id'].removeprefix('line-limit-quorum-'))
     return found
 
 
@@ -110,7 +117,8 @@ def random_choice(source, rule):
     counting = {name for name in names if source.random() < 0.2}
     order = [name for name in names if name not in counting and source.random() < 0.9]
     limits = source.choice([(source.randint(0, 5), 1000), (1000, source.randint(0, 80)), (source.randint(0, 5), source.randint(0, 80))])
-    chosen = collect.choose(order, sizes, counting, (None, None, groups, quorum), *limits, rule)
+    policy = collect.shared.Policy([], dict.fromkeys(names, (None, None, 'ml-dsa-87')), groups, quorum, False)
+    chosen = collect.choose(order, sizes, counting, policy, *limits, rule)
     enough = lambda items: collect.shared.witnessed(quorum, groups, {*items, *counting})
     fits = lambda items: len(items) <= limits[0] and sum(sizes[name] for name in items) <= limits[1]
     assert fits(chosen)
@@ -153,6 +161,10 @@ if __name__ == '__main__':
         else:
             result, broken = derive_publish(case)
             assert result == {name: case[name] for name in result} and not broken, (case['id'], result)
+    # The control of the fewest bytes compares two counted runs, so the counted run has to be the recorded one.
+    for case in vector['cases']:
+        if case['function'] == 'collectWitnessLines':
+            assert model(case, count_ml_dsa_44=True) == collect.stored_result(case), case['id']
     controls = {(function, rule): changed_by(function, rule) for function, rules in {
         'collectWitnessLines': ('policy order only', 'only the fewest lines', 'only the fewest bytes', 'a line in the checkpoint has a cost'),
         'publishCheckpoint': ('the joined note is always used', 'the new note is not used')}.items() for rule in rules}
@@ -172,7 +184,8 @@ if __name__ == '__main__':
         assert right or two_limits
     # One line with 9 bytes, two with 7 together, or three with 3 together. The two lines would fit.
     groups, sizes = {'a': (2, ['w1', 'w2']), 'b': (3, ['w3', 'w4', 'w5']), 'q': (1, ['w0', 'a', 'b'])}, dict(zip(['w0', 'w1', 'w2', 'w3', 'w4', 'w5'], [9, 3, 4, 1, 1, 1]))
-    chosen = collect.choose([*sizes][::-1], sizes, set(), (None, None, groups, 'q'), 2, 7)
+    policy = collect.shared.Policy([], dict.fromkeys(sizes, (None, None, 'ml-dsa-87')), groups, 'q', False)
+    chosen = collect.choose([*sizes][::-1], sizes, set(), policy, 2, 7)
     assert chosen == ['w5', 'w4'] and sizes['w1'] + sizes['w2'] == 7
     for rule in ('policy order only', 'a line in the checkpoint has a cost'):
         assert any(not right and not two_limits for right, two_limits in (random_choice(source, rule) for _ in range(5000))), rule

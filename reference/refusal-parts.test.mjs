@@ -7,4 +7,4 @@ const vector = JSON.parse(readFileSync(new URL('../vectors/refusal-parts.json', 
 
 assert.deepEqual(vector.sourceVectors, sourceVectors);
 assert.equal(new Set(vector.cases.map(({ id }) => id)).size, vector.cases.length);
-for (const { id, expected, input } of vector.cases) test(id, { timeout: 60000 }, async () => assert.equal(await runCase(input), expected));
+for (const { id, expected, input } of vector.cases) test(id, { timeout: 60000 }, async () => assert.equal(await runCase({ ...input, id }), expected));

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { compareCheckpoints } from './checkpoint-follow.mjs';
 import { subtreeInput } from './extension.mjs';
 import { commitAppend } from './tlog-commit.mjs';
@@ -22,6 +23,7 @@ for (const item of vector.cases) test(item.id, async () => {
   const { outcome, stored, policy } = await runCase(vector, item);
   assert.deepEqual(outcome, { answers: item.answers, writes: item.writes, final: item.final });
   assert.equal(expectedOf(outcome), item.expected);
+  await checkCountingDefault(item.id, outcome, async () => (await runCase(vector, item)).outcome);
   // The rule of the function, for the note at the start and the one at the end.
   const before = noteOf(vector, item.stored), at = lastTime(item);
   if (outcome.writes.length === 0) assert.equal(stored, before);
@@ -57,7 +59,7 @@ test('an append without entries keeps the witness lines that clients read', asyn
     read: async () => state, readFile: async path => files.get(path) ?? null,
     replace: async (previous, next) => { state = next; return true; },
     writeFile: async (path, bytes) => { files.set(path, bytes); return true; },
-    publish: async (_, checkpoint) => (await publishCheckpoint(checkpoint, policy, { clock }, published)).published,
+    publish: async (_, checkpoint) => (await publishCheckpoint(checkpoint, policy, { clock, largerTreeNotCompared: true }, published)).published,
   };
   const { origin } = vector.checkpoints.three;
   const settings = { origin, publicKey: log, clock, sign: input => signatures.get(input.toString('hex')) ?? assert.fail('unplanned signature input') };
@@ -66,7 +68,7 @@ test('an append without entries keeps the witness lines that clients read', asyn
 
   assert.equal((await commitAppend(entries(0, 3), settings, store)).published, true);
   assert.deepEqual(names(), ['log-three']);
-  await publishCheckpoint(note('three', 'log-three', 'w1-three', 'w2-three'), policy, { clock }, published);
+  await publishCheckpoint(note('three', 'log-three', 'w1-three', 'w2-three'), policy, { clock, largerTreeNotCompared: true }, published);
   assert.ok(satisfied(published.stored, policy, time));
   time = vector.at + 60;
   assert.equal((await commitAppend([], settings, store)).published, true);
@@ -77,7 +79,8 @@ test('an append without entries keeps the witness lines that clients read', asyn
   assert.deepEqual([larger.size, larger.published], [4n, false]);
   assert.deepEqual(names(), ['log-three-later', 'w1-three', 'w2-three']);
   const cosigned = larger.checkpoint + ['w1-four', 'w2-four'].map(id => vector.lines[id].text).join('');
-  assert.deepEqual(await publishCheckpoint(cosigned, policy, { clock }, published), { checkpoint: cosigned, published: true, quorumMet: true });
+  assert.deepEqual(await publishCheckpoint(cosigned, policy, { clock, largerTreeNotCompared: true }, published),
+    { checkpoint: cosigned, published: true, quorumMet: true, comparedWithStored: false });
 });
 
 test('a larger checkpoint of another tree is published, and compareCheckpoints finds the fork', async () => {
@@ -92,17 +95,18 @@ test('a larger checkpoint of another tree is published, and compareCheckpoints f
 test('wrong settings, stores and policies reach no store', async () => {
   const store = memory(null), clock = () => vector.at, next = note('three', 'log-three');
   const refused = (code, given, settings, target) => assert.rejects(publishCheckpoint(next, given, settings, target), { code });
-  for (const attempts of [0, -1, 1.5, '4', null, maxPublishAttempts + 1]) await refused('TLOG_PUBLISH_SETTINGS', policy, { clock, attempts }, store);
-  for (const maxFutureSkew of [-1, 1.5, '30', null]) await refused('TLOG_PUBLISH_SETTINGS', policy, { clock, maxFutureSkew }, store);
-  for (const settings of [undefined, null, {}, { clock: vector.at }]) await refused('TLOG_PUBLISH_SETTINGS', policy, settings, store);
-  for (const target of [undefined, null, {}, { ...store, read: undefined }, { ...store, replace: undefined }]) await refused('TLOG_PUBLISH_SETTINGS', policy, { clock }, target);
-  for (const time of [-1, 1.5, '1', undefined]) await refused('TLOG_PUBLISH_CLOCK', policy, { clock: () => time }, store);
+  const settings = { clock, largerTreeNotCompared: true };
+  for (const attempts of [0, -1, 1.5, '4', null, maxPublishAttempts + 1]) await refused('TLOG_PUBLISH_SETTINGS', policy, { ...settings, attempts }, store);
+  for (const maxFutureSkew of [-1, 1.5, '30', null]) await refused('TLOG_PUBLISH_SETTINGS', policy, { ...settings, maxFutureSkew }, store);
+  for (const invalid of [undefined, null, { ...settings, clock: undefined }, { ...settings, clock: vector.at }]) await refused('TLOG_PUBLISH_SETTINGS', policy, invalid, store);
+  for (const target of [undefined, null, {}, { ...store, read: undefined }, { ...store, replace: undefined }]) await refused('TLOG_PUBLISH_SETTINGS', policy, settings, target);
+  for (const time of [-1, 1.5, '1', undefined]) await refused('TLOG_PUBLISH_CLOCK', policy, { ...settings, clock: () => time }, store);
   // What the clock throws is not given to the caller, so it cannot look like a fork.
   for (const value of [Object.assign(new Error('clock'), { code: 'TLOG_PUBLISH_ROOT' }), Object.freeze(new Error('clock')), 'text', null, undefined])
-    await assert.rejects(publishCheckpoint(next, policy, { clock: () => { throw value; } }, store),
+    await assert.rejects(publishCheckpoint(next, policy, { ...settings, clock: () => { throw value; } }, store),
       error => error.code === 'TLOG_PUBLISH_CLOCK' && error !== value && !('cause' in error));
-  for (const given of [undefined, null, {}, { ...policy }]) await refused('TLOG_POLICY', given, { clock }, store);
-  for (const value of [undefined, null, Buffer.from(next), 3]) await assert.rejects(publishCheckpoint(value, policy, { clock }, store), { code: 'CHECKPOINT_ENCODING' });
+  for (const given of [undefined, null, {}, { ...policy }]) await refused('TLOG_POLICY', given, settings, store);
+  for (const value of [undefined, null, Buffer.from(next), 3]) await assert.rejects(publishCheckpoint(value, policy, settings, store), { code: 'CHECKPOINT_ENCODING' });
   assert.deepEqual(store.calls, []);
 });
 
@@ -110,6 +114,7 @@ test('the methods are called on the store, once for a first note', async () => {
   class Store { note = null; calls = []; async read() { this.calls.push(['read']); return this.note; }
     async replace(...values) { this.calls.push(['replace', ...values]); this.note = values[1]; return true; } }
   const store = new Store(), next = note('three', 'log-three');
-  assert.deepEqual(await publishCheckpoint(next, policy, { clock: () => vector.at }, store), { checkpoint: next, published: true, quorumMet: false });
+  assert.deepEqual(await publishCheckpoint(next, policy, { clock: () => vector.at, largerTreeNotCompared: true }, store),
+    { checkpoint: next, published: true, quorumMet: false, comparedWithStored: false });
   assert.deepEqual(store.calls, [['read'], ['replace', null, next]]);
 });

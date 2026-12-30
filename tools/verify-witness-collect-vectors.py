@@ -16,6 +16,8 @@ import itertools
 import re
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -116,11 +118,13 @@ def needed(name, groups, costs):
 
 def choose(order, sizes, counting, policy, lines, octets, rule=None):
     """The witnesses of `order` whose new lines are added."""
-    _, _, groups, quorum = policy
-    enough = lambda names: quorum == b'none' or shared.witnessed(quorum, groups, names)
+    _, witnesses, groups, quorum = policy
+    eligible = {name for name, key in witnesses.items() if shared.can_count(policy, key)}
+    ranked = sorted(order, key=lambda name: name not in eligible)
+    enough = lambda names: shared.quorum_met(policy, names)
 
     def fill(chosen):
-        for name in order:
+        for name in ranked:
             if name not in chosen and len(chosen) < lines and sum(sizes[item] for item in [*chosen, name]) <= octets:
                 chosen = [*chosen, name]
         return chosen
@@ -132,14 +136,14 @@ def choose(order, sizes, counting, policy, lines, octets, rule=None):
         cost = lambda size: (1, size) if fewest_lines else (size, 1)
         old = cost(max(sizes.values())) if rule == 'a line in the checkpoint has a cost' else (0, 0)
         costs = {**{name: cost(sizes[name]) for name in order}, **dict.fromkeys(counting, old)}
-        first = [name for name in needed(quorum, groups, costs)[1] if name in order]
+        first = [name for name in needed(quorum, groups, {name: cost for name, cost in costs.items() if name in eligible})[1] if name in order]
         if len(first) <= lines and sum(sizes[name] for name in first) <= octets:
             return fill(first)
     return plain
 
 
 def derive(case, group_by_name=False, start_time=False, whole_response=False, arrival_order=False, accept_bad=False,
-           accept_listed=False, no_space_limit=False, trust_size=False, change=None):
+           accept_listed=False, no_space_limit=False, trust_size=False, change=None, *, count_ml_dsa_44=None):
     origin, size, tree = checkpoints[case['checkpoint']]
     body = f'{origin}\n{size}\n{b64(tree)}\n'
     fill = case.get('fill', {'count': 0})
@@ -153,7 +157,8 @@ def derive(case, group_by_name=False, start_time=False, whole_response=False, ar
     lines = [re.sub(r'<url:([a-z0-9]+)>', r'http://\1.invalid', line) for line in case['policy']]
     lines = [re.sub(r'<octet:([0-9a-f]{2})>', lambda match: chr(int(match[1], 16)), line) for line in lines]
     lines = [re.sub(r'<([a-z0-9-]+)>', lambda match: vkeys[match[1]], line) for line in lines]
-    policy = shared.parse_policy(('\n'.join(lines) + '\n').encode('latin-1'))
+    legacy = count_for(case) if count_ml_dsa_44 is None else count_ml_dsa_44
+    policy = shared.parse_policy(('\n'.join(lines) + '\n').encode('latin-1'), count_ml_dsa_44=legacy)
     logs, witnesses = policy[0], policy[1]
     requests, tile_reads = {server: [] for server in case['replies']}, []
     refused = lambda code: {'expected': code, 'requests': requests, 'tileReads': tile_reads}

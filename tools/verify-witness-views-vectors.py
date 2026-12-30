@@ -13,6 +13,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('verify_checkpoint_follow', root / 'tools/verify-checkpoint-follow-vectors.py')
 follow = importlib.util.module_from_spec(spec)
@@ -96,7 +98,7 @@ def failed_clocks(case):
     """The servers whose answer meets a clock that fails, and the number of clock readings."""
     values = case.get('clock', ['at'])
     replies = sorted((reply.get('afterReads', 0), name) for name, reply in case['servers'].items() if name in case['prefixes'].values()
-                     and not case.get('abort') and readable(reply, follow.read_policy(case['policy'])))
+                     and not case.get('abort') and readable(reply, case_policy(case)))
     # The order is known only if each answer waits for the ones before it.
     assert len(set(values)) == 1 or [after for after, _ in replies] == list(range(len(replies)))
     return {name for i, (_, name) in enumerate(replies) if values[min(i, len(values) - 1)] != 'at'}, len(replies)
@@ -129,8 +131,13 @@ def ask(case, name, key, policy, origin):
     return {'name': name, 'result': code, 'size': str(note['size']), 'rootHex': note['root'].hex()}, {**note, 'source': name, 'tree': checkpoints[reply['checkpoint']].get('tree')}
 
 
+def case_policy(case):
+    legacy = count_for(case)
+    return follow.read_policy(case['policy'], count_ml_dsa_44=legacy)
+
+
 def derive(case, stored_only=False, any_line=False, absent_is_fine=False, stop_at_fault=False, drop_bad_views=False, fault_is_fine=False, clock_first=False, drop_untimed=False):
-    policy = follow.read_policy(case['policy'])
+    policy = case_policy(case)
     stored = {**read_note(case['stored'], policy), 'source': 'stored', 'tree': checkpoints[case['stored']['checkpoint']].get('tree')}
     requests = {name: [] for name in case['servers']}
     if not stored['logs']:
@@ -216,7 +223,7 @@ if __name__ == '__main__':
         # The stored evidence holds from its own fields.
         for item in case.get('evidence', []):
             sides = {'stored': case['stored'], **{name: case['servers'][server] for name, server in case['prefixes'].items()}}
-            small, large = sorted((read_note(sides[name], follow.read_policy(case['policy'])) for name in item['sources']), key=lambda note: note['size'])
+            small, large = sorted((read_note(sides[name], case_policy(case)) for name in item['sources']), key=lambda note: note['size'])
             if item['computedRootHex'] is None:
                 assert follow.contradicts(small, large) and not item['proof'], case['id']
             else:

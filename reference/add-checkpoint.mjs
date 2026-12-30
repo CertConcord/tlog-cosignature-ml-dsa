@@ -11,7 +11,7 @@ import { rejectWitnessAsLogKey, snapshotLogKeys } from './log-keys.mjs';
 const failure = code => Object.assign(new Error(code), { code });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
 const empty = status => ({ status, body: '' });
-const maxRequestBytes = 1048576;
+export const maxRequestBytes = 1048576;
 const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
 const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;

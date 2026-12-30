@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { noteOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
 import { collectSubtreeSignatures, verifySubtreeSignatures } from './subtree-collect.mjs';
 import { checkOffline, offlineInputs, policyOf, runCollect } from './subtree-collect-fixtures.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { listen } from './witness-collect-fixtures.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
@@ -16,13 +18,20 @@ assert.deepEqual([vector.cases.length, vector.offlineCases.length], [52, 17]);
 for (const item of vector.cases) test(item.id, async () => {
   const { value, outcome } = await runCollect(vector, item);
   assert.deepEqual(outcome, pick(item, ['expected', 'path', 'requests', 'tileReads', 'rootHex', 'quorumMet', 'quorumNone', 'signatures', 'witnesses']));
+  await checkCountingDefault(item.id, outcome, async () => (await runCollect(vector, item)).outcome);
   if (!value) return;
   // The offline check accepts what was collected and gives the same quorum.
-  const { signatures, quorumMet, quorumNone, notListed } = verifySubtreeSignatures(value.subtree, value.signatures, policyOf(vector, item.policy));
+  const counting = countingForCase(item.id);
+  const verified = verifySubtreeSignatures(value.subtree, value.signatures, policyOf(vector, item.policy, undefined, counting));
+  const { signatures, quorumMet, quorumNone, notListed } = removeCountMarker(verified, counting);
   assert.deepEqual([signatures.map(({ keyIDHex }) => keyIDHex), quorumMet, quorumNone, notListed], [value.signatures.map(({ keyIDHex }) => keyIDHex), value.quorumMet, value.quorumNone, []]);
 });
-for (const item of vector.offlineCases) test(item.id, () =>
-  assert.deepEqual(checkOffline(vector, item), pick(item, ['expected', 'keyIDHex', 'quorumMet', 'quorumNone', 'counted', 'notListed'])));
+for (const item of vector.offlineCases) test(item.id, async () => {
+  const replay = () => checkOffline(vector, item);
+  const expected = pick(item, ['expected', 'keyIDHex', 'quorumMet', 'quorumNone', 'counted', 'notListed']);
+  assert.deepEqual(await replay(), expected);
+  await checkCountingDefault(item.id, expected, replay);
+});
 
 test('the source vectors of the subtree collection are unchanged', () => {
   for (const [path, digest] of Object.entries(vector.sourceVectors)) assert.equal(sha(read(path)), digest);

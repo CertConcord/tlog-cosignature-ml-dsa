@@ -9,6 +9,7 @@ import { mlDsa44C2spKeyID, mlDsa87C2spKeyID, mlDsa87C2spVerifierKey, mlDsa87Witn
 import { mlDsa87KeyID, subtreeInput } from '../reference/extension.mjs';
 import { describeResult, expandNote, expandPolicy } from '../reference/tlog-policy-fixtures.mjs';
 import { parseTlogPolicy, parseVerifierKey, verifyCheckpointPolicy } from '../reference/tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from '../reference/quorum-count-fixtures.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = path => readFileSync(new URL('../' + path, import.meta.url));
@@ -274,13 +275,14 @@ const vector = {
   origin, size: Number(size), rootHex: source.rootHex, defaultMaxFutureSkew: 30, bodies, vkeys, lines, cases,
 };
 for (const item of cases) {
+  const counting = countingForCase(item.id);
   let outcome = 'VALID', result, error;
   try {
     if (item.kind === 'vkey') parseVerifierKey(item.text, item.role);
     else {
       const bytes = expandPolicy(vkeys, item.policy);
       item.policySha256 = sha(bytes);
-      const parsed = parseTlogPolicy(bytes);
+      const parsed = parseTlogPolicy(bytes, counting);
       if (item.kind === 'checkpoint') {
         const note = expandNote(vector, item.note);
         item.noteSha256 = sha(note);
@@ -290,8 +292,9 @@ for (const item of cases) {
   } catch (caught) { error = caught; outcome = caught.code ?? String(caught); }
   assert.equal(outcome, item.expected, item.id);
   if (item.kind !== 'checkpoint') continue;
-  if (result) item.result = describeResult(result);
   const reported = result ?? error;
+  if (result || outcome === 'TLOG_POLICY_QUORUM_NOT_MET') removeCountMarker(reported, counting);
+  if (result) item.result = describeResult(result);
   const names = list => (list ?? []).map(entry => entry.name.toString('latin1'));
   assert.deepEqual(names(reported.witnesses), item.counted, item.id);
   assert.deepEqual((reported.notCounted ?? []).map(entry => [entry.name.toString('latin1'), entry.reason]), item.notCounted, item.id);

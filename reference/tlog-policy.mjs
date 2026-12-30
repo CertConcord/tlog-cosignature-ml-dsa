@@ -7,6 +7,7 @@ import { logSignatureStatus } from './add-checkpoint.mjs';
 import { MLDSA44_SIGNATURE_TYPE, MLDSA87_PRIVATE_SIGNATURE_TYPE, mlDsa44C2spKeyID, mlDsa87C2spKeyID, signedNoteKeyID } from './c2sp-key-id.mjs';
 import { isSmallOrder, mlDsa87KeyID, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
+import { isEmptyRoot } from './tlog-tiles.mjs';
 import { parseCheckpointEnvelope } from './transport.mjs';
 
 const failure = (code, extra = {}) => Object.assign(new Error(code), { code, ...extra });
@@ -90,7 +91,9 @@ const parsed = new WeakMap();
 
 // Returns a frozen summary. Verification uses the private copy made here, so a
 // caller cannot alter an admitted policy through the summary.
-export function parseTlogPolicy(bytes) {
+export function parseTlogPolicy(bytes, settings = {}) {
+  const { countMlDsa44 = false } = settings ?? { countMlDsa44: null };
+  requireValue(typeof countMlDsa44 === 'boolean', 'TLOG_POLICY_SETTINGS');
   const lines = policyText(bytes).slice(0, -1).split('\n');
   const logs = [], witnesses = [], groups = [];
   const defined = new Set(), members = new Set();
@@ -160,8 +163,9 @@ export function parseTlogPolicy(bytes) {
       members: Object.freeze(item.members.map(octets)) }))),
     quorum: octets(quorum),
     quorumNone: quorum === 'none',
+    ...(countMlDsa44 ? { mlDsa44Counted: true } : {}),
   });
-  parsed.set(summary, { logs, witnesses, groups, quorum });
+  parsed.set(summary, { logs, witnesses, groups, quorum, countMlDsa44 });
   return summary;
 }
 
@@ -172,11 +176,27 @@ export function admittedPolicy(policy) {
   return admitted;
 }
 
+// A rule of this component, not of the policy format: a quorum counts ML-DSA-87
+// cosignatures only, unless the reader of the policy also counts ML-DSA-44.
+// For the modules that take a policy; not a public entry point.
+export const canCount = ({ countMlDsa44 }, { key }) => countMlDsa44 || key.algorithm === 'ml-dsa-87';
+
+// What a result that speaks about a quorum adds, so that a wider count does not pass unseen.
+export const countedKinds = ({ countMlDsa44 }) => countMlDsa44 ? { mlDsa44Counted: true } : {};
+
+// The names of `names` that can count. With ML-DSA-44 open every listed witness can.
+function countable(admitted, names) {
+  if (admitted.countMlDsa44) return new Set(names);
+  const allowed = new Set(admitted.witnesses.filter(witness => canCount(admitted, witness)).map(({ name }) => name));
+  return new Set([...names].filter(name => allowed.has(name)));
+}
+
 // Also for subtree-collect.mjs; not a public entry point.
-export function quorumMet({ groups, quorum }, counted) {
+export function quorumMet(admitted, counted) {
+  const { groups, quorum } = admitted;
   if (quorum === 'none') return true;
   // Members are defined before their group, so one pass in file order suffices.
-  const witnessed = new Set(counted);
+  const witnessed = countable(admitted, counted);
   for (const group of groups)
     if (group.members.filter(member => witnessed.has(member)).length >= group.threshold) witnessed.add(group.name);
   return witnessed.has(quorum);
@@ -187,9 +207,11 @@ export function quorumMet({ groups, quorum }, counted) {
 // a set that meets the quorum with the smallest sum, or null if all of them do not meet it. A
 // name is a member of at most one group, so the cheapest members of each group are enough. Of
 // two members with one cost, the one that the group lists first is used.
-export function cheapestQuorum({ groups, quorum }, costs) {
+export function cheapestQuorum(admitted, costs) {
+  const { groups, quorum } = admitted;
   if (quorum === 'none') return [];
-  const best = new Map([...costs].map(([name, cost]) => [name, { cost, names: [name] }]));
+  const allowed = countable(admitted, costs.keys());
+  const best = new Map([...costs].filter(([name]) => allowed.has(name)).map(([name, cost]) => [name, { cost, names: [name] }]));
   for (const { name, threshold, members } of groups) {
     const used = members.map(member => best.get(member)).filter(Boolean)
       .sort(({ cost: a }, { cost: b }) => a[0] - b[0] || a[1] - b[1]).slice(0, threshold);
@@ -219,7 +241,8 @@ export function verifyCheckpointPolicy(note, policy, { at, maxFutureSkew = 30, m
   }
 
   const witnesses = [], notCounted = [], counted = [];
-  for (const { name, key } of admitted.witnesses) {
+  for (const witness of admitted.witnesses) {
+    const { name, key } = witness;
     // The envelope refuses a repeated name and key ID, so at most one line matches.
     const line = checkpoint.signatures.find(item => item.name === key.name && item.keyID.equals(key.keyID));
     if (!line) continue;
@@ -231,12 +254,14 @@ export function verifyCheckpointPolicy(note, policy, { at, maxFutureSkew = 30, m
     requireValue(verifyWitness({ name: key.name, origin, start: 0n, end: size, root, timestamp },
       Buffer.from(line.signature.subarray(8)), key.publicKey), 'TLOG_POLICY_WITNESS_SIGNATURE');
     const item = { name: octets(name), keyName: key.name, keyIDHex: key.keyID.toString('hex'), algorithm: key.algorithm, timestamp };
-    if (timestamp > BigInt(at) + BigInt(maxFutureSkew)) notCounted.push({ ...item, reason: 'FUTURE' });
+    if (!canCount(admitted, witness)) notCounted.push({ ...item, reason: 'ALGORITHM' });
+    else if (timestamp > BigInt(at) + BigInt(maxFutureSkew)) notCounted.push({ ...item, reason: 'FUTURE' });
     else if (maxAge !== undefined && BigInt(at) - timestamp > BigInt(maxAge)) notCounted.push({ ...item, reason: 'STALE' });
     else { witnesses.push(item); counted.push(name); }
   }
   requireValue(logs.length > 0, 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED');
-  if (!quorumMet(admitted, counted)) throw failure('TLOG_POLICY_QUORUM_NOT_MET', { witnesses, notCounted });
+  requireValue(size !== 0n || isEmptyRoot(root), 'TLOG_POLICY_EMPTY_ROOT');
+  if (!quorumMet(admitted, counted)) throw failure('TLOG_POLICY_QUORUM_NOT_MET', { witnesses, notCounted, ...countedKinds(admitted) });
   return { origin, size, root: Buffer.from(root), quorum: octets(admitted.quorum), quorumNone: admitted.quorum === 'none',
-    logs, witnesses, notCounted };
+    logs, witnesses, notCounted, ...countedKinds(admitted) };
 }

@@ -8,10 +8,12 @@ A witness signs the C2SP `CosignedSubtree` structure with pure ML-DSA-87 and an 
 
 The profile is experimental and selected explicitly; C2SP has assigned no ML-DSA-87 signature type. An ML-DSA-87 witness line carries a four-byte experimental key hint (draft section 2). An ML-DSA-87 log line carries the C2SP signed-note key ID under the reserved `0xff` marker (draft section 6), so an assigned type byte replaces one constant. The log's own checkpoint signature may be Ed25519 over the note text or ML-DSA-87 as the log's own checkpoint cosignature under that key ID; the reference verifies both and produces no Ed25519 signature.
 
-A verifier can also check a stored checkpoint offline against a C2SP `tlog-policy` file. `parseTlogPolicy` reads the listed logs, witnesses, groups and quorum, and `verifyCheckpointPolicy` returns the origin, size and root when a listed log signed and enough witnesses cosigned (draft section 7):
+A verifier can also check a stored checkpoint offline against a C2SP `tlog-policy` file. `parseTlogPolicy` reads the listed logs, witnesses, groups and quorum, and `verifyCheckpointPolicy` returns the origin, size and root when a listed log signed and the eligible cosignatures meet the quorum (draft section 7):
 
     const policy = parseTlogPolicy(readFileSync('trust.policy'));
     const { origin, size, root, witnesses } = verifyCheckpointPolicy(checkpoint, policy, { at, maxAge: 86400 });
+
+This component counts ML-DSA-87 witness cosignatures by default. Pass `{ countMlDsa44: true }` as the second argument to `parseTlogPolicy` to also count ML-DSA-44. Other values except `false` and an absent setting fail with `TLOG_POLICY_SETTINGS`. With the option enabled, policy summaries and quorum results carry `mlDsa44Counted: true`. A valid excluded witness line is reported as `ALGORITHM` before time eligibility is checked. Collecting witness lines and joining checkpoints give eligible lines priority when space is short.
 
 Both functions are in `reference/tlog-policy.mjs`. To prove that a record is in the log, `reference/tlog-proof.mjs` reads a C2SP `tlog-proof` file, which holds the index, the inclusion proof and the checkpoint (draft section 8):
 
@@ -45,14 +47,14 @@ The reader checks no hash; the functions that take the files do.
     const { result, witnesses, evidence, newest } = await compareWitnessViews(stored, policy,
       { prefixes: new Map([['w1', 'https://witness.example/monitor']]), clock, maxAge: 3600, readTile, signal });
 
-`reference/witness-collect.mjs` sends a new checkpoint to the witnesses of a `tlog-policy` file and adds each line that verifies (draft section 7):
+`reference/witness-collect.mjs` sends a new checkpoint to the witnesses of a `tlog-policy` file and adds verified lines within the checkpoint limits (draft section 7):
 
     const { note, quorumMet, witnesses } = await collectWitnessLines(checkpoint, policy,
       { clock: () => Math.floor(Date.now() / 1000), readTile, signal: AbortSignal.timeout(10000) });
 
 If a witness signs a smaller checkpoint in the meantime, it is asked again. `attempts` limits the requests to one address. It is 4 by default. `signal` limits the time of all requests together. If the clock goes back during the call, the largest time that was read is used, so no received line is lost.
 
-If the quorum is not met, store `note` and call again with `keepLines: true`. The lines that it has stay, and only the other witnesses are asked:
+If the quorum is not met, store `note` and call again with `keepLines: true`. The timely lines stay and their witnesses are skipped. A fresh response can replace a future-dated line:
 
     await collectWitnessLines(note, policy, { clock, readTile, signal, keepLines: true });
 
@@ -66,7 +68,7 @@ If the quorum is not met, store `note` and call again with `keepLines: true`. Th
     const { witnesses } = witnessFaults({ storedNote, receivedNote, computedRoot: null, proof: [] }, policy);
     // Each entry has keyName, keyIDHex, stored, received and faults. For a fork, pass the evidence of compareCheckpoints.
 
-`reference/quorum-intersection.mjs` shows how many witness keys must sign two inconsistent checkpoints before both can pass one policy. Zero means that the log needs none (draft section 7):
+`reference/quorum-intersection.mjs` shows how many witness keys must sign two inconsistent checkpoints before both can pass one policy. Zero means that the log needs none. The function fails with `TLOG_POLICY_QUORUM_UNREACHABLE` if the eligible witnesses cannot satisfy the quorum (draft section 7):
 
     const { minKeys, minNames, first, second } = quorumIntersection(policy);
 
@@ -102,7 +104,7 @@ If another call stores a larger state before the signature is complete, `checkpo
 
 While a log changes from one ML-DSA-87 key to another, `previousKey: { publicKey, sign }` in the settings adds a line by the old key, so readers and witnesses that admit only one of the keys can use each checkpoint.
 
-If the error says `UNKNOWN`, the write of the state gave no result, and `previous` is the state that the entries were to follow. Repeat the call with the same entries and `repeat: { previous }` in the settings, with the `previous` of the last error, until an answer is not `UNKNOWN`. The entries are then added only if they are not in the log at that place.
+If the error says `UNKNOWN`, the call does not know whether the entries are in the log, and `previous` is the state that they were to follow. Repeat the call with the same entries and `repeat: { previous }` in the settings, with the `previous` of the last error that has one, until an answer is not `UNKNOWN`. An error can be `UNKNOWN` without `previous`, for example after a getter of `repeat` that throws. Such a call has written nothing; keep the value that you have. The entries are then added only if they are not in the log at that place.
 
 If the process can stop during a call, also set `record`. It gets this state before each write, stores it with the entries, and returns true after it is durable. After a restart, repeat the call from the last recorded state, or as a new call if there is none. The first process must have ended. Without `record`, a `previous` from an earlier error can be out of date after a stop, and a call from it can add the entries twice.
 
@@ -124,9 +126,10 @@ This example does not look at the result of `writeFile`. If files were written, 
 
 `publishCheckpoint` writes the checkpoint that clients read. As far as they fit into one note, it keeps the witness lines when the log signs the same tree again and joins the lines that several processes collect. It does not replace a checkpoint that satisfies the policy by one that does not. `publish` above can call it:
 
-    const { checkpoint, published, quorumMet } = await publishCheckpoint(note, policy, { clock }, { read, replace });
+    const { checkpoint, published, quorumMet, comparedWithStored } = await publishCheckpoint(
+      note, policy, { clock, largerTreeNotCompared: true }, { read, replace });
 
-With `readTile`, a larger checkpoint is compared with the stored one before it is written. If the log signed a fork, the call fails with `TLOG_PUBLISH_FORK` and `evidence`, and writes nothing. A log that uses `commitAppend` can give its `readFile`. Here `publicStore` holds `read` and `replace` of the published checkpoint:
+Every call now requires either a `readTile` function or `largerTreeNotCompared: true`. An invalid choice gives `TLOG_PUBLISH_SETTINGS` before the store is used. With `readTile`, a larger checkpoint is compared with the stored one before it is written. A fork found by this comparison gives `TLOG_PUBLISH_FORK` and `evidence`, and writes nothing. `comparedWithStored` reports whether a successful tile comparison applies to the final attempt. A log that uses `commitAppend` can give its `readFile`. Here `publicStore` holds `read` and `replace` of the published checkpoint:
 
     async function append(entries) {
       let signed;
@@ -147,13 +150,17 @@ If `publish` throws, `commitAppend` fails with `TLOG_COMMIT_PUBLISH`, and `cause
 
 `stopAppends` is a function of the log. It has to report its own failure, because the caller of `append` gets only the first error. It keeps the `evidence` in a protected place, because it holds a checkpoint that was signed and not published. `cause` is an enumerable property, so a program that writes the whole error to its log can write this checkpoint too. `TLOG_PUBLISH_ROOT` means a fork of the same size. It has no `evidence`: keep `signed` and the published checkpoint.
 
-Some forks give no error here. `publishCheckpoint` keeps the published checkpoint and compares nothing in two cases: the new tree is smaller, or it is larger and its checkpoint has no quorum and the published one has one, or gets one at the time of a witness line. `published` is then false. Without `readTile`, a larger tree is never compared.
+If the stored checkpoint of the same log has a wrong root at size zero, a larger given checkpoint gives `TLOG_PUBLISH_FORK` with evidence even without `readTile`. The call decides this before it looks at the quorum, and reads no tile for that comparison. A given checkpoint of size zero with the empty tree root gives `TLOG_PUBLISH_ROOT` without evidence in this case. A given checkpoint of size zero with the wrong root fails with `TLOG_POLICY_EMPTY_ROOT` before the store is read.
+
+Some other forks give no error here. `publishCheckpoint` keeps the published checkpoint if the new tree is smaller, or if it is larger and has no quorum and the published one has or will reach its quorum. `published` is then false. With `largerTreeNotCompared: true`, the call skips the comparison with a stored tree of nonzero size and `comparedWithStored` is false.
 
 If the policy asks for witnesses, look at the `witnesses` of `collectWitnessLines` too. A witness that keeps its rules and has signed another tree does not sign the fork. Status 422 is a sign of a fork, or of a fault of the witness. `WITNESS_AHEAD` says that the witness has signed a larger tree. If the log has no checkpoint of that size, this is a sign of a fork or of a restored state. If the quorum needs this witness, it is never met, and `published` stays false. Stop the appends then too, and keep the signed checkpoint, the published one and the files of the log. If the quorum is met without this witness, `publishCheckpoint` finds the fork. Give that call `readTile` too.
 
 Of these functions, only `collectWitnessLines`, `collectSubtreeSignatures`, `compareWitnessViews` and the two of `createTileReader` open network connections.
 
 [Draft](draft.md) defines the technical scope and limits. [Sources](sources.json) pins the upstream documents. [Cases](cases.json) identifies the positive and negative evaluation cases.
+
+`superseded.json` gives the current expectation for replaced vector outcomes. With the recorded inputs, each case in an option group requires the given option to reach its recorded expectation, or its `now` expectation if it has a replacement. Pass `countMlDsa44` to `parseTlogPolicy` and `largerTreeNotCompared` to `publishCheckpoint`. Added result members are outside the index.
 
 This repository can be reviewed and used independently of the CertConcord framework. It does not require the framework's authority hierarchy, operation objects or deployment. The framework selects this work through a pinned dependency and adds its own integration policy.
 
@@ -207,6 +214,7 @@ Run with Node.js 24.15 or later:
     python3 tools/verify-witness-views-vectors.py
     python3 tools/verify-evidence-after-fault-vectors.py
     python3 tools/verify-entry-file-faults-vectors.py
+    python3 tools/verify-quorum-algorithm-vectors.py
     python3 tools/verify-time-limits-vectors.py
     python3 tools/verify-time-limits-each-line-vectors.py
     python3 tools/verify-key-forms-vectors.py

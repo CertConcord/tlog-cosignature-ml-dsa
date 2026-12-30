@@ -3,6 +3,7 @@
 import { types as utilTypes } from 'node:util';
 import { admitPreviousKey, ed25519KeyID } from './add-checkpoint.mjs';
 import { readRecord } from './add-checkpoint-commit.mjs';
+import { copyOwnSlots } from './array-slots.mjs';
 import { isBrokenEmptyTree, lineVerifies } from './checkpoint-follow.mjs';
 import { admitMlDsa87PublicKey, mlDsa87KeyID } from './extension.mjs';
 import { snapshotLogKeys } from './log-keys.mjs';
@@ -17,15 +18,16 @@ const requireValue = (condition, code, extra) => { if (!condition) throw failure
 // The settings are those of `commitAddCheckpoint`. Of `previousKey` only `publicKey` is used.
 function admitSettings(notes, settings, store) {
   try {
-    requireValue(!utilTypes.isProxy(notes) && Array.isArray(notes) && notes.length >= 1 && notes.length <= maxWitnessRestoreNotes &&
-      typeof settings.logKeys === 'function', 'WITNESS_RESTORE_SETTINGS');
+    requireValue(!utilTypes.isProxy(notes) && Array.isArray(notes), 'WITNESS_RESTORE_SETTINGS');
+    const count = notes.length;
+    requireValue(count >= 1 && count <= maxWitnessRestoreNotes && typeof settings.logKeys === 'function', 'WITNESS_RESTORE_SETTINGS');
     const { name, publicKey, previousKey, logKeys } = settings, current = admitMlDsa87PublicKey(publicKey);
     const keys = [{ name, algorithm: 'ml-dsa-87', publicKey: current, keyID: mlDsa87KeyID(name, current) }];
     if (previousKey !== undefined) {
       const previous = admitPreviousKey(name, current, { publicKey: previousKey.publicKey, sign: () => {} });
       keys.push({ name, algorithm: previous.publicKey.asymmetricKeyType, publicKey: previous.publicKey, keyID: previous.keyID });
     }
-    return { texts: Array.from(notes), keys, logKeys, readTile: store.readTile.bind(store) };
+    return { texts: copyOwnSlots(notes, count, 'WITNESS_RESTORE_SETTINGS'), keys, logKeys, readTile: store.readTile.bind(store) };
   } catch { throw failure('WITNESS_RESTORE_SETTINGS'); }
 }
 

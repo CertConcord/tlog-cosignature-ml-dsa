@@ -74,7 +74,7 @@ line('f5-second', 'second', 'f5');
 
 const side = value => typeof value === 'string' ? { checkpoint: value, lines: [value] } : { checkpoint: value[0], lines: value.slice(1) };
 const log = 'log <log>', open = [log, 'quorum none'], one = [log, 'witness w1 <w1>', 'quorum w1'], both = ['log <log>', 'log <log2>', 'quorum none'], names = [log, 'log <second>', 'quorum none'];
-const signed = 'MET', unmet = 'TLOG_POLICY_QUORUM_NOT_MET';
+const signed = 'MET', unmet = 'TLOG_POLICY_QUORUM_NOT_MET', wrongRoot = 'TLOG_POLICY_EMPTY_ROOT';
 const evidenceOf = {};
 const add = async (id, stored, received, expected, { policy = open, results, reads, ...extra } = {}) => {
   const definition = { id: 'checkpoint-follow-' + id, stored: side(stored), received: side(received), policy, ...extra };
@@ -114,9 +114,9 @@ await add('fork-second-tile', 'n256', 'f257', 'INCONSISTENT');
 await add('fork-across-65536-records', 'n300', 'f70000', 'INCONSISTENT');
 await add('fork-older-across-65536-records', 'f70000', 'n300', 'INCONSISTENT');
 await add('fork-with-proof-of-64-hashes', 'n1', 'e-large', 'INCONSISTENT');
-await add('stored-empty-tree-has-other-root', 'n0-bad', 'n5', 'INCONSISTENT', { reads: 0 });
-await add('received-empty-tree-has-other-root', 'n5', 'n0-bad', 'INCONSISTENT', { reads: 0 });
-await add('both-empty-trees-have-other-root', 'n0-bad', 'n0-bad', 'INCONSISTENT', { reads: 0 });
+await add('stored-empty-tree-has-other-root', 'n0-bad', 'n5', 'INCONSISTENT', { results: [wrongRoot, signed], reads: 0 });
+await add('received-empty-tree-has-other-root', 'n5', 'n0-bad', 'INCONSISTENT', { results: [signed, wrongRoot], reads: 0 });
+await add('both-empty-trees-have-other-root', 'n0-bad', 'n0-bad', 'INCONSISTENT', { results: [wrongRoot, wrongRoot], reads: 0 });
 await add('fork-without-quorum', ['n3', 'n3', 'n3-w1'], 'f5', 'INCONSISTENT', { policy: one, results: [signed, unmet] });
 await add('fork-with-quorum', ['n3', 'n3', 'n3-w1'], ['f5', 'f5', 'f5-w1'], 'INCONSISTENT', { policy: one });
 await add('fork-with-damaged-witness-line', ['n3', 'n3', 'n3-w1'], ['f5', 'f5', 'f5-w1-damaged'], 'INCONSISTENT', { policy: one, results: [signed, 'TLOG_POLICY_WITNESS_SIGNATURE'] });

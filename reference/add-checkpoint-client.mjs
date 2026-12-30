@@ -1,4 +1,4 @@
-import { parseAddCheckpointRequest } from './add-checkpoint.mjs';
+import { maxRequestBytes, parseAddCheckpointRequest } from './add-checkpoint.mjs';
 import { types as utilTypes } from 'node:util';
 import { admitMlDsa44PublicKey, admitMlDsa87PublicKey, isMlDsa44Key, mlDsa87KeyID, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { mlDsa44C2spKeyID } from './c2sp-key-id.mjs';
@@ -53,7 +53,9 @@ export function admitResponseKey(name, publicKey) {
 // Shared with witness-collect.mjs; not a public entry point. Returns the body of a
 // 200 response, or the recorded size of a 409 response.
 export async function sendAddCheckpoint(target, requestText, signal) {
-  const response = await fetch(target, { method: 'POST', body: Buffer.from(requestText, 'utf8'), redirect: 'manual', signal });
+  const body = Buffer.from(requestText, 'utf8');
+  if (body.length > maxRequestBytes) throw failure('ADD_CHECKPOINT_REQUEST');
+  const response = await fetch(target, { method: 'POST', body, redirect: 'manual', signal });
   if (response.status === 409) {
     const type = (response.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
     const body = await boundedText(response);
@@ -76,9 +78,9 @@ export function responseLine(body, checkpoint, { name, hint, verificationKey, ve
   // match the admitted witness is validated.
   let selected;
   for (const line of body.slice(0, -1).split('\n')) {
-    const match = /^— (\S+) (\S+)$/u.exec(line);
-    if (!match || match[1] !== name || !/^[A-Za-z0-9+/]{8}/.test(match[2])) continue;
-    if (!Buffer.from(match[2].slice(0, 8), 'base64').subarray(0, 4).equals(hint)) continue;
+    const match = /^— ([^ ]+) (\S+)$/u.exec(line);
+    if (!match || match[1] !== name || !/^[A-Za-z0-9+/]{6}/.test(match[2])) continue;
+    if (!Buffer.from(match[2].slice(0, 6), 'base64').equals(hint)) continue;
     const payload = Buffer.from(match[2], 'base64');
     if (!/^[A-Za-z0-9+/]+={0,2}$/.test(match[2]) || payload.toString('base64') !== match[2] || payload.length <= 12)
       throw failure('ADD_CHECKPOINT_RESPONSE');
@@ -105,7 +107,9 @@ export async function postAddCheckpoint(prefix, requestText, witness, { signal }
   const { name, publicKey, at, maxFutureSkew = 30 } = witness ?? {};
   if (!Number.isSafeInteger(at) || at < 0 || !Number.isSafeInteger(maxFutureSkew) || maxFutureSkew < 0)
     throw failure('ADD_CHECKPOINT_TIME');
-  const { checkpoint } = parseAddCheckpointRequest(requestText);
+  const { oldSize, proof, checkpoint } = parseAddCheckpointRequest(requestText);
+  if (oldSize > checkpoint.size || (oldSize === 0n && proof.length !== 0))
+    throw failure('ADD_CHECKPOINT_REQUEST');
   const key = admitResponseKey(name, publicKey);
   // `fetch` takes null as no signal.
   if (signal !== undefined && signal !== null && !isAbortSignal(signal)) throw failure('ADD_CHECKPOINT_SIGNAL');

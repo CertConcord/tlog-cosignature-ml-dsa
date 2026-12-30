@@ -1,6 +1,7 @@
 // Compares the stored state of a tiled log with checkpoints that the log has signed, after
 // the state store was restored. Nothing here signs or writes.
 import { types as utilTypes } from 'node:util';
+import { copyOwnSlots } from './array-slots.mjs';
 import { isBrokenEmptyTree, readSigned } from './checkpoint-follow.mjs';
 import { readState } from './tlog-commit.mjs';
 import { admittedPolicy } from './tlog-policy.mjs';
@@ -12,8 +13,10 @@ const requireValue = (condition, code, extra) => { if (!condition) throw failure
 
 function admitSettings(notes, store) {
   try {
-    requireValue(!utilTypes.isProxy(notes) && Array.isArray(notes) && notes.length >= 1 && notes.length <= maxRestoreNotes, 'TLOG_RESTORE_SETTINGS');
-    return { texts: Array.from(notes), readFile: store.readFile.bind(store) };
+    requireValue(!utilTypes.isProxy(notes) && Array.isArray(notes), 'TLOG_RESTORE_SETTINGS');
+    const count = notes.length;
+    requireValue(count >= 1 && count <= maxRestoreNotes, 'TLOG_RESTORE_SETTINGS');
+    return { texts: copyOwnSlots(notes, count, 'TLOG_RESTORE_SETTINGS'), readFile: store.readFile.bind(store) };
   } catch { throw failure('TLOG_RESTORE_SETTINGS'); }
 }
 

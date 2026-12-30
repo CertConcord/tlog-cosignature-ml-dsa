@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { buildNote, runCase, verifierKey } from './key-rotation-fixtures.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
@@ -11,7 +12,12 @@ const fields = ['noteSha256', 'expected', 'signerCalls', 'body', 'monitorNoteSha
 const recorded = item => Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]]));
 
 assert.equal(vector.cases.length, 31);
-for (const item of vector.cases) test(item.id, async () => assert.deepEqual(await runCase(vector, item), recorded(item)));
+for (const item of vector.cases) test(item.id, async () => {
+  const replay = () => runCase(vector, item);
+  const expected = recorded(item);
+  assert.deepEqual(await replay(), expected);
+  await checkCountingDefault(item.id, expected, replay);
+});
 
 test('the old signatures are the stored lines of the tlog-policy vectors', () => {
   const [[path, digest]] = Object.entries(vector.sourceVectors);

@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -125,8 +127,15 @@ for case in vector['cases']:
             if case['kind'] == 'verify':
                 leaf = bytes.fromhex(case['leafHashHex'])
                 need(len(leaf) == 32, 'TLOG_PROOF_LEAF_HASH')
-                policy = shared.parse_policy(vector['policies'][case['policy']].encode())
-                code, counted, _, _ = shared.check_note(checkpoint, policy, case['settings'])
+                legacy = count_for(case)
+                policy_bytes = vector['policies'][case['policy']].encode()
+                policy = shared.parse_policy(policy_bytes, count_ml_dsa_44=legacy)
+                code, counted, rejected, _ = shared.check_note(checkpoint, policy, case['settings'])
+                if case['id'] == 'tlog-proof-witnesses-stale':
+                    assert [line['reason'] for line in rejected] == ['STALE', 'ALGORITHM']
+                    including_44 = shared.parse_policy(policy_bytes, count_ml_dsa_44=True)
+                    open_code, _, open_rejected, _ = shared.check_note(checkpoint, including_44, case['settings'])
+                    assert open_code == case['expected'] and [line['reason'] for line in open_rejected] == ['STALE', 'STALE']
                 need(code == 'VALID', code)
                 origin, size, node = parse_checkpoint(checkpoint)
                 need(index < size, 'TLOG_PROOF_INDEX_RANGE')

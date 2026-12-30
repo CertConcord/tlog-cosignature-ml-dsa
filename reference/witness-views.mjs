@@ -7,7 +7,7 @@ import { computeSmallerRoot, isBrokenEmptyTree, policyResult, readSigned } from 
 import { readClock } from './clock.mjs';
 import { checkWitnessLine, fetchMonitorNote, monitorEndpoint } from './monitor-client.mjs';
 import { isAbortSignal } from './signal.mjs';
-import { admittedPolicy } from './tlog-policy.mjs';
+import { admittedPolicy, countedKinds } from './tlog-policy.mjs';
 import { parseMonitorCheckpointEnvelope } from './transport.mjs';
 
 const mapEntries = Map.prototype.entries;
@@ -20,9 +20,11 @@ function admitPrefixes(prefixes, witnesses, origin) {
   requireValue(!utilTypes.isProxy(prefixes) && utilTypes.isMap(prefixes), 'WITNESS_VIEWS_SETTINGS');
   const targets = new Map();
   for (const [name, prefix] of Reflect.apply(mapEntries, prefixes, [])) {
-    const octets = typeof name === 'string' ? Buffer.from(name, 'utf8').toString('latin1') : null;
-    requireValue(witnesses.some(witness => witness.name === octets), 'WITNESS_VIEWS_SETTINGS');
-    targets.set(octets, monitorEndpoint(prefix, origin));
+    const bytes = typeof name === 'string' ? Buffer.from(name, 'utf8')
+      : utilTypes.isUint8Array(name) && Buffer.isBuffer(name) ? Buffer.from(new Uint8Array(name)) : null;
+    const witness = bytes && witnesses.find(item => Buffer.compare(Buffer.from(item.name, 'latin1'), bytes) === 0);
+    requireValue(witness && !targets.has(witness.name), 'WITNESS_VIEWS_SETTINGS');
+    targets.set(witness.name, monitorEndpoint(prefix, origin));
   }
   requireValue(targets.size > 0, 'WITNESS_VIEWS_SETTINGS');
   return targets;
@@ -143,7 +145,7 @@ export async function compareWitnessViews(storedNote, policy, { prefixes, clock,
   let newest = null;
   if (result === 'CONSISTENT') {
     const { source, note, size, root } = distinct.reduce((a, b) => b.size > a.size ? b : a);
-    newest = { source, note, size, root: Buffer.from(root), policy: policyResult(note, policy, { at: now(), maxFutureSkew, ...(source === null ? {} : { maxAge }) }) };
+    newest = { source, note, size, root: Buffer.from(root), policy: policyResult(note, policy, { at: now(), maxFutureSkew, ...(source === null ? {} : { maxAge }) }), ...countedKinds(admitted) };
   }
   return { result, witnesses: records.map(({ report }) => report), evidence, unverified: [...unverified.values()], newest };
 }

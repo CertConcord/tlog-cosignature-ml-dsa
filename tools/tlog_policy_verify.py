@@ -28,6 +28,13 @@ class Refused(Exception):
     pass
 
 
+class Policy(tuple):
+    def __new__(cls, logs, witnesses, groups, quorum, count_ml_dsa_44):
+        policy = super().__new__(cls, (logs, witnesses, groups, quorum))
+        policy.count_ml_dsa_44 = count_ml_dsa_44
+        return policy
+
+
 def need(condition, code):
     if not condition:
         raise Refused(code)
@@ -76,7 +83,8 @@ def verifier_key(octets, role):
     return name, expected, algorithm, raw
 
 
-def parse_policy(data):
+def parse_policy(data, *, count_ml_dsa_44=False):
+    need(type(count_ml_dsa_44) is bool, 'TLOG_POLICY_SETTINGS')
     need(0 < len(data) <= 1048576 and data.endswith(b'\n'), 'TLOG_POLICY_ENCODING')
     allowed = {9, 10, *range(0x20, 0x7f), *range(0x80, 0x100)}
     need(set(data) <= allowed, 'TLOG_POLICY_ENCODING')
@@ -134,7 +142,7 @@ def parse_policy(data):
     need(not set(log_keys) & set(witness_keys), 'TLOG_POLICY_KEY_ROLES')
     identities = [k[:2] for k in [*logs, *witnesses.values()]]
     need(len(set(identities)) == len(identities), 'TLOG_POLICY_KEY_AMBIGUOUS')
-    return logs, witnesses, groups, quorums[0]
+    return Policy(logs, witnesses, groups, quorums[0], count_ml_dsa_44)
 
 
 def ml_dsa_verifies(key, origin, size, node, payload, start=0):
@@ -145,8 +153,7 @@ def ml_dsa_verifies(key, origin, size, node, payload, start=0):
     if len(signature) != SIG[algorithm]:
         return False
     try:
-        LIB[algorithm].verify(raw, message, signature)
-        return True
+        return LIB[algorithm].verify(raw, message, signature) is not False
     except Exception:
         return False
 
@@ -158,9 +165,35 @@ def witnessed(name, groups, counted):
     return name in counted
 
 
+def can_count(policy, key):
+    return policy.count_ml_dsa_44 or key[2] == 'ml-dsa-87'
+
+
+def quorum_met(policy, names):
+    _, witnesses, groups, quorum = policy
+    eligible = {name for name in names if name in witnesses and can_count(policy, witnesses[name])}
+    return quorum == b'none' or witnessed(quorum, groups, eligible)
+
+
+def reachable_quorum(policy):
+    _, witnesses, groups, quorum = policy
+    witnesses = {name: key for name, key in witnesses.items() if can_count(policy, key)}
+    if quorum == b'none':
+        return witnesses, {}
+    reachable = set(witnesses)
+    usable = {}
+    for name, (threshold, members) in groups.items():
+        members = [member for member in members if member in reachable]
+        if len(members) >= threshold:
+            usable[name] = threshold, members
+            reachable.add(name)
+    need(quorum in reachable, 'TLOG_POLICY_QUORUM_UNREACHABLE')
+    return witnesses, usable
+
+
 def check_note(note, policy, settings):
     """Return (code, counted, not counted, logs)."""
-    logs, witnesses, groups, quorum = policy
+    logs, witnesses, _, _ = policy
     at, skew = settings['at'], settings.get('maxFutureSkew', 30)
     need(logs, 'TLOG_POLICY_NO_LOG')
     text, _, tail = note.partition('\n\n')
@@ -199,7 +232,9 @@ def check_note(note, policy, settings):
         stamp = int.from_bytes(payload[:8], 'big')
         need(stamp > 0 and ml_dsa_verifies(key, origin, size, node, payload), 'TLOG_POLICY_WITNESS_SIGNATURE')
         entry = {'name': name.decode('latin-1'), 'keyName': key[0], 'algorithm': key[2], 'timestamp': stamp}
-        if stamp > at + skew:
+        if not can_count(policy, key):
+            rejected.append({**entry, 'reason': 'ALGORITHM'})
+        elif stamp > at + skew:
             rejected.append({**entry, 'reason': 'FUTURE'})
         elif 'maxAge' in settings and at - stamp > settings['maxAge']:
             rejected.append({**entry, 'reason': 'STALE'})
@@ -207,5 +242,5 @@ def check_note(note, policy, settings):
             counted.append(entry)
     need(signed_logs, 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED')
     names = {entry['name'].encode('latin-1') for entry in counted}
-    code = 'VALID' if quorum == b'none' or witnessed(quorum, groups, names) else 'TLOG_POLICY_QUORUM_NOT_MET'
+    code = 'VALID' if quorum_met(policy, names) else 'TLOG_POLICY_QUORUM_NOT_MET'
     return code, counted, rejected, signed_logs

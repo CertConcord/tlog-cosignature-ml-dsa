@@ -12,6 +12,7 @@ export const sha = value => createHash('sha256').update(value).digest('hex');
 export const sourcePaths = ['vectors/key-rotation.json', 'vectors/tlog-policy.json'];
 const [rotation, policies] = sourcePaths.map(path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url))));
 export const storedCheckpoints = { one: rotation.checkpoints.one };
+export const outcomeFields = ['expected', 'note', 'path', 'tileReads', 'storedResult', 'receivedResult', 'evidence'];
 const join = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
 
 // `records`: entry i is the prefix and i, or the text that `changed` lists for i.
@@ -53,8 +54,8 @@ export function noteOf(vector, { checkpoint, lines }) {
   const line = id => vector.lines[id]?.text ?? rotation.lines[id]?.text ?? policies.lines[id];
   return `${origin}\n${size}\n${Buffer.from(rootHex, 'hex').toString('base64')}\n${extension ? extension + '\n' : ''}\n${lines.map(line).join('')}`;
 }
-export const policyOf = (vector, lines) => parseTlogPolicy(Buffer.from(lines.map(line => line.replace(/<([a-z0-9-]+)>/g, (_, id) =>
-  vector.keys[id] ? verifierKey(vector.keys[id]) : rotation.keys[id] ? verifierKey(rotation.keys[id]) : policies.vkeys[id]) + '\n').join('')));
+export const policyOf = (vector, lines, counting) => parseTlogPolicy(Buffer.from(lines.map(line => line.replace(/<([a-z0-9-]+)>/g, (_, id) =>
+  vector.keys[id] ? verifierKey(vector.keys[id]) : rotation.keys[id] ? verifierKey(rotation.keys[id]) : policies.vkeys[id]) + '\n').join('')), counting);
 
 const code = error => { if (typeof error.code !== 'string') throw error; return { expected: error.code, ...(error.note && { note: error.note }), ...(error.path && { path: error.path }) }; };
 const flip = (bytes, at) => { const copy = Buffer.from(bytes); copy[at] ^= 1; return copy; };

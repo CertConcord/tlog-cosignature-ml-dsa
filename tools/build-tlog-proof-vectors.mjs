@@ -10,6 +10,7 @@ import { mlDsa87KeyID, subtreeInput } from '../reference/extension.mjs';
 import { describeProof, proofBytes } from '../reference/tlog-proof-fixtures.mjs';
 import { formatTlogProof, parseTlogProof, tlogLeafHash, verifyTlogProof } from '../reference/tlog-proof.mjs';
 import { parseTlogPolicy } from '../reference/tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from '../reference/quorum-count-fixtures.mjs';
 import { leafHash, treeHash } from './merkle-consistency-tree.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -193,6 +194,7 @@ const vector = {
   origin, recordPrefixAscii: 'certconcord-tlog-proof-leaf-', checkpoints, policies, cases,
 };
 for (const item of cases) {
+  const counting = countingForCase(item.id);
   let outcome = 'VALID', value;
   try {
     if (item.kind === 'format') {
@@ -205,10 +207,16 @@ for (const item of cases) {
       item.fileBytes = bytes.length;
       item.fileSha256 = sha(bytes);
       const parsed = parseTlogProof(bytes);
-      if (item.kind === 'verify')
-        item.result = describeProof(verifyTlogProof(parsed, Buffer.from(item.leafHashHex, 'hex'), parseTlogPolicy(Buffer.from(policies[item.policy])), item.settings));
+      if (item.kind === 'verify') {
+        const policy = parseTlogPolicy(Buffer.from(policies[item.policy]), counting);
+        const result = verifyTlogProof(parsed, Buffer.from(item.leafHashHex, 'hex'), policy, item.settings);
+        item.result = describeProof(removeCountMarker(result, counting));
+      }
     }
-  } catch (error) { outcome = error.code ?? String(error); }
+  } catch (error) {
+    outcome = error.code ?? String(error);
+    if (outcome === 'TLOG_POLICY_QUORUM_NOT_MET') removeCountMarker(error, counting);
+  }
   assert.equal(outcome, item.expected, item.id);
 }
 writeFileSync(new URL('../vectors/tlog-proof.json', import.meta.url), JSON.stringify(vector, null, 2) + '\n');

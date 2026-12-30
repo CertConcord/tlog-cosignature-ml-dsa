@@ -14,7 +14,8 @@ const requireValue = (condition, code) => { if (!condition) throw failure(code);
 // signature is not required, because the line of a witness covers the origin, size and root.
 export function witnessFaults(evidence, policy) {
   const admitted = admittedPolicy(policy);
-  const { storedNote, receivedNote, computedRoot, proof } = readEvidence(evidence);
+  const inspected = readEvidence(evidence);
+  const { storedNote, receivedNote, computedRoot, proofLength } = inspected;
   const stored = parseMonitorCheckpointEnvelope(storedNote), received = parseMonitorCheckpointEnvelope(receivedNote);
   const { origin } = stored;
   requireValue(origin === received.origin, 'CHECKPOINT_FOLLOW_ORIGIN');
@@ -22,8 +23,8 @@ export function witnessFaults(evidence, policy) {
 
   // Evidence that is given has to hold. Two signatures of one statement are no fault, also
   // if the statement is an empty tree with a wrong root.
-  const given = needsNoProof(stored, received) || computedRoot !== null || proof.length > 0;
-  if (given) requireInconsistency(stored, received, computedRoot, proof);
+  const given = needsNoProof(stored, received) || computedRoot !== null || proofLength > 0;
+  if (given) requireInconsistency(stored, received, inspected);
   const twoTrees = given && !(stored.size === received.size && stored.root.equals(received.root));
 
   const witnesses = [];

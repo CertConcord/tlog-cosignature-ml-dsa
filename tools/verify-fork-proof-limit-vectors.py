@@ -231,16 +231,16 @@ class Model:
         return [line for _, line in lines] if all(signs(key, checkpoint, line[2]) and in_time(key, line[2]) for key, line in lines) else []
 
     def check(self, checkpoint, policy):
-        logs, witnesses, groups, quorum = policy
+        logs, witnesses, _, _ = policy
         signed = [key for key in logs if self.log_lines(checkpoint, [key])]
         counted = set()
         for name, key in witnesses.items():
             for line in self.lines_for('policy line', checkpoint['lines'], key)[:1]:
                 need(signs(key, checkpoint, line[2]), 'TLOG_POLICY_WITNESS_SIGNATURE')
-                if in_time(key, line[2]):
+                if shared.can_count(policy, key) and in_time(key, line[2]):
                     counted.add(name)
         need(signed, 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED')
-        return quorum == b'none' or shared.witnessed(quorum, groups, counted), len(signed), len(counted)
+        return shared.quorum_met(policy, counted), len(signed), len(counted)
 
     def followed(self, item, policy):
         checkpoint = self.parse(note_of(item))

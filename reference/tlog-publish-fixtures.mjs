@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { sha } from './checkpoint-follow-fixtures.mjs';
 import { checkpointBody, verifierKey } from './key-rotation-fixtures.mjs';
 import { parseTlogPolicy } from './tlog-policy.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 
 export const sourcePath = 'vectors/tlog-policy.json';
 const policies = JSON.parse(readFileSync(new URL(`../${sourcePath}`, import.meta.url)));
@@ -27,14 +28,14 @@ export function namesOf(vector, text) {
   const names = new Map([...Object.keys(policies.lines), ...Object.keys(vector.lines)].map(id => [lineOf(vector, id), id]));
   return !text.includes('\n\n') ? [] : text.slice(text.indexOf('\n\n') + 2).split(/(?<=\n)/).map(line => names.get(line) ?? `fill-${line.split(' ')[1].split('/')[1]}-${Buffer.from(line.trimEnd().split(' ')[2], 'base64')[4]}`);
 }
-export const policyOf = (vector, lines) => parseTlogPolicy(Buffer.from(lines.map(line =>
-  line.replace(/<([a-z0-9-]+)>/g, (_, id) => vector.keys[id] ? verifierKey(vector.keys[id]) : policies.vkeys[id]) + '\n').join('')));
+export const policyOf = (vector, lines, counting) => parseTlogPolicy(Buffer.from(lines.map(line =>
+  line.replace(/<([a-z0-9-]+)>/g, (_, id) => vector.keys[id] ? verifierKey(vector.keys[id]) : policies.vkeys[id]) + '\n').join('')), counting);
 
 // Each step lets one operation of a call take effect, such as "a read" or "a replace", with
 // an optional fault. "a finish" does all operations that are left, and "time 5" sets the
 // clock. A call that has operations left at the end is stopped.
 export async function runCase(vector, item) {
-  const policy = policyOf(vector, item.policy), pending = {}, answers = {}, writes = [];
+  const counting = countingForCase(item.id), policy = policyOf(vector, item.policy, counting), pending = {}, answers = {}, writes = [];
   let stored = noteOf(vector, item.stored), time = item.at ?? vector.at;
   const storeOf = id => {
     const wait = (kind, effect) => new Promise((resolve, reject) => { pending[id] = { kind, effect, resolve, reject }; });
@@ -55,7 +56,11 @@ export async function runCase(vector, item) {
   };
   for (const [id, { note, attempts }] of Object.entries(item.calls)) {
     answers[id] = null;
-    publishCheckpoint(noteOf(vector, note), policy, { clock: () => time, ...(attempts && { attempts }) }, storeOf(id)).then(({ checkpoint, ...rest }) => ({ checkpoint: sha(checkpoint), ...rest }), error => {
+    publishForCase(item.id, noteOf(vector, note), policy, { clock: () => time, ...(attempts && { attempts }) }, storeOf(id)).then(result => {
+      const { checkpoint, comparedWithStored, ...rest } = removeCountMarker(result, counting);
+      if (comparedWithStored !== false) throw new Error('unexpected comparison');
+      return { checkpoint: sha(checkpoint), ...rest };
+    }, error => {
       if (typeof error.code !== 'string') throw error;
       if (error.message !== error.code || 'cause' in error) throw new Error('error with other content');
       return { code: error.code };

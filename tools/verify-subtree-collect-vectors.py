@@ -14,6 +14,8 @@ import json
 import re
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('verify_checkpoint_follow', root / 'tools/verify-checkpoint-follow-vectors.py')
 follow = importlib.util.module_from_spec(spec)
@@ -77,8 +79,7 @@ def is_subtree(start, end):
 
 
 def quorum_result(policy, names):
-    _, _, groups, quorum = policy
-    return {'quorumMet': quorum == b'none' or shared.witnessed(quorum, groups, names), 'quorumNone': quorum == b'none'}
+    return {'quorumMet': shared.quorum_met(policy, names), 'quorumNone': policy[3] == b'none'}
 
 
 def answer(reply, key, origin, start, end, node, drop_time):
@@ -113,7 +114,7 @@ def answer(reply, key, origin, start, end, node, drop_time):
 
 def derive(case, limit=63, time_at_start=False, drop_time=False, any_log=False, one_good_log=False, any_name=False):
     lines = [re.sub('<url:([a-z]+)>', r'http://127.0.0.1/\1', line) for line in case['policy']]
-    policy = follow.read_policy(lines)
+    policy = follow.read_policy(lines, count_ml_dsa_44=count_for(case))
     note = follow.read_side(case['note'], policy)
     urls = {words[1].encode(): words[3] for words in map(str.split, lines) if words[0] == 'witness' and len(words) == 4}
     start, end, size, origin = int(case['start']), int(case['end']), note['size'], note['origin']
@@ -167,7 +168,8 @@ def derive(case, limit=63, time_at_start=False, drop_time=False, any_log=False, 
 
 
 def derive_offline(case, any_origin=False, repeated=False):
-    policy, item = follow.read_policy(case['policy']), case['subtree']
+    policy = follow.read_policy(case['policy'], count_ml_dsa_44=count_for(case))
+    item = case['subtree']
     start, end, node, origin = int(item['start']), int(item['end']), bytes.fromhex(item['rootHex']), item['origin']
     if not any_origin and origin not in [key[0] for key in policy[0]]:
         return {'expected': 'SUBTREE_SIGNATURES_ORIGIN'}

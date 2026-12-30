@@ -13,7 +13,7 @@ import { collectSubtreeSignatures } from './subtree-collect.mjs';
 import { policyOf } from './subtree-collect-fixtures.mjs';
 import { entries, materials, publicKey, requestOf, settingsOf } from './subtree-previous-key-fixtures.mjs';
 import { verifyCheckpointPolicy } from './tlog-policy.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 import { namesOf, noteOf as publishedNote } from './tlog-publish-fixtures.mjs';
 import { collectWitnessLines } from './witness-collect.mjs';
 import { listen } from './witness-collect-fixtures.mjs';
@@ -115,7 +115,7 @@ const runners = {
     const store = { read: async () => { reads++; return text; }, replace: async (previous, next) => { if (previous !== text) return false; writes++; text = next; return true; } };
     const common = () => ({ reads, writes, final: text && namesOf(published, text) });
     try {
-      const result = await publishCheckpoint(publishedNote(published, base.note), policyOf(published, base.policy), { clock: () => item.at, ...limitsOf(item) }, store);
+      const result = await publishForCase(item.id, publishedNote(published, base.note), policyOf(published, base.policy), { clock: () => item.at, ...limitsOf(item) }, store);
       return { expected: result.published ? 'PUBLISHED' : 'KEPT', quorumMet: result.quorumMet, ...common() };
     } catch (error) { return { expected: codeOf(error), ...common() }; }
   },

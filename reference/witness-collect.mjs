@@ -6,7 +6,7 @@ import { logSignatureStatus } from './add-checkpoint.mjs';
 import { readThrowingClock } from './clock.mjs';
 import { maxConsistencyProofHashes } from './consistency.mjs';
 import { isAbortSignal } from './signal.mjs';
-import { admittedPolicy, cheapestQuorum, quorumMet, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { admittedPolicy, canCount, cheapestQuorum, countedKinds, quorumMet, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { consistencyProofFromTiles, requiredTiles } from './tlog-tiles.mjs';
 import { maxCheckpointBytes, maxCheckpointSignatures, parseCheckpointEnvelope } from './transport.mjs';
 
@@ -150,12 +150,15 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
   }
   const received = records.filter(({ line, place }) => line !== null && place === undefined)
     .map(record => ({ record, name: record.name, length: Buffer.byteLength(record.line) }));
+  // A line that can count takes space before one that cannot.
+  const counting = new Set(admitted.witnesses.filter(witness => canCount(admitted, witness)).map(({ name }) => name));
+  const ranked = [...received.filter(({ name }) => counting.has(name)), ...received.filter(({ name }) => !counting.has(name))];
   const freeLines = maxCheckpointSignatures - lines.length, freeBytes = maxCheckpointBytes - Buffer.byteLength(note);
   // The received lines that fit, those of `first` before the others. Null if `first` does not fit.
   const select = first => {
     const used = new Set();
     let count = 0, bytes = 0;
-    for (const item of [...received.filter(({ name }) => first.includes(name)), ...received.filter(({ name }) => !first.includes(name))]) {
+    for (const item of [...ranked.filter(({ name }) => first.includes(name)), ...ranked.filter(({ name }) => !first.includes(name))]) {
       if (count < freeLines && bytes + item.length <= freeBytes) { used.add(item); count++; bytes += item.length; }
       else if (first.includes(item.name)) return null;
     }
@@ -180,5 +183,5 @@ export async function collectWitnessLines(note, policy, { clock, maxFutureSkew =
   }
   const text = `${checkpoint.body}\n${lines.join('')}`;
   const verified = applyPolicy(text, policy, { at, maxFutureSkew });
-  return { note: text, quorumMet: verified !== null, verified, witnesses: records.map(({ report }) => report) };
+  return { note: text, quorumMet: verified !== null, ...countedKinds(admitted), verified, witnesses: records.map(({ report }) => report) };
 }

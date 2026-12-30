@@ -245,9 +245,10 @@ for (const [id, name] of [['at-the-limit', filler], ['over-the-limit', filler + 
 add('quorum-names-in-two-groups', 'quorumIntersection', { policy: ['witness b1 <log-44-as-witness>', 'witness a1 <a87>', 'witness b2 <log-87-as-witness>', 'witness a2 <b87>',
   'group g all b1 a1', 'group h all b2 a2', 'group q all g h', 'quorum q'] });
 
-for (const [id, input] of Object.entries(inputs)) {
-  const { expected, ...details } = await runCase(vector, input, record);
-  vector.cases.push({ id: 'names-and-comparisons-' + id, expected, ...(Object.keys(details).length && { details }), input });
+for (const [suffix, input] of Object.entries(inputs)) {
+  const id = 'names-and-comparisons-' + suffix;
+  const { expected, ...details } = await runCase(vector, { ...input, id }, record);
+  vector.cases.push({ id, expected, ...(Object.keys(details).length && { details }), input });
 }
 const text = JSON.stringify(vector, null, 1) + '\n';
 writeFileSync(new URL('../vectors/names-and-comparisons.json', import.meta.url), text);

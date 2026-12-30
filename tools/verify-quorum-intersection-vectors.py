@@ -100,7 +100,12 @@ def least_set(node, groups):
 
 
 def derive(case, spread_is_counted=False, unreachable_counts=False, names_are_keys=False):
-    _, witnesses, groups, quorum = read_policy(case['policy'])
+    policy = read_policy(case['policy'])
+    quorum = policy[3]
+    try:
+        witnesses, groups = shared.reachable_quorum(policy)
+    except shared.Refused as error:
+        return {'expected': str(error)}
     if quorum == b'none':
         return {'minKeys': 0, 'minNames': 0, 'quorumNone': True, 'first': [], 'second': [], 'common': []}
     reached = leaves(quorum, groups)

@@ -3,6 +3,7 @@ import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { mlDsa87C2spKeyID, mlDsa87C2spVerifierKey, mlDsa87WitnessVerifierKey } from './c2sp-key-id.mjs';
 import { subtreeInput } from './extension.mjs';
 import { parseTilePath } from './tlog-tiles.mjs';
@@ -18,7 +19,12 @@ const fields = ['expected', 'requests', 'tileReads', 'noteSha256', 'counted', 'w
 const recorded = item => Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]]));
 
 assert.equal(vector.cases.length, 44);
-for (const item of vector.cases) test(item.id, { timeout: 30000 }, async () => assert.deepEqual(await runCase(vector, item), recorded(item)));
+for (const item of vector.cases) test(item.id, { timeout: 30000 }, async () => {
+  const replay = () => runCase(vector, item);
+  const expected = recorded(item);
+  assert.deepEqual(await replay(), expected);
+  await checkCountingDefault(item.id, expected, replay);
+});
 
 test('the source vectors of the witness collection cases are unchanged', () => {
   for (const [path, digest] of Object.entries(vector.sourceVectors)) assert.equal(sha(read(path)), digest, path);

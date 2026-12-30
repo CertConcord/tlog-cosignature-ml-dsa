@@ -73,7 +73,7 @@ const keyCount = note => parseCheckpointEnvelope(note).signatures.length;
 // A log in memory. `publish` uses `publishCheckpoint` with the policy `log.policy`.
 function openLog(policy) {
   const files = new Map(), log = { state: null, files, policy, public: null, served: [] };
-  log.publish = note => publishCheckpoint(note, log.policy, { clock: () => at }, {
+  log.publish = note => publishCheckpoint(note, log.policy, { clock: () => at, largerTreeNotCompared: true }, {
     read: async () => log.public,
     replace: async (previous, next) => { assert.equal(previous, log.public); log.public = next; log.served.push(next); return true; },
   });

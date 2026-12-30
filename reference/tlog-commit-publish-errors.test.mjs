@@ -270,10 +270,10 @@ test('a smaller fork, and a larger one below a quorum that comes with time, give
   }
 });
 
-test('without readTile a larger fork replaces the published checkpoint', async () => {
+test('with largerTreeNotCompared a larger fork replaces the published checkpoint', async () => {
   const { checkpoint } = await openLog().append(['x', 'y']);
   let stored = published;
   const store = { read: async () => stored, replace: async (_, next) => (stored = next, true) };
-  assert.equal((await publishCheckpoint(checkpoint, witnessPolicy(), { clock: () => at }, store)).published, true);
+  assert.equal((await publishCheckpoint(checkpoint, witnessPolicy(), { clock: () => at, largerTreeNotCompared: true }, store)).published, true);
   assert.equal(stored, checkpoint);
 });

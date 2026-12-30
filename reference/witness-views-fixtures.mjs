@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { noteOf, policyOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
 import { listen } from './witness-collect-fixtures.mjs';
 import { compareWitnessViews } from './witness-views.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 
 // `fill` adds that many signature lines of unknown keys, `fillOctets` one line with that many octets.
 export const viewNote = (vector, { fill = 0, fillOctets = 0, ...side }) => noteOf(vector, side) +
@@ -55,8 +56,10 @@ export async function runViews(vector, item, change = {}) {
   };
   const prefixes = new Map(Object.entries(item.prefixes).map(([name, id]) => [name, address(id) + (item.path ?? '')]));
   try {
-    const result = await compareWitnessViews(viewNote(vector, item.stored), policyOf(vector, item.policy),
+    const counting = countingForCase(item.id);
+    const result = await compareWitnessViews(viewNote(vector, item.stored), policyOf(vector, item.policy, counting),
       { prefixes, clock, readTile, signal: abort.signal, ...(item.maxAge !== undefined && { maxAge: item.maxAge }) });
+    removeCountMarker(result.newest, counting);
     return { value: result, clockReads: responses, outcome: { expected: result.result, requests, tileReads,
       witnesses: result.witnesses.map(({ name, result: code, status, size, root }) => ({ name: name.toString(), result: code,
         ...(status !== undefined && { status }), ...(size !== undefined && { size: size.toString(), rootHex: root.toString('hex') }) })),

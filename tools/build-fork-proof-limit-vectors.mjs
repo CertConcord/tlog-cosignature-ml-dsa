@@ -144,7 +144,7 @@ add('policy-witness-keys-with-near-ids', 'verifyCheckpointPolicy', { ...one, pol
 add('subtree-signatures-key-id-byte-3', 'verifySubtreeSignatures', { checkpoint: 'one', idByte, policy: ['log <log-ed>', 'witness a <witness>', 'quorum a'] });
 
 for (const [id, input] of Object.entries(inputs)) {
-  const { expected, ...details } = await runCase(vector, input, record);
+  const { expected, ...details } = await runCase(vector, { ...input, id: 'fork-proof-limit-' + id }, record);
   vector.cases.push({ id: 'fork-proof-limit-' + id, expected, ...(Object.keys(details).length && { details }), input });
 }
 const text = JSON.stringify(vector, null, 1) + '\n';

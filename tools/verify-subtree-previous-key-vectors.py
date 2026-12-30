@@ -12,6 +12,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('verify_checkpoint_follow', root / 'tools/verify-checkpoint-follow-vectors.py')
 follow = importlib.util.module_from_spec(spec)
@@ -174,7 +176,8 @@ for case in vector['cases']:
 
 for case in vector['collectCases']:
     listed = [(words[1], words[2].strip('<>')) for words in map(str.split, case['policy']) if words[0] == 'witness']
-    records, statuses, calls, signed = [], [], [0, 0], []
+    records, statuses, calls, signed, eligible = [], [], [0, 0], [], []
+    legacy = count_for(case)
     for name, key in listed:
         # Each key of the policy gets a request with its own line.
         line = next(item for item in case['lines'] if decode(lines[item]['text'])[:4] == witness_key(*keys[key])[1])
@@ -186,10 +189,12 @@ for case in vector['collectCases']:
             answer = next(shared.strict_base64(item['base64']) for item in signatures.values()
                           if sha((item['base64'] + '\n').encode()) == outcome['responseSha256'])
             signed.append(sha(answer))
+            if legacy or witness_key(*keys[key])[2] == 'ml-dsa-87':
+                eligible.append(name)
     # The quorum of each policy is any one of its witnesses.
     assert (case['policy'][-1], len(listed)) in {('quorum old', 1), ('quorum new', 1), ('quorum g', 2)}
-    assert [case[field] for field in ('statuses', 'calls', 'quorumMet', 'witnesses', 'signatures')] == [sorted(statuses), calls, bool(signed), records, signed], case['id']
-    assert case['expected'] == ('QUORUM' if signed else 'NO_QUORUM'), case['id']
+    assert [case[field] for field in ('statuses', 'calls', 'quorumMet', 'witnesses', 'signatures')] == [sorted(statuses), calls, bool(eligible), records, signed], case['id']
+    assert case['expected'] == ('QUORUM' if eligible else 'NO_QUORUM'), case['id']
 
 
 def changed(**rule):

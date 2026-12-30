@@ -12,6 +12,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from superseded_index import present_case
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('checkpoint_follow', root / 'tools/verify-checkpoint-follow-vectors.py')
 follow = importlib.util.module_from_spec(spec)
@@ -96,7 +98,9 @@ def derive(case, drop=None):
     def answer(published, met):
         return result(f"{'PUBLISHED' if published else 'KEPT'}_{'MET' if met else 'UNMET'}")
 
-    note.met(policy, now())
+    policy_code = follow.policy_result(note.text, policy, {'at': now(), 'maxFutureSkew': skew})
+    if policy_code not in ('MET', 'TLOG_POLICY_QUORUM_NOT_MET'):
+        return result(policy_code)
     while True:
         calls.append('read')
         at = now()
@@ -108,6 +112,9 @@ def derive(case, drop=None):
                 return result('TLOG_PUBLISH_STORED')
             if stored.origin != note.origin:
                 return result('TLOG_PUBLISH_ORIGIN')
+            # A stored empty tree with another root is found without tiles.
+            if stored.size == 0 and stored.root != follow.EMPTY and note.size > 0 and drop != 'an empty tree is a prefix':
+                return result('TLOG_PUBLISH_FORK', evidence={'storedSha256': sha(stored.text.encode()).hex(), 'receivedSha256': sha(note.text.encode()).hex(), 'computedRootHex': None, 'proof': []})
             if note.size < stored.size:
                 return answer(False, stored_met)
             if note.size == stored.size:
@@ -177,10 +184,12 @@ for name, line in vector['lines'].items():
     assert (key_name, identifier) == key[:2] and int.from_bytes(payload[:8], 'big') == line['timestamp'], name
     assert shared.ml_dsa_verifies(key, target['origin'], int(target['size']), bytes.fromhex(target['rootHex']), payload) != line.get('damaged', False), name
 assert len({case['id'] for case in vector['cases']}) == len(vector['cases'])
+expectations = {case['id']: stored_outcome(present_case(case)) for case in vector['cases']}
 for case in vector['cases']:
-    assert derive(case) == stored_outcome(case), (case['id'], derive(case), stored_outcome(case))
-    if case['expected'] == 'TLOG_PUBLISH_FORK':
-        old, new, evidence = Note((case.get('lost') or [case['stored']])[-1]), Note(case['note']), case['evidence']
+    expected, outcome = expectations[case['id']], derive(case)
+    assert outcome == expected, (case['id'], outcome, expected)
+    if expected['expected'] == 'TLOG_PUBLISH_FORK':
+        old, new, evidence = Note((case.get('lost') or [case['stored']])[-1]), Note(case['note']), expected['evidence']
         proof = [bytes.fromhex(item) for item in evidence['proof']]
         if old.size == 0:
             assert old.root != follow.EMPTY and evidence['computedRootHex'] is None and not proof
@@ -188,19 +197,25 @@ for case in vector['cases']:
             computed = bytes.fromhex(evidence['computedRootHex'])
             assert computed != old.root and follow.holds(old.size, new.size, computed, new.root, proof), case['id']
 
-changed = lambda rule: {short(case) for case in vector['cases'] if derive(case, rule) != stored_outcome(case)}
-forks = {short(case) for case in vector['cases'] if case['expected'] == 'TLOG_PUBLISH_FORK'}
-empty = {'fork-of-an-empty-tree-with-another-root', 'lost-to-an-empty-tree-with-the-same-root'}
-read_twice = {short(case) for case in vector['cases'] if case['clockReads'] > 1 + case['storeCalls'].count('read') or case['expected'] == 'TLOG_PUBLISH_CLOCK'}
+wrong_zero = next(case for case in vector['cases'] if short(case) == 'fork-of-an-empty-tree-with-another-root')
+assert derive({**wrong_zero, 'note': wrong_zero['stored'], 'stored': None}) == {
+    'expected': 'TLOG_POLICY_EMPTY_ROOT', 'tileReads': [], 'clockReads': 1, 'storeCalls': [], 'finalSha256': None,
+}
+
+changed = lambda rule: {short(case) for case in vector['cases'] if derive(case, rule) != expectations[case['id']]}
+by_id = {short(case): expectations[case['id']] for case in vector['cases']}
+forks = {name for name, expected in by_id.items() if expected['expected'] == 'TLOG_PUBLISH_FORK'}
+empty = {'fork-of-an-empty-tree-with-another-root', 'lost-to-an-empty-tree-with-the-same-root', 'empty-tree-with-another-root-without-tiles'}
+read_twice = {name for name, expected in by_id.items()
+              if expected['clockReads'] > 1 + expected['storeCalls'].count('read') or expected['expected'] == 'TLOG_PUBLISH_CLOCK'}
 controls = {
     'the trees are not compared': forks - empty,
     'an empty tree is a prefix': empty,
-    'a tile fault is a fork': {short(case) for case in vector['cases'] if case['expected'] == 'TLOG_PUBLISH_TILE'},
+    'a tile fault is a fork': {name for name, expected in by_id.items() if expected['expected'] == 'TLOG_PUBLISH_TILE'},
     'compared after the quorum': {'kept-for-its-quorum', 'kept-for-its-quorum-and-a-fork'},
     'one time for the attempt': read_twice,
     'written when the quorum is lost': {'clock-goes-back-and-the-stored-quorum-is-kept'},
     'every attempt is compared': {'lost-to-the-same-tree'},
-    'the size is remembered': {'lost-to-an-empty-tree-with-the-same-root'},
     'the root is remembered': {'lost-to-a-fork-of-the-same-size'},
 }
 for rule, expected in controls.items():

@@ -2,6 +2,43 @@
 
 What each public snapshot changes for a consumer, newest first.
 
+## Draft 01 snapshot: an index of changed vector expectations
+
+- `superseded.json` records replacements and groups cases whose indexed expectation requires the given option. Pass `countMlDsa44` to `parseTlogPolicy` and `largerTreeNotCompared` to `publishCheckpoint`. Added result members are outside the index. The vector files keep their original bytes.
+
+## Draft 01 snapshot: explicit checkpoint publication consistency
+
+- The `publishCheckpoint` interface changes. Give a `readTile` function or set `largerTreeNotCompared: true` on every call. Giving both or neither, or a `largerTreeNotCompared` that is neither undefined nor a boolean, fails with `TLOG_PUBLISH_SETTINGS` before the store is used. An undefined or false `largerTreeNotCompared` leaves `readTile` required. Change the callers before the update: a `publish` of `commitAppend` that gives neither fails with `TLOG_COMMIT_PUBLISH` after the state and the files are written, and the published checkpoint stays as it was. After the correction, call `commitAppend` without entries to try the publication again, and check `published`: a larger checkpoint can still need witness lines before it replaces the published one.
+- Every result includes `comparedWithStored`. It is true when a tile comparison verified the stored tree used in the final attempt, including a reused comparison or a decision to keep that tree after comparison. With `largerTreeNotCompared: true` it is always false. A stored checkpoint with the wrong empty tree root still gives `TLOG_PUBLISH_FORK` for a larger checkpoint in either mode.
+
+## Draft 01 snapshot: empty tree roots in checkpoint policy
+
+- The policy check refuses a checkpoint of size zero whose root is other than the empty tree hash with `TLOG_POLICY_EMPTY_ROOT`.
+- `publishCheckpoint` reports `TLOG_POLICY_EMPTY_ROOT` for a given checkpoint of size zero with the wrong root before reading the store. If the stored checkpoint of the same log has a wrong root at size zero, a larger given checkpoint gives `TLOG_PUBLISH_FORK` with evidence even without `readTile`. The call decides this before it looks at the quorum, and reads no tile for that comparison. A given checkpoint of size zero with the empty tree root gives `TLOG_PUBLISH_ROOT` without evidence in this case.
+
+## Draft 01 snapshot: array slots, consistency inputs and request size
+
+- `checkLogState` and `checkWitnessState` read every checkpoint slot within the original array length. An iterator cannot omit a note, and a missing slot gives the function's settings error. Evidence proofs, proof formatting, subtree signatures and removable-file paths now follow the same rule.
+- `verifyConsistency` returns false for a size outside the unsigned 64-bit range or a root or proof node whose intrinsic byte length is other than 32.
+- `commitAddCheckpoint` and `commitThenSign` ignore an own `byteLength` property on the request. They return 400 for a body over 1,048,576 bytes before copying it.
+
+## Draft 01 snapshot: witness request and response validation
+
+- `postAddCheckpoint` accepts a valid response from an admitted witness whose name contains U+FEFF. A response line with the admitted name and key ID and a decoded payload of 12 bytes or less gives `ADD_CHECKPOINT_RESPONSE` even when a valid line for that key is present.
+- `compareWitnessViews` accepts Buffer keys in `prefixes`, so a caller can name witnesses using policy bytes that are not UTF-8. Two keys for the same witness fail with `WITNESS_VIEWS_SETTINGS`.
+- `collectWitnessLines` reports `ADD_CHECKPOINT_REQUEST` for a request over 1,048,576 bytes before sending. `postAddCheckpoint` also reports this error before sending when the old size exceeds the checkpoint size or a proof is supplied at old size zero.
+
+## Draft 01 snapshot: stored file pairs and monitor response errors
+
+- If a failed read of the body in `getMonitorCheckpoint` has a `code` that starts with `MONITOR_` or one that is neither a string nor a number, the `cause` of the error `MONITOR_RESPONSE` is undefined. Before, it was that value.
+- A state store could keep an entry bundle without its level 0 tile, or the tile without its bundle, and `commitAppend` could continue. A call that reads such a state now fails with `TLOG_TILES_MISSING`, unless another check of the stored files fails first, until the missing file is back in the stored state.
+
+## Draft 01 snapshot: a quorum counts ML-DSA-87 cosignatures
+
+- A policy counts only ML-DSA-87 witness cosignatures by default. Set `countMlDsa44: true` in the second argument to `parseTlogPolicy` to retain the previous count. With the default count, `publishCheckpoint` can replace a stored checkpoint whose quorum depended on ML-DSA-44 cosignatures with a larger checkpoint that has no quorum. The parser reports a non-boolean value, or `null` as the settings, as `TLOG_POLICY_SETTINGS`. A valid excluded line appears in `notCounted` with `ALGORITHM`, ahead of the time checks.
+- Collecting witness lines and joining checkpoints give eligible lines priority when space is short. `quorumIntersection` uses eligible witnesses and reports `TLOG_POLICY_QUORUM_UNREACHABLE` when they cannot satisfy the quorum.
+- With the option enabled, `mlDsa44Counted: true` appears in the policy summary, checkpoint and proof verification results, `TLOG_POLICY_QUORUM_NOT_MET` details, subtree signature collection and verification, witness cosignature collection, checkpoint publication, and quorum intersection. It also appears beside `policy` in the `stored`, `received` and `newest` comparison objects.
+
 ## Draft 01 snapshot: a repeated append does not depend on other entries
 
 - A call of `commitAppend` with `repeat` reads its entries from the entry bundles. If another entry in one of these bundles was wrong, the call failed with `TLOG_TILES_ENTRY_HASH` and UNKNOWN, although its own entries were right. If the bundle is full and can be split into 256 entries, only the entries of the call are now compared with their hashes. Files of the state that are not written yet are still checked as a whole.

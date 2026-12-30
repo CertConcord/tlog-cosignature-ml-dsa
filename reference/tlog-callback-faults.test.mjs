@@ -140,7 +140,7 @@ const noStore = () => ({ read: unused('read'), replace: unused('replace'), publi
 const signal = () => new AbortController().signal;
 
 const functions = {
-  publishCheckpoint: ['TLOG_PUBLISH_CLOCK', clock => publishCheckpoint(note, policy, { clock }, { read: unused('read'), replace: unused('replace') })],
+  publishCheckpoint: ['TLOG_PUBLISH_CLOCK', clock => publishCheckpoint(note, policy, { clock, largerTreeNotCompared: true }, { read: unused('read'), replace: unused('replace') })],
   collectSubtreeSignatures: ['SUBTREE_COLLECT_CLOCK', clock => collectSubtreeSignatures(note, policy, { start: 0n, end: 2n, clock, readTile: unused('readTile'), signal: signal() })],
   compareWitnessViews: ['WITNESS_VIEWS_CLOCK', clock => views('none', clock, signal())],
   commitAddCheckpoint: ['ADD_CHECKPOINT_POLICY', clock => commitAddCheckpoint(request(), witnessSettings(clock), noStore())],

@@ -82,7 +82,8 @@ export function parseTlogProof(bytes) {
 export function formatTlogProof({ index, proof, checkpoint, unauthenticatedExtra = null }) {
   requireValue(typeof index === 'bigint', 'TLOG_PROOF_INDEX');
   requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof), 'TLOG_PROOF_HASH');
-  requireValue(proof.length <= maxInclusionProofHashes, 'TLOG_PROOF_LIMIT');
+  const count = proof.length;
+  requireValue(count <= maxInclusionProofHashes, 'TLOG_PROOF_LIMIT');
   requireValue(typeof checkpoint === 'string', 'CHECKPOINT_ENCODING');
   let head = header + '\n';
   if (unauthenticatedExtra !== null) {
@@ -91,7 +92,11 @@ export function formatTlogProof({ index, proof, checkpoint, unauthenticatedExtra
     requireValue(extra.length > 0, 'TLOG_PROOF_EXTRA');
     head += `extra ${extra.toString('base64')}\n`;
   }
-  head += `index ${index}\n` + Array.from(proof, node => hash32(node, 'TLOG_PROOF_HASH').toString('base64') + '\n').join('');
+  head += `index ${index}\n`;
+  for (let i = 0; i < count; i++) {
+    requireValue(Object.hasOwn(proof, i), 'TLOG_PROOF_HASH');
+    head += hash32(proof[i], 'TLOG_PROOF_HASH').toString('base64') + '\n';
+  }
   const bytes = Buffer.from(`${head}\n${checkpoint}`, 'utf8');
   parseTlogProof(bytes);
   requireValue(index < parseCheckpointEnvelope(checkpoint).size, 'TLOG_PROOF_INDEX_RANGE');

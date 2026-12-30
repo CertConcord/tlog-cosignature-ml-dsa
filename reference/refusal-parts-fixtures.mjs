@@ -10,7 +10,7 @@ import { subtreeInput } from './extension.mjs';
 import { getMonitorCheckpoint } from './monitor-client.mjs';
 import { runCase as runWhole } from './refusal-conditions-fixtures.mjs';
 import { parseTlogPolicy, verifyCheckpointPolicy } from './tlog-policy.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 import { formatTilePath } from './tlog-tiles.mjs';
 import { assertCheckpointLogSignature, parseCheckpointEnvelope, verifySubtreeCheckpoint } from './transport.mjs';
 
@@ -48,10 +48,10 @@ const calls = {
   assertCheckpointLogSignature: ({ text, name, keyIDHex }) => `size ${assertCheckpointLogSignature(text, { name, keyID: hex(keyIDHex) }).size}`,
   processMonitorCheckpoint: ({ note }) => `status ${processMonitorCheckpoint(`${'0'.repeat(64)}/checkpoint`, () => note).status}`,
   // Publishes the log lines of the listed logs over a note that has one log line and the witness line.
-  async publishCheckpoint({ logs }) {
+  async publishCheckpoint({ id, logs }) {
     const policy = policyOf(logs), first = body + logLines[0] + witnessLine;
     let stored = first;
-    const { published } = await publishCheckpoint(body + logLines.slice(0, logs).join(''), policy, { clock: () => monitor.at },
+    const { published } = await publishForCase(id, body + logLines.slice(0, logs).join(''), policy, { clock: () => monitor.at },
       { read: () => stored, replace: (previous, next) => { if (previous !== stored) return false; stored = next; return true; } });
     verifyCheckpointPolicy(stored, policy, { at: monitor.at });
     return `${published ? 'published' : 'kept'}, ${parseCheckpointEnvelope(stored).signatures.length} lines, ${stored === first ? 'unchanged' : 'changed'}`;

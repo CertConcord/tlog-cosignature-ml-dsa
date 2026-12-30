@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { checkpointBody, verifierKey } from './key-rotation-fixtures.mjs';
 import { parseTlogPolicy } from './tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { collectWitnessLines } from './witness-collect.mjs';
 
 export const sha = value => createHash('sha256').update(value).digest('hex');
@@ -94,7 +95,10 @@ export async function runCase(vector, item) {
   };
   const common = () => ({ requests, tileReads, ...(item.clock ? { clockReads: reads } : {}) });
   try {
-    const result = await collectWitnessLines(buildNote(vector, item), parseTlogPolicy(Buffer.from(text, 'latin1')), { clock, readTile, attempts: item.attempts, keepLines: item.keepLines, maxFutureSkew: item.maxFutureSkew, signal: abort.signal });
+    const counting = countingForCase(item.id);
+    const result = await collectWitnessLines(buildNote(vector, item), parseTlogPolicy(Buffer.from(text, 'latin1'), counting), { clock, readTile, attempts: item.attempts, keepLines: item.keepLines, maxFutureSkew: item.maxFutureSkew, signal: abort.signal });
+    removeCountMarker(result, counting);
+    removeCountMarker(result.verified, counting);
     return { expected: result.quorumMet ? 'QUORUM_MET' : 'QUORUM_NOT_MET', ...common(), noteSha256: sha(result.note),
       counted: result.verified?.witnesses.map(({ name }) => name.toString()) ?? null,
       witnesses: result.witnesses.map(({ name, result: code, status, latestSize }) => ({ name: name.toString(), result: code,

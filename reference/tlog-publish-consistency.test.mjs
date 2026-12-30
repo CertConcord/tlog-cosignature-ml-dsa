@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync, sign } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkPresent, presentCase } from './superseded-fixtures.mjs';
 import { mlDsa87C2spVerifierKey } from './c2sp-key-id.mjs';
 import { compareCheckpoints, verifyInconsistency } from './checkpoint-follow.mjs';
 import { treeOf } from './checkpoint-follow-fixtures.mjs';
@@ -14,9 +15,11 @@ const vector = JSON.parse(readFileSync(new URL('../vectors/tlog-publish-consiste
 const flip = bytes => { const copy = Buffer.from(bytes); copy[31] ^= 1; return copy; };
 
 for (const item of vector.cases) test(item.id, async () => {
+  const expected = presentCase(item);
   const { outcome, evidence, policy, received } = await runCase(vector, item);
-  assert.deepEqual(outcome, Object.fromEntries(outcomeFields.filter(field => field in item).map(field => [field, item[field]])));
-  assert.equal(evidence !== null, item.expected === 'TLOG_PUBLISH_FORK');
+  checkPresent(item, outcome);
+  assert.deepEqual(outcome, Object.fromEntries(outcomeFields.filter(field => field in expected).map(field => [field, expected[field]])));
+  assert.equal(evidence !== null, expected.expected === 'TLOG_PUBLISH_FORK');
   if (evidence) {
     assert.equal(evidence.receivedNote, received);
     verifyInconsistency(evidence, policy);
@@ -43,7 +46,56 @@ test('readTile that is not a function is refused before the store is read', asyn
   assert.equal(calls, 0);
   let stored = textOf(vector, item.stored);
   const open = { read: () => stored, replace: (previous, next) => { stored = next; return true; } };
-  assert.equal((await publishCheckpoint(received, policy, { clock: () => vector.at, readTile: undefined }, open)).published, true);
+  assert.equal((await publishCheckpoint(received, policy, { clock: () => vector.at, readTile: undefined, largerTreeNotCompared: true }, open)).published, true);
+});
+
+test('publication requires an explicit mode even for a first or equal checkpoint', async () => {
+  const item = vector.cases.find(({ id }) => id === 'tlog-publish-consistency-larger');
+  const { policy, received } = await runCase(vector, item);
+  const readTile = () => assert.fail('unexpected tile read');
+  const clock = () => vector.at;
+  for (const previous of [null, received]) {
+    const calls = [];
+    const store = { read: () => { calls.push('read'); return previous; }, replace: () => { calls.push('replace'); return true; } };
+    for (const mode of [{}, { largerTreeNotCompared: false }, { readTile, largerTreeNotCompared: true },
+      { readTile: null, largerTreeNotCompared: true }, ...[null, 1, 'true', {}, () => true].flatMap(value => [
+        { largerTreeNotCompared: value }, { readTile, largerTreeNotCompared: value },
+      ])]) {
+      await assert.rejects(publishCheckpoint(received, policy, { clock, ...mode }, store), { code: 'TLOG_PUBLISH_SETTINGS' });
+    }
+    assert.deepEqual(calls, []);
+    for (const mode of [{ readTile }, { readTile, largerTreeNotCompared: false }, { largerTreeNotCompared: true }]) {
+      const values = { clock, maxFutureSkew: 30, attempts: 4, readTile: undefined, largerTreeNotCompared: undefined, ...mode };
+      const settings = {}, reads = [];
+      for (const [key, value] of Object.entries(values)) Object.defineProperty(settings, key, { get: () => { reads.push(key); return value; } });
+      assert.deepEqual(await publishCheckpoint(received, policy, settings, store),
+        { checkpoint: received, published: true, quorumMet: true, comparedWithStored: false });
+      assert.deepEqual(reads.sort(), Object.keys(values).sort());
+      assert.deepEqual(calls.splice(0), previous === null ? ['read', 'replace'] : ['read']);
+    }
+  }
+});
+
+for (const [id, compared] of [
+  ['larger', true], ['smaller', false], ['same-tree', false], ['kept-for-its-quorum', false],
+  ['after-the-empty-tree', false], ['fork-without-tiles', false], ['lost-to-the-same-tree', true],
+  ['lost-to-a-larger-tree', false], ['clock-goes-back-and-the-stored-quorum-is-kept', true],
+  ['larger-without-a-quorum-on-both-sides', true], ['lost-to-another-size', true], ['lost-after-the-first-was-compared', true],
+]) test(`comparedWithStored for ${id}`, async () => {
+  const item = vector.cases.find(entry => entry.id === `tlog-publish-consistency-${id}`);
+  const { outcome, comparedWithStored } = await runCase(vector, item);
+  assert.equal(outcome.expected, item.expected);
+  assert.equal(comparedWithStored, compared);
+});
+
+test('a refused write followed by a quorum decision does not report the earlier comparison', async () => {
+  const item = vector.cases.find(({ id }) => id === 'tlog-publish-consistency-clock-goes-back-by-the-skew');
+  const { outcome, comparedWithStored } = await runCase(vector, { ...item, lost: [item.stored],
+    times: [vector.at, vector.at, vector.at, vector.at - 31] });
+  assert.equal(outcome.expected, 'KEPT_UNMET');
+  assert.deepEqual(outcome.storeCalls, ['read', 'replace', 'read']);
+  assert.deepEqual(outcome.tileReads, item.tileReads);
+  assert.equal(comparedWithStored, false);
 });
 
 test('a reader that answers with promises can use one buffer, and one tile is read at a time', async () => {
@@ -178,4 +230,43 @@ test('a log with an old state does not publish the fork', async () => {
   for (const [path, bytes] of oldFiles) files.set(path, bytes);
   await assert.rejects(append('x', 'y'), { code: 'TLOG_COMMIT_PUBLISH' });
   assert.deepEqual([failures, published], [['TLOG_PUBLISH_FORK'], last]);
+});
+
+test('each attempt reports its own comparison', async () => {
+  const find = id => vector.cases.find(entry => entry.id === `tlog-publish-consistency-${id}`);
+  // The second attempt finds no stored checkpoint, so it compares nothing.
+  const removed = await runCase(vector, { ...find('larger'), lost: [null] });
+  assert.deepEqual(removed.outcome.storeCalls, ['read', 'replace', 'read', 'replace']);
+  assert.equal(removed.comparedWithStored, false);
+  // The comparison with a stored tree of size zero is reused, and reads no tile either time.
+  const empty = find('after-the-empty-tree'), again = await runCase(vector, { ...empty, lost: [empty.stored] });
+  assert.deepEqual(again.outcome.storeCalls, ['read', 'replace', 'read', 'replace']);
+  assert.deepEqual(again.outcome.tileReads, []);
+  assert.equal(again.comparedWithStored, false);
+});
+
+test('the settings are read once for all attempts, and false selects no mode', async () => {
+  const item = vector.cases.find(({ id }) => id === 'tlog-publish-consistency-larger');
+  const { policy, received } = await runCase(vector, item);
+  let stored = textOf(vector, item.stored), writes = 0;
+  const reads = { readTile: 0, largerTreeNotCompared: 0 };
+  const readTile = async path => treeOf(vector, item.tree ?? item.note.checkpoint).read(path);
+  const settings = { clock: () => vector.at,
+    get readTile() { reads.readTile++; return readTile; },
+    get largerTreeNotCompared() { reads.largerTreeNotCompared++; return false; } };
+  const store = { read: () => stored, replace: (previous, next) => { if (writes++ === 0) return false; stored = next; return true; } };
+  assert.equal((await publishCheckpoint(received, policy, settings, store)).comparedWithStored, true);
+  assert.equal(writes, 2);
+  assert.deepEqual(reads, { readTile: 1, largerTreeNotCompared: 1 });
+});
+
+test('a refused choice reads no method of the store', async () => {
+  const item = vector.cases.find(({ id }) => id === 'tlog-publish-consistency-larger');
+  const { policy, received } = await runCase(vector, item);
+  const reads = [], store = { get read() { reads.push('read'); return () => null; }, get replace() { reads.push('replace'); return () => true; } };
+  const readTile = () => assert.fail('unexpected tile read');
+  for (const mode of [{}, { readTile, largerTreeNotCompared: true }, { largerTreeNotCompared: 1 }, { readTile: null, largerTreeNotCompared: true }]) {
+    await assert.rejects(publishCheckpoint(received, policy, { clock: () => vector.at, ...mode }, store), { code: 'TLOG_PUBLISH_SETTINGS' });
+  }
+  assert.deepEqual(reads, []);
 });

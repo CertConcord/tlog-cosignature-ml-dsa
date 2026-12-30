@@ -14,7 +14,7 @@ import { collectSubtreeSignatures } from './subtree-collect.mjs';
 import { commitAppend } from './tlog-commit.mjs';
 import { parseTlogPolicy, parseVerifierKey, verifyCheckpointPolicy } from './tlog-policy.mjs';
 import { formatTlogProof, parseTlogProof, tlogLeafHash, verifyTlogProof } from './tlog-proof.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 import { checkLogState } from './tlog-restore.mjs';
 import { appendEntries, inclusionProofFromTiles, requiredAppendFiles, requiredTiles } from './tlog-tiles.mjs';
 import { collectWitnessLines } from './witness-collect.mjs';
@@ -233,8 +233,8 @@ const entries = {
     await collectWitnessLines(noteOf(small, ids), policyOf('none', address), { clock: () => at, readTile, signal: abort() });
     return 'ACCEPTED';
   }),
-  publishCheckpointGiven: async ids => (await publishCheckpoint(noteOf(small, ids), policyOf(), { clock: () => at }, store())).published,
-  publishCheckpointStored: async ids => (await publishCheckpoint(noteOf(large, ['good']), policyOf(), { clock: () => at }, store(noteOf(small, ids)))).published,
+  publishCheckpointGiven: async (ids, id) => (await publishForCase(id, noteOf(small, ids), policyOf(), { clock: () => at }, store())).published,
+  publishCheckpointStored: async (ids, id) => (await publishForCase(id, noteOf(large, ['good']), policyOf(), { clock: () => at }, store(noteOf(small, ids)))).published,
   collectSubtreeSignatures: ids => withServer(() => ({ status: 500 }), async address => {
     await collectSubtreeSignatures(noteOf(small, [...ids, 'witness']), policyOf('none', address), { start: 0n, end: 2n, clock: () => at, readTile, signal: abort() });
     return 'ACCEPTED';
@@ -264,11 +264,11 @@ async function witnessState(record, ids) {
   return `${result} ${treeText(largest)}, next ${treeText(next)} ${next.timestamp} ${found}`;
 }
 export const entryNames = Object.keys(entries);
-export const runEntry = ({ entry: name, lines: ids }) => code(() => entries[name](ids));
+export const runEntry = ({ entry: name, lines: ids, id }) => code(() => entries[name](ids, id));
 
 // The repair of a stored checkpoint, step by step.
-const publish = async (note, stored, quorum) => {
-  const { checkpoint, published, quorumMet } = await publishCheckpoint(note, policyOf(quorum), { clock: () => at }, stored), after = await stored.read();
+const publish = async (id, note, stored, quorum) => {
+  const { checkpoint, published, quorumMet } = await publishForCase(id, note, policyOf(quorum), { clock: () => at }, stored), after = await stored.read();
   return `published ${published}, quorumMet ${quorumMet}, ${checkpoint === after ? 'gives the stored note' : 'gives another note'}, ${checkpoint === note ? 'the new one' : 'not the new one'}`;
 };
 const logState = async (state, note) => {
@@ -277,11 +277,11 @@ const logState = async (state, note) => {
 };
 const tooSmall = { size: 1n };
 const repairs = {
-  async log({ fault }) {
+  async log({ id, fault }) {
     const first = grow(start, new Map(), 'entry', 1), original = noteOf(small, [fault, 'witness']), repaired = noteOf(small, ['mlDsa', 'witness']);
     const stored = store(original), used = store(noteOf(large, ['good'])), steps = [];
     const step = async (name, run) => steps.push([name, String(await code(run))]);
-    await step('publish a larger checkpoint before the repair', () => publish(noteOf(large, ['good']), stored));
+    await step('publish a larger checkpoint before the repair', () => publish(id, noteOf(large, ['good']), stored));
     await step('writes before the repair', () => stored.writes.length);
     await step('check the original', () => logState(pick(small), original));
     await step('check the repaired note, equal state', () => logState(pick(small), repaired));
@@ -293,38 +293,38 @@ const repairs = {
     await step('writes after another write', () => used.writes.length);
     await step('replace', () => stored.replace(original, repaired));
     await step('stored text is the repaired note', async () => await stored.read() === repaired);
-    await step('publish a smaller checkpoint', async () => `${await publish(noteOf({ ...tooSmall, root: first.root }, ['good']), stored)}, writes ${stored.writes.length}`);
-    await step('publish a larger checkpoint', () => publish(noteOf(large, ['good']), stored));
+    await step('publish a smaller checkpoint', async () => `${await publish(id, noteOf({ ...tooSmall, root: first.root }, ['good']), stored)}, writes ${stored.writes.length}`);
+    await step('publish a larger checkpoint', () => publish(id, noteOf(large, ['good']), stored));
     return steps;
   },
-  async extension({ fault, repaired: ids }) {
+  async extension({ id, fault, repaired: ids }) {
     const tree = { ...small, extension: 'extension line\n' }, stored = store(noteOf(tree, ids)), steps = [];
     const step = async (name, run) => steps.push([name, String(await code(run))]);
-    await step('publish before the repair', () => publish(noteOf(large, ['good']), store(noteOf(tree, [fault, 'good']))));
-    await step('publish after the repair', () => publish(noteOf(large, ['good']), stored));
+    await step('publish before the repair', () => publish(id, noteOf(large, ['good']), store(noteOf(tree, [fault, 'good']))));
+    await step('publish after the repair', () => publish(id, noteOf(large, ['good']), stored));
     await step('writes', () => stored.writes.length);
     return steps;
   },
-  async witness({ quorum }) {
+  async witness({ id, quorum }) {
     const others = quorum === 'either' ? ['good', 'secondWitness'] : ['good'];
     const original = noteOf(small, [...others, 'changedWitnessBit']), repaired = noteOf(small, others), steps = [];
     const step = async (name, run) => steps.push([name, String(await code(run))]);
-    await step('publish before the repair', () => publish(noteOf(large, ['good', 'witness']), store(original), quorum));
-    await step('larger checkpoint with the line of the witness', () => publish(noteOf(large, ['good', 'witness']), store(repaired), quorum));
-    await step('larger checkpoint without it', () => publish(noteOf(large, ['good']), store(repaired), quorum));
-    await step('smaller checkpoint', () => publish(noteOf({ ...tooSmall, root: sha256('small-order') }, ['good']), store(repaired), quorum));
+    await step('publish before the repair', () => publish(id, noteOf(large, ['good', 'witness']), store(original), quorum));
+    await step('larger checkpoint with the line of the witness', () => publish(id, noteOf(large, ['good', 'witness']), store(repaired), quorum));
+    await step('larger checkpoint without it', () => publish(id, noteOf(large, ['good']), store(repaired), quorum));
+    await step('smaller checkpoint', () => publish(id, noteOf({ ...tooSmall, root: sha256('small-order') }, ['good']), store(repaired), quorum));
     const stored = store(repaired);
-    await step('same tree with a new line of the witness', async () => (await publish(noteOf(small, ['good', 'witness']), stored, quorum)));
-    await step('then a larger checkpoint without a line of the witness', () => publish(noteOf(large, ['good']), stored, quorum));
-    await step('then a larger checkpoint with it', () => publish(noteOf(large, ['good', 'witness']), stored, quorum));
+    await step('same tree with a new line of the witness', async () => (await publish(id, noteOf(small, ['good', 'witness']), stored, quorum)));
+    await step('then a larger checkpoint without a line of the witness', () => publish(id, noteOf(large, ['good']), stored, quorum));
+    await step('then a larger checkpoint with it', () => publish(id, noteOf(large, ['good', 'witness']), stored, quorum));
     return steps;
   },
-  async unreadable() {
+  async unreadable({ id }) {
     const stored = store('not a checkpoint\n');
-    return [['publish', await code(() => publish(noteOf(large, ['good']), stored))], ['writes', String(stored.writes.length)]];
+    return [['publish', await code(() => publish(id, noteOf(large, ['good']), stored))], ['writes', String(stored.writes.length)]];
   },
   // While the stored checkpoint has no quorum, `publish` of commitAppend writes nothing.
-  async append({ publish: given }) {
+  async append({ id, publish: given }) {
     let state = pick(small);
     const written = new Map(files), clients = noteOf(small, ['good']), stored = store(clients), steps = [];
     const target = { read: async () => state, readFile: async path => written.get(path) ?? null,
@@ -346,7 +346,7 @@ const repairs = {
       const own = answer.checkpoint.slice(answer.checkpoint.indexOf('\n\n') + 2);
       steps.push(['members', Object.keys(answer).sort().join(' ')], ['result', treeText(answer)],
         ['lines of the checkpoint', own.split(/(?<=\n)/).map(line => line.startsWith(`\u2014 ${origin} `) ? 'log' : 'other').join(' ')],
-        ['publish it with the line of the witness', await code(() => publish(answer.checkpoint + lines.witness(large), stored, 'w'))]);
+        ['publish it with the line of the witness', await code(() => publish(id, answer.checkpoint + lines.witness(large), stored, 'w'))]);
     }
     return steps;
   },

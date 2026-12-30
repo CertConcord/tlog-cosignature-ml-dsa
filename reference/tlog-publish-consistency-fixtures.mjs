@@ -1,7 +1,7 @@
 // Runs the cases of vectors/tlog-publish-consistency.json: publishCheckpoint with the hash tiles
 // of the new tree. Used by the vector builder and the Node test only.
 import { noteOf, policyOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 
 const flip = bytes => { const copy = Buffer.from(bytes); copy[0] ^= 1; return copy; };
 export const textOf = (vector, side) => side === null ? null : noteOf(vector, side);
@@ -40,10 +40,11 @@ export async function runCase(vector, item) {
     },
   };
   const settings = { clock: () => times[Math.min(clockReads++, times.length - 1)], ...(!item.withoutTiles && { readTile: readerOf(vector, item, tileReads) }) };
-  let answer, evidence = null;
+  let answer, evidence = null, comparedWithStored;
   try {
-    const { checkpoint, published, quorumMet } = await publishCheckpoint(received, policy, settings, store);
+    const { checkpoint, published, quorumMet, comparedWithStored: compared } = await publishForCase(item.id, received, policy, settings, store);
     if (checkpoint !== stored) throw new Error('the result is not the stored text');
+    comparedWithStored = compared;
     answer = { expected: `${published ? 'PUBLISHED' : 'KEPT'}_${quorumMet ? 'MET' : 'UNMET'}` };
   } catch (error) {
     if (typeof error.code !== 'string') throw error;
@@ -56,6 +57,6 @@ export async function runCase(vector, item) {
   const outcome = { ...answer, tileReads, clockReads, storeCalls, finalSha256: stored === null ? null : sha(stored),
     ...(evidence && { evidence: { storedSha256: sha(evidence.storedNote), receivedSha256: sha(evidence.receivedNote),
       computedRootHex: evidence.computedRoot?.toString('hex') ?? null, proof: evidence.proof.map(hash => hash.toString('hex')) } }) };
-  return { outcome, evidence, policy, received };
+  return { outcome, evidence, policy, received, comparedWithStored };
 }
 export const outcomeFields = ['expected', 'fault', 'path', 'tileReads', 'clockReads', 'storeCalls', 'finalSha256', 'evidence'];

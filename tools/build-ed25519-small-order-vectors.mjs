@@ -46,8 +46,9 @@ for (const item of cases) {
 }
 const name = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 for (const entry of entryNames) for (const lines of [['good'], ['smallR'], ['changedBit'], ['smallR', 'good'], ['changedBit', 'good']]) {
-  const result = String(await runEntry({ entry, lines }));
-  push(`${name(entry)}-${lines.map(name).join('-and-')}`, { expected: result, entry, lines });
+  const suffix = `${name(entry)}-${lines.map(name).join('-and-')}`;
+  const result = String(await runEntry({ id: 'ed25519-small-order-' + suffix, entry, lines }));
+  push(suffix, { expected: result, entry, lines });
 }
 for (const [id, item] of [
   ...['smallR', 'changedBit', 'changedMlDsaBit'].map(fault => [`repair-${name(fault)}`, { repair: 'log', fault }]),
@@ -59,7 +60,7 @@ for (const [id, item] of [
   ['append-without-publication', { repair: 'append', publish: true }],
   ['append-without-publish-callback', { repair: 'append', publish: false }],
 ]) {
-  const outcome = await runSteps(item);
+  const outcome = await runSteps({ ...item, id: 'ed25519-small-order-' + id });
   push(id, { expected: outcome.at(-1)[1], ...item, outcome });
 }
 const vector = { schemaVersion: 1, scope: 'Ed25519 log keys and signatures with points of small order, and the repair of a stored checkpoint',

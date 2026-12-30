@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { processSignSubtreeBytes } from './http.mjs';
 import { verifySubtreeSignatures } from './subtree-collect.mjs';
 import { policyOf } from './subtree-collect-fixtures.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { entries, materials, requestOf, runCase, runCollect, settingsOf, sha, withoutSetting } from './subtree-previous-key-fixtures.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
@@ -22,6 +24,7 @@ for (const item of vector.collectCases) test(item.id, async () => {
   const { outcome } = await runCollect(all, item);
   assert.deepEqual(outcome, pick(item, ['statuses', 'calls', 'quorumMet', 'witnesses', 'signatures']));
   assert.equal(item.expected, outcome.quorumMet ? 'QUORUM' : 'NO_QUORUM');
+  await checkCountingDefault(item.id, outcome, async () => (await runCollect(all, item)).outcome);
 });
 
 test('the source vectors of the previous key are unchanged', () => {
@@ -37,7 +40,9 @@ test('a signature of the old key stays valid after the setting is removed', asyn
   for (const kind of ['mldsa87', 'mldsa44']) {
     const item = byID(`collect-${kind}-reader-lists-old`), { result } = await runCollect(all, item);
     assert.equal((await runCollect(all, withoutSetting(item))).outcome.quorumMet, false);
-    assert.equal(verifySubtreeSignatures(result.subtree, result.signatures, policyOf(all, item.policy)).quorumMet, true);
+    const counting = countingForCase(item.id);
+    const verified = verifySubtreeSignatures(result.subtree, result.signatures, policyOf(all, item.policy, undefined, counting));
+    assert.equal(removeCountMarker(verified, counting).quorumMet, true);
   }
 });
 

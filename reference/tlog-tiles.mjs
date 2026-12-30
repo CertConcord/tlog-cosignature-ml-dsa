@@ -4,6 +4,7 @@
 // connection or signs.
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
+import { copyOwnSlots } from './array-slots.mjs';
 import { validSubtreeProof } from './transport.mjs';
 
 const failure = (code, path) => Object.assign(new Error(code), path === undefined ? { code } : { code, path });
@@ -16,8 +17,7 @@ const NativeUint8Array = Uint8Array;
 const mapEntries = Map.prototype.entries;
 // Not exported, since an importer could change its bytes.
 const emptyHash = createHash('sha256').digest();
-// This and joinedHash, leafHash, splitBundle and inTile are exported for tlog-files.mjs only;
-// they are not public entry points.
+// isEmptyRoot is also used by tlog-files.mjs and tlog-policy.mjs.
 export const isEmptyRoot = root => emptyHash.equals(root);
 export const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
 export const leafHash = entry => createHash('sha256').update(Buffer.from([0])).update(entry).digest();
@@ -322,11 +322,12 @@ function planAppend(size) {
 
 // `files` are files of a tree that a log has stored but not published. Checks them as far as they
 // show it themselves, without another file: each path and length, the root if the partial tile of
-// every level is among them, each full tile against its parent, and each entry against its leaf
-// hash. A partial tile is not checked if that of another level is not there, and a full tile or a
-// bundle is not checked if its parent is not there. An error names the lower file of two that differ;
-// the upper one can be the wrong one. Exported for tlog-commit.mjs only; not a public
-// entry point.
+// every level is among them, each full tile against its parent, each entry against its leaf hash,
+// and last that each entry bundle and the level 0 tile of its place are both there or both not. A
+// partial tile is not checked if that of another level is not there, a full tile is not checked if
+// its parent is not there, and no entry is checked if both files of its pair are not there. An
+// error names the lower file of two that differ; the upper one can be the wrong one. Exported for
+// tlog-commit.mjs only; not a public entry point.
 export function checkStoredFiles({ size, root }, files) {
   const tiles = new Map(), bundles = [], seen = new Set();
   for (const { path, bytes } of files) {
@@ -353,6 +354,13 @@ export function checkStoredFiles({ size, root }, files) {
       if (!leafHash(entry).equals(inTile(tile.bytes, i, 1))) throw Object.assign(failure('TLOG_TILES_ENTRY_HASH', path), { index: index * 256n + BigInt(i) });
     });
   }
+  // An append stores each entry bundle with the level 0 tile of its place. Without one of the
+  // two, the entries of that place were not compared.
+  const paired = new Set(bundles.map(({ index }) => index));
+  for (const { level, index, width } of tiles.values())
+    requireValue(level !== 0 || paired.has(index), 'TLOG_TILES_MISSING', formatEntriesPath({ index, width }));
+  for (const { index, entries } of bundles)
+    requireValue(tiles.has(`0/${index}`), 'TLOG_TILES_MISSING', formatTilePath({ level: 0, index, width: entries.length }));
 }
 
 // Lists the files that an append to a tree of `size` entries continues: the partial tile
@@ -370,7 +378,7 @@ export function requiredAppendFiles(size) {
 export function removablePartialFiles(size, paths) {
   requireValue(isSize(size), 'TLOG_TILES_RANGE');
   requireValue(!utilTypes.isProxy(paths) && Array.isArray(paths), 'TLOG_TILES_INPUT');
-  const present = new Set(Array.from(paths));
+  const present = new Set(copyOwnSlots(paths, paths.length, 'TLOG_TILES_INPUT'));
   return [...present].filter(path => {
     requireValue(typeof path === 'string', 'TLOG_TILES_INPUT');
     const bundle = path.startsWith('tile/entries/');

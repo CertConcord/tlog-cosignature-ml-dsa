@@ -15,8 +15,9 @@ import { quorumIntersection } from './quorum-intersection.mjs';
 import { createTileReader } from './tile-client.mjs';
 import { commitAppend } from './tlog-commit.mjs';
 import { parseTlogPolicy, parseVerifierKey, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { parseTlogProof } from './tlog-proof.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 import { checkLogState } from './tlog-restore.mjs';
 import { appendEntries, entriesFromTiles, formatTilePath } from './tlog-tiles.mjs';
 import { assertCheckpointLogSignature, parseCheckpointEnvelope } from './transport.mjs';
@@ -102,8 +103,8 @@ export async function withServer(replies, run) {
   }
 }
 export const replyOf = (vector, item) => [{ body: (item.reply ?? []).map(line => lineOf(vector, line)).join('') }];
-export const policyOf = (vector, lines, address = '') => parseTlogPolicy(Buffer.from(lines.map(line =>
-  line.replace('<url>', address).replace(/<([a-z0-9-]+)>/g, (_, id) => vector.verifierKeys[id] ?? source.vkeys[id]) + '\n').join('')));
+export const policyOf = (vector, lines, address = '', counting) => parseTlogPolicy(Buffer.from(lines.map(line =>
+  line.replace('<url>', address).replace(/<([a-z0-9-]+)>/g, (_, id) => vector.verifierKeys[id] ?? source.vkeys[id]) + '\n').join('')), counting);
 export const noTile = () => { throw new Error('no tile is needed'); };
 
 // Values that JSON does not have.
@@ -239,7 +240,7 @@ const runners = {
   }),
   witnessFaults: (vector, item) => coded(() => ({ expected: 'DONE', faults: witnessFaults(evidenceOf(vector, item), policyOf(vector, item.policy)).witnesses.map(({ faults }) => faults) })),
   publishCheckpoint: (vector, item) => coded(async () => {
-    const { checkpoint, published, quorumMet } = await publishCheckpoint(noteOf(vector, item.next), policyOf(vector, item.policy), { clock: () => at(vector, item), ...(item.attempts && { attempts: item.attempts }) },
+    const { checkpoint, published, quorumMet } = await publishForCase(item.id, noteOf(vector, item.next), policyOf(vector, item.policy), { clock: () => at(vector, item), ...(item.attempts && { attempts: item.attempts }) },
       { read: () => item.stored ? noteOf(vector, item.stored) : null, replace: () => true });
     return { expected: published ? 'PUBLISHED' : 'KEPT', quorumMet, ...(item.countBytes && { noteBytes: Buffer.byteLength(checkpoint) }), noteLines: linesOf(vector, checkpoint) };
   }),
@@ -271,8 +272,9 @@ const runners = {
       return { expected: 'DONE', size: size.toString(), published };
     } catch (error) { return { expected: error.code ?? error.name, entries: error.entries }; }
   },
-  quorumIntersection: (vector, { policy }) => {
-    const { minKeys, minNames } = quorumIntersection(policyOf(vector, policy));
+  quorumIntersection: (vector, { id, policy }) => {
+    const counting = countingForCase(id);
+    const { minKeys, minNames } = removeCountMarker(quorumIntersection(policyOf(vector, policy, '', counting)), counting);
     return { expected: 'DONE', minKeys, minNames };
   },
   formatTilePath: (vector, { level, index }) => coded(() => ({ expected: 'VALID', path: formatTilePath({ level, index: BigInt(index) }) })),

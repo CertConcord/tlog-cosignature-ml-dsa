@@ -13,6 +13,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -72,7 +74,7 @@ for case in vector['cases']:
         else:
             data = expand(case['policy'])
             assert sha(data).hex() == case['policySha256'], case['id']
-            policy = parse_policy(data)
+            policy = parse_policy(data, count_ml_dsa_44=count_for(case))
             if case['kind'] == 'checkpoint':
                 note = vector['bodies'][case['note']['body']] + '\n' + ''.join(vector['lines'][i] for i in case['note']['lines'])
                 note += ''.join(f'\u2014 unknown-{i}.example AAAAAAA=\n' for i in range(case['note'].get('unknownLines', 0)))

@@ -8,4 +8,4 @@ const vector = JSON.parse(readFileSync(new URL('../vectors/fork-proof-limit.json
 assert.deepEqual(vector.sourceVectors, sourceVectors);
 assert.equal(new Set(vector.cases.map(({ id }) => id)).size, vector.cases.length);
 for (const { id, expected, details, input } of vector.cases) test(id, { timeout: 60000 }, async () =>
-  assert.deepEqual(await runCase(vector, input), { expected, ...details }));
+  assert.deepEqual(await runCase(vector, { ...input, id }), { expected, ...details }));

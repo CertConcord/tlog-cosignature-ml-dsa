@@ -15,6 +15,8 @@ import json
 import re
 from pathlib import Path
 
+from superseded_index import count_for
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -194,13 +196,13 @@ class Model:
                 kept.append(line)
         return kept
 
-    def policy(self, lines):
+    def policy(self, lines, *, count_ml_dsa_44=False):
         filled = [re.sub('<([a-z0-9-]+)>', lambda match: verifier_keys[match[1]], line.replace('<url>', 'http://127.0.0.1')) for line in lines]
-        return shared.parse_policy(''.join(line + '\n' for line in filled).encode())
+        return shared.parse_policy(''.join(line + '\n' for line in filled).encode(), count_ml_dsa_44=count_ml_dsa_44)
 
     def check(self, checkpoint, policy, at, skew=30):
         """The policy result: whether the quorum is met, and the numbers of logs and counted witnesses."""
-        logs, witnesses, groups, quorum = policy
+        logs, witnesses, _, _ = policy
         signed = []
         for key in logs:
             lines = self.log_lines(checkpoint, [key], at + skew)
@@ -211,10 +213,10 @@ class Model:
         for name, key in witnesses.items():
             for _, _, payload, _ in self.lines_for('witness line name', checkpoint, key)[:1]:
                 need(signs(key, checkpoint, payload), 'TLOG_POLICY_WITNESS_SIGNATURE')
-                if time_of(payload) <= at + skew:
+                if shared.can_count(policy, key) and time_of(payload) <= at + skew:
                     counted.add(name)
         need(signed, 'TLOG_POLICY_LOG_SIGNATURE_REQUIRED')
-        return quorum == b'none' or shared.witnessed(quorum, groups, counted), len(signed), len(counted)
+        return shared.quorum_met(policy, counted), len(signed), len(counted)
 
     def signed(self, text, policy):
         """A checkpoint that a listed log of its origin signed, at any time."""
@@ -337,7 +339,12 @@ class Model:
 
     def quorumIntersection(self, item):
         """All witnesses are needed. A key name counts once if one member of the quorum has all of its keys."""
-        _, witnesses, groups, quorum = self.policy(item['policy'])
+        policy = self.policy(item['policy'], count_ml_dsa_44=count_for(item))
+        quorum = policy[3]
+        try:
+            witnesses, groups = shared.reachable_quorum(policy)
+        except shared.Refused as error:
+            return {'expected': str(error)}
         names, listed = {name: key[0] for name, key in witnesses.items()}, {name: members for name, (_, members) in groups.items()}
         assert all(threshold == len(members) for threshold, members in groups.values())
         held = lambda name: [names[name]] if name in names else [key for member in listed[name] for key in held(member)]
@@ -519,17 +526,26 @@ class Model:
             if following['size'] == current['size']:
                 need(following['root'] == current['root'], 'TLOG_PUBLISH_ROOT')
                 assert following['body'] == current['body']
-                keys, listed = [*policy[0], *policy[1].values()], []
+                logs, witnesses, _, _ = policy
+                keys, eligible, extra = [*logs, *witnesses.values()], [], []
+                listed = []
                 for key in keys:
                     # Ed25519 lines are equal here, and of two witness lines with one time the stored one stays.
                     lines = [line for checkpoint in (current, following) for line in self.lines_for('witness line name', checkpoint, key)]
-                    listed += lines[:1]
+                    if lines:
+                        listed.append(lines[0])
+                        priority = eligible if key in logs or shared.can_count(policy, key) else extra
+                        priority.append(len(listed) - 1)
                 others = [line for checkpoint in (following, current) for line in checkpoint['lines'] if not any(line in self.lines_for('witness line name', checkpoint, key) for key in keys)]
-                text = following['body'] + '\n'
-                for line in [*listed, *others]:
-                    if self.within('note octets', len((text + line[3]).encode())):
-                        text += line[3]
-                following = self.parse(text)
+                order = [*listed, *others]
+                header = following['body'] + '\n'
+                octets, kept = len(header.encode()), set()
+                for index in [*eligible, *extra, *range(len(listed), len(order))]:
+                    size = len(order[index][3].encode())
+                    if self.within('note octets', octets + size):
+                        kept.add(index)
+                        octets += size
+                following = self.parse(header + ''.join(line[3] for index, line in enumerate(order) if index in kept))
                 met = self.check(following, policy, at)[0]
             later = self.check(following, policy, 2**53 - 1, 0)[0]
             if not met and current_met and not (self.eq('published size', following['size'], current['size']) and later):
@@ -578,7 +594,7 @@ assert len(cases) == len(vector['cases']) and all(case['id'].startswith(PREFIX) 
 given = {label: {'expected': case['expected'], **case.get('details', {})} for label, case in cases.items()}
 model = Model()
 for label, case in cases.items():
-    result = model.run(case['input'])
+    result = model.run({**case['input'], 'id': case['id']})
     assert result == given[label], (label, result, given[label])
 assert used == {(item['key'], item['inputSha256']) for item in vector['signatures']}
 
@@ -587,7 +603,7 @@ def changed(other):
     found = []
     for label, case in cases.items():
         try:
-            result = other.run(case['input'])
+            result = other.run({**case['input'], 'id': case['id']})
         except (AssertionError, KeyError, ValueError, TypeError):
             # The changed rule leads out of the model. This is not counted as a change.
             continue

@@ -15,6 +15,8 @@ import json
 import re
 from pathlib import Path
 
+from superseded_index import present_case
+
 root = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location('tlog_policy_verify', root / 'tools/tlog_policy_verify.py')
 shared = importlib.util.module_from_spec(spec)
@@ -166,16 +168,19 @@ def read_side(side, policy, need_time=False, any_name=False):
     return checkpoint
 
 
-def read_policy(lines):
+def read_policy(lines, *, count_ml_dsa_44=False):
     text = '\n'.join(re.sub(r'<([a-z0-9-]+)>', lambda match: vkeys[match[1]], line) for line in lines) + '\n'
-    return shared.parse_policy(text.encode())
+    return shared.parse_policy(text.encode(), count_ml_dsa_44=count_ml_dsa_44)
 
 
 def policy_result(note, policy, settings):
     try:
         code = shared.check_note(note, policy, settings)[0]
     except shared.Refused as error:
-        code = str(error)
+        return str(error)
+    size, root = note.split('\n', 3)[1:3]
+    if int(size) == 0 and shared.strict_base64(root) != EMPTY:
+        return 'TLOG_POLICY_EMPTY_ROOT'
     return 'MET' if code == 'VALID' else code
 
 
@@ -265,8 +270,11 @@ if __name__ == '__main__':
     short = lambda case: case['id'].removeprefix('checkpoint-follow-').removeprefix('evidence-')
     everything = vector['cases'] + vector['evidenceCases']
     assert (len(vector['cases']), len(vector['evidenceCases'])) == (49, 38) and len({case['id'] for case in everything}) == 87
+    expected_cases = {}
     for case in vector['cases']:
-        assert derive(case) == pick(case, CASE_FIELDS), (case['id'], derive(case))
+        expected = pick(present_case(case), CASE_FIELDS)
+        expected_cases[case['id']] = expected
+        assert derive(case) == expected, (case['id'], derive(case))
     for case in vector['evidenceCases']:
         assert check_evidence(case) == pick(case, EVIDENCE_FIELDS), (case['id'], check_evidence(case))
     for name, line in vector['lines'].items():
@@ -280,7 +288,8 @@ if __name__ == '__main__':
     changed_evidence = lambda **rule: {short(case) for case in vector['evidenceCases'] if check_evidence(case, **rule)['expected'] != case['expected']}
     forks = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT'}
     with_tiles = {short(case) for case in vector['cases'] if case['expected'] == 'INCONSISTENT' and case['tileReads']}
-    unmet = {short(case) for case in vector['cases'] if 'storedResult' in case and [case['storedResult']['policy'], case['receivedResult']['policy']] != ['MET', 'MET']}
+    unmet = {short(case) for case in vector['cases'] if 'storedResult' in case and
+             any(expected_cases[case['id']][side]['policy'] != 'MET' for side in ('storedResult', 'receivedResult'))}
     controls = {
         'the computed root is not compared with the signed root': (changed(trust_computed=True), with_tiles),
         'two roots for one size are accepted': (changed(ignore_same_size=True), {'fork-at-same-size', 'both-empty-trees-have-other-root'}),
@@ -293,7 +302,7 @@ if __name__ == '__main__':
     }
     stopped = changed(policy_first=True)
     unsigned = {short(case) for case in vector['cases'] if case['expected'] == 'CHECKPOINT_FOLLOW_LOG_SIGNATURE'}
-    assert stopped == unmet | unsigned and len(unmet & forks) == 8, sorted(stopped)
+    assert stopped == unmet | unsigned and len(unmet & forks) == 11, sorted(stopped)
     for control, (actual, expected) in controls.items():
         assert actual and actual == expected, (control, sorted(actual))
     print(f"checkpoint follow vectors verified: 49 comparisons, 38 evidence checks; a policy failure stops the comparison: {len(stopped)} changed;",

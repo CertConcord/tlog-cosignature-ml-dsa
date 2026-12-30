@@ -2,16 +2,18 @@ import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { mlDsa87C2spVerifierKey, mlDsa87WitnessVerifierKey } from './c2sp-key-id.mjs';
 import { describeResult, expandNote, expandPolicy } from './tlog-policy-fixtures.mjs';
 import { parseTlogPolicy, parseVerifierKey, verifyCheckpointPolicy } from './tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/tlog-policy.json', import.meta.url)));
 const sha = value => createHash('sha256').update(value).digest('hex');
 const names = list => list.map(item => item.name.toString('latin1'));
 const outcome = run => { try { return { code: 'VALID', value: run() }; } catch (error) { return { code: error.code, error }; } };
 
-for (const item of vector.cases) test(item.id, () => {
+for (const item of vector.cases) test(item.id, async () => {
   if (item.kind === 'vkey') {
     assert.equal(outcome(() => parseVerifierKey(item.text, item.role)).code, item.expected);
     return;
@@ -24,13 +26,17 @@ for (const item of vector.cases) test(item.id, () => {
   }
   const note = expandNote(vector, item.note);
   assert.equal(sha(note), item.noteSha256);
-  const policy = parseTlogPolicy(bytes);
-  const { code, value, error } = outcome(() => verifyCheckpointPolicy(note, policy, item.settings));
-  assert.equal(code, item.expected);
-  if (value) assert.deepEqual(describeResult(value), item.result);
-  const reported = value ?? error;
-  assert.deepEqual(names(reported.witnesses ?? []), item.counted);
-  assert.deepEqual((reported.notCounted ?? []).map(entry => [entry.name.toString('latin1'), entry.reason]), item.notCounted);
+  const replay = () => {
+    const counting = countingForCase(item.id), policy = parseTlogPolicy(bytes, counting);
+    const { code, value, error } = outcome(() => verifyCheckpointPolicy(note, policy, item.settings));
+    const reported = value ?? error;
+    if (value || code === 'TLOG_POLICY_QUORUM_NOT_MET') removeCountMarker(reported, counting);
+    return { code, result: value && describeResult(value), counted: names(reported.witnesses ?? []),
+      notCounted: (reported.notCounted ?? []).map(entry => [entry.name.toString('latin1'), entry.reason]) };
+  };
+  const expected = { code: item.expected, result: item.result, counted: item.counted, notCounted: item.notCounted };
+  assert.deepEqual(replay(), expected);
+  await checkCountingDefault(item.id, expected, replay);
 });
 
 const byID = id => vector.cases.find(item => item.id === id);
@@ -56,7 +62,7 @@ test('policy input is bytes and is copied before parsing', () => {
   backing.set(policyBytes, 5);
   const view = backing.subarray(5, 5 + policyBytes.length);
   Object.defineProperty(view, 'length', { value: 1 });
-  const policy = parseTlogPolicy(view);
+  const policy = parseTlogPolicy(view, { countMlDsa44: true });
   backing.fill(0);
   assert.equal(verifyCheckpointPolicy(note, policy, accepted.settings).witnesses.length, 2);
 });
@@ -65,7 +71,7 @@ test('the summary shows the policy and cannot change it', () => {
   const policy = parseTlogPolicy(expandPolicy(vector.vkeys, byID('tlog-policy-urls-kept-as-text').policy));
   assert.equal(policy.logs[0].url.toString(), 'https://log.example/x');
   assert.equal(policy.witnesses[0].url.toString(), 'not-a-url');
-  const strict = parseTlogPolicy(policyBytes);
+  const strict = parseTlogPolicy(policyBytes, { countMlDsa44: true });
   assert.deepEqual(strict.groups.map(group => [group.name.toString(), group.threshold, group.members.map(String)]), [['X', 2, ['A', 'B', 'D']]]);
   assert.equal(strict.logs[0].url, null);
   strict.quorum.write('N');

@@ -4,11 +4,12 @@
 // of this component.
 import { types as utilTypes } from 'node:util';
 import { logSignatureStatus } from './add-checkpoint.mjs';
+import { copyOwnSlots } from './array-slots.mjs';
 import { readClock } from './clock.mjs';
 import { postSignSubtree } from './client.mjs';
 import { subtreeInput, verifyCosignature, verifyMlDsa44Cosignature } from './extension.mjs';
 import { isAbortSignal } from './signal.mjs';
-import { admittedPolicy, quorumMet } from './tlog-policy.mjs';
+import { admittedPolicy, countedKinds, quorumMet } from './tlog-policy.mjs';
 import { copyBytes, requiredTiles, subtreeProofFromTiles } from './tlog-tiles.mjs';
 import { encodeSubtreeRequest, parseCheckpointEnvelope } from './transport.mjs';
 
@@ -21,7 +22,7 @@ const strictUtf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const plain = value => value !== null && typeof value === 'object' && !utilTypes.isProxy(value);
 
 const keyReport = ({ name, key }) => ({ name: Buffer.from(name, 'latin1'), keyName: key.name, keyIDHex: key.keyID.toString('hex'), algorithm: key.algorithm });
-const tally = (admitted, signatures, counted) => ({ signatures, quorumMet: quorumMet(admitted, counted), quorumNone: admitted.quorum === 'none' });
+const tally = (admitted, signatures, counted) => ({ signatures, quorumMet: quorumMet(admitted, counted), quorumNone: admitted.quorum === 'none', ...countedKinds(admitted) });
 
 // `note` is a checkpoint that already has a line of each witness to ask, for example the
 // result of collectWitnessLines. Everything that does not depend on a witness is checked
@@ -104,9 +105,10 @@ export function verifySubtreeSignatures(subtree, signatures, policy) {
   requireValue(admitted.logs.some(({ key }) => key.name === origin), 'SUBTREE_SIGNATURES_ORIGIN');
   subtreeInput({ name: origin, origin, start, end, root });
   requireValue(!utilTypes.isProxy(signatures) && Array.isArray(signatures), 'SUBTREE_SIGNATURES_INPUT');
-  requireValue(signatures.length <= maxSignatures, 'SUBTREE_SIGNATURES_LIMIT');
+  const count = signatures.length;
+  requireValue(count <= maxSignatures, 'SUBTREE_SIGNATURES_LIMIT');
   const byKey = new Map();
-  for (const item of Array.from(signatures)) {
+  for (const item of copyOwnSlots(signatures, count, 'SUBTREE_SIGNATURES_INPUT')) {
     requireValue(plain(item), 'SUBTREE_SIGNATURES_INPUT');
     const { keyName, keyIDHex, signature } = item;
     requireValue(typeof keyName === 'string' && typeof keyIDHex === 'string' && /^[0-9a-f]{8}$/.test(keyIDHex), 'SUBTREE_SIGNATURES_INPUT');

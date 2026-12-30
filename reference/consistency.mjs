@@ -8,12 +8,14 @@ export const maxConsistencyProofHashes = 63;
 const canonicalEmptyTreeHash = createHash('sha256').digest();
 export const emptyTreeHash = Buffer.from(canonicalEmptyTreeHash);
 const nativeEquals = Buffer.prototype.equals;
-const nodeHash = (left, right) => createHash('sha256').update(Buffer.concat([Buffer.from([1]), left, right])).digest();
-const isHash = value => !utilTypes.isProxy(value) && Buffer.isBuffer(value) && value.length === 32;
+const nativeByteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength').get;
+const nodeHash = (left, right) => createHash('sha256').update(Buffer.from([1])).update(left).update(right).digest();
+const isHash = value => !utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) &&
+  Reflect.apply(nativeByteLength, value, []) === 32;
 const same = (a, b) => Reflect.apply(nativeEquals, a, [b]);
 
 export function verifyConsistency(oldSize, newSize, oldRoot, newRoot, proof) {
-  if (typeof oldSize !== 'bigint' || typeof newSize !== 'bigint' || oldSize < 0n || oldSize > newSize) return false;
+  if (typeof oldSize !== 'bigint' || typeof newSize !== 'bigint' || oldSize < 0n || oldSize > newSize || newSize > 0xffffffffffffffffn) return false;
   if (!isHash(oldRoot) || !isHash(newRoot) || utilTypes.isProxy(proof) || !Array.isArray(proof)) return false;
   // Read the length once: it bounds both the node limit and the admitted range,
   // so an index getter that grows or shrinks the array cannot move that range.

@@ -2,18 +2,20 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { describeProof, proofBytes } from './tlog-proof-fixtures.mjs';
 import { formatTlogProof, parseTlogProof, tlogLeafHash, verifyTlogProof } from './tlog-proof.mjs';
 import { parseTlogPolicy } from './tlog-policy.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('../vectors/tlog-proof.json', import.meta.url)));
 const sha = value => createHash('sha256').update(value).digest('hex');
 const hex = value => Buffer.from(value, 'hex');
 const outcome = run => { try { return { code: 'VALID', value: run() }; } catch (error) { return { code: error.code, error }; } };
-const policyOf = item => parseTlogPolicy(Buffer.from(vector.policies[item.policy]));
+const policyOf = (item, counting = countingForCase(item.id)) => parseTlogPolicy(Buffer.from(vector.policies[item.policy]), counting);
 const byID = id => vector.cases.find(item => item.id === 'tlog-proof-' + id);
 
-for (const item of vector.cases) test(item.id, () => {
+for (const item of vector.cases) test(item.id, async () => {
   if (item.kind === 'format') {
     const { code, value } = outcome(() => formatTlogProof({ index: BigInt(item.index), proof: item.hashesHex.map(hex),
       checkpoint: vector.checkpoints[item.checkpoint], unauthenticatedExtra: item.extraHex === null ? null : hex(item.extraHex) }));
@@ -34,9 +36,22 @@ for (const item of vector.cases) test(item.id, () => {
     return;
   }
   const file = parseTlogProof(bytes);
-  const { code, value } = outcome(() => verifyTlogProof(file, hex(item.leafHashHex), policyOf(item), item.settings));
+  const replay = counting => outcome(() => verifyTlogProof(file, hex(item.leafHashHex), policyOf(item, counting), item.settings));
+  const { code, value, error } = replay();
   assert.equal(code, item.expected);
-  if (value) assert.deepEqual(describeProof(value), item.result);
+  const counting = countingForCase(item.id);
+  if (code === 'TLOG_POLICY_QUORUM_NOT_MET') removeCountMarker(error, counting);
+  if (item.id === 'tlog-proof-witnesses-stale') {
+    assert.deepEqual(error.notCounted.map(({ reason }) => reason), ['STALE', 'ALGORITHM']);
+    const open = replay({ countMlDsa44: true });
+    assert.equal(open.code, item.expected);
+    assert.deepEqual(open.error.notCounted.map(({ reason }) => reason), ['STALE', 'STALE']);
+  }
+  if (value) assert.deepEqual(describeProof(removeCountMarker(value, counting)), item.result);
+  await checkCountingDefault(item.id, { code: item.expected, result: item.result }, () => {
+    const { code, value } = replay();
+    return { code, result: value && describeProof(value) };
+  });
   // Every accepted file without an empty extra line is reproduced byte for byte.
   if (value && file.unauthenticatedExtra?.length !== 0) assert.deepEqual(formatTlogProof(file), bytes);
 });

@@ -40,6 +40,6 @@ const cases = [
   ['publish-63-log-lines', 'published, 64 lines, changed', { call: 'publishCheckpoint', logs: 63 }],
   ['publish-64-log-lines-without-space-for-the-witness', 'kept, 2 lines, unchanged', { call: 'publishCheckpoint', logs: 64 }],
 ].map(([id, expected, input]) => ({ id: `refusal-parts-${id}`, expected, input }));
-for (const { id, expected, input } of cases) assert.equal(await runCase(input), expected, id);
+for (const { id, expected, input } of cases) assert.equal(await runCase({ ...input, id }), expected, id);
 const vector = { schemaVersion: 1, scope: 'Input that only one part of a joined condition refuses', sourceVectors, cases };
 writeFileSync(new URL('../vectors/refusal-parts.json', import.meta.url), JSON.stringify(vector, null, 1) + '\n');

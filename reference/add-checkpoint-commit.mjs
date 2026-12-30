@@ -4,7 +4,7 @@
 // the store, call `checkWitnessState` of witness-restore.mjs before the next request.
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
-import { cosignatureLine, prepareAddCheckpointBytes, processAddCheckpointBytes } from './add-checkpoint.mjs';
+import { cosignatureLine, maxRequestBytes, prepareAddCheckpointBytes, processAddCheckpointBytes } from './add-checkpoint.mjs';
 import { readClock } from './clock.mjs';
 import { copyBytes } from './tlog-tiles.mjs';
 
@@ -13,6 +13,7 @@ const failure = code => Object.assign(new Error(code), { code });
 const requireValue = (condition, code) => { if (!condition) throw failure(code); };
 const emptyRoot = createHash('sha256').digest();
 const isUint64 = value => typeof value === 'bigint' && value >= 0n && value <= 0xffffffffffffffffn;
+const nativeByteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype), 'byteLength').get;
 
 // The store is outside this module, so its record is checked like input. No error has
 // the error of the store as its cause: that one can hold the unreleased signature.
@@ -41,8 +42,15 @@ export async function readRecord(read, origin) {
 async function commitState(requestBytes, settings, { read, replace }, exchange) {
   const { name, publicKey, logKeys, sign, previousKey, clock, attempts = 4 } = settings ?? {};
   requireValue(typeof clock === 'function' && Number.isInteger(attempts) && attempts >= 1 && attempts <= maxCommitAttempts, 'ADD_CHECKPOINT_POLICY');
+  requireValue(!utilTypes.isProxy(requestBytes) && utilTypes.isUint8Array(requestBytes), 'ADD_CHECKPOINT_REQUEST_BYTES');
+  const length = Reflect.apply(nativeByteLength, requestBytes, []);
+  if (length > maxRequestBytes) {
+    const at = readClock(clock);
+    requireValue(typeof logKeys === 'function' && typeof sign === 'function' && Number.isSafeInteger(at) && at > 0, 'ADD_CHECKPOINT_POLICY');
+    return { answer: { status: 400, body: '' } };
+  }
   // The caller can change its buffer while the store works.
-  const bytes = utilTypes.isProxy(requestBytes) ? null : copyBytes(requestBytes, requestBytes?.byteLength);
+  const bytes = copyBytes(requestBytes, length);
   requireValue(bytes !== null, 'ADD_CHECKPOINT_REQUEST_BYTES');
   const run = latest => exchange(bytes, { name, publicKey, at: readClock(clock), logKeys, latest, sign, previousKey });
 

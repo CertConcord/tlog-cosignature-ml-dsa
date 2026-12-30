@@ -7,6 +7,8 @@ import { policyOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
 import { listen } from './witness-collect-fixtures.mjs';
 import { compareWitnessViews } from './witness-views.mjs';
 import { runViews, viewNote } from './witness-views-fixtures.mjs';
+import { countingForCase } from './quorum-count-fixtures.mjs';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
 const vector = JSON.parse(read('vectors/witness-views.json')), { at } = vector;
@@ -18,7 +20,8 @@ for (const item of vector.cases) test(item.id, async () => {
   const { value, outcome } = await runViews(vector, item);
   assert.deepEqual(outcome, Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]])));
   // Each item of evidence passes the check that uses no tiles.
-  for (const { evidence } of value?.evidence ?? []) verifyInconsistency(evidence, policyOf(vector, item.policy));
+  for (const { evidence } of value?.evidence ?? []) verifyInconsistency(evidence, policyOf(vector, item.policy, countingForCase(item.id)));
+  await checkCountingDefault(item.id, outcome, async () => (await runViews(vector, item)).outcome);
 });
 
 test('the source vectors of the witness views are unchanged', () => {
@@ -32,7 +35,7 @@ test('wrong settings are refused', async () => {
   const refused = (code, change) => assert.rejects(compareWitnessViews(storedNote, policy, { ...settings(), ...change }), { code });
   const url = 'http://127.0.0.1:1/', { prefixes } = settings();
   for (const change of [{ prefixes: undefined }, { prefixes: {} }, { prefixes: new Map() }, { prefixes: new Proxy(prefixes, {}) },
-    { prefixes: new Map([['w4', url]]) }, { prefixes: new Map([['w1', url], ['any', url]]) }, { prefixes: new Map([['witness.example/w1', url]]) }, { prefixes: new Map([[Buffer.from('w1'), url]]) },
+    { prefixes: new Map([['w4', url]]) }, { prefixes: new Map([['w1', url], ['any', url]]) }, { prefixes: new Map([['witness.example/w1', url]]) }, { prefixes: new Map([[Buffer.from('w4'), url]]) },
     { clock: at }, { readTile: undefined }, { signal: undefined }, { signal: {} }, { maxAge: -1 }, { maxFutureSkew: 0.5 }]) await refused('WITNESS_VIEWS_SETTINGS', change);
   for (const prefix of [undefined, 'w1', 'ftp://127.0.0.1/', 'http://user@127.0.0.1/', `${url}?a`, `${url}#a`]) await refused('MONITOR_HTTP_URL', { prefixes: new Map([['w1', prefix]]) });
   await assert.rejects(compareWitnessViews(storedNote, policy), { code: 'WITNESS_VIEWS_SETTINGS' });

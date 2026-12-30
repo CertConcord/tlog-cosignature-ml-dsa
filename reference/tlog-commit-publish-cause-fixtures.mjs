@@ -3,7 +3,7 @@
 import { noteOf, policyOf, sha } from './checkpoint-follow-fixtures.mjs';
 import { publicKeyOf } from './tlog-commit-fixtures.mjs';
 import { commitAppend } from './tlog-commit.mjs';
-import { publishCheckpoint } from './tlog-publish.mjs';
+import { publishForCase } from './superseded-fixtures.mjs';
 import { appendEntries } from './tlog-tiles.mjs';
 
 // What a callback throws, by its name in a case. Each call makes a new value.
@@ -70,7 +70,7 @@ export async function runCase(vector, item, signer) {
         return tile.flip === path ? flip(await readFile(path)) : readFile(path);
       };
       try {
-        const answer = await publishCheckpoint(note, policyOf(vector, item.policy), { clock, ...(!withoutTiles && { readTile }) }, {
+        const answer = await publishForCase(item.id, note, policyOf(vector, item.policy), { clock, ...(!withoutTiles && { readTile }) }, {
           read: async () => { if (readFails) throw new Error('disk'); return published; },
           replace: async (_, next) => { if (replaceFails) throw new Error('disk'); published = next; return true; },
         });

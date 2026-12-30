@@ -89,9 +89,9 @@ await add('stored-line-is-damaged', side('n3', 'log-n3-damaged'), side('n5'), 'T
 await add('stored-of-another-log', side('elsewhere', 'log2'), side('n5'), 'TLOG_PUBLISH_ORIGIN');
 await add('after-the-empty-tree', side('n0'), side('n5'), MET);
 
-// Without the setting everything is written as before.
+// Forks with and without tile-free evidence.
 await add('fork-without-tiles', side('n3'), side('b5'), MET, { withoutTiles: true });
-await add('empty-tree-with-another-root-without-tiles', side('zero'), side('n5'), MET, { withoutTiles: true });
+await add('empty-tree-with-another-root-without-tiles', side('zero'), side('n5'), FORK, { withoutTiles: true });
 
 // Another write between the read and the replace.
 await add('lost-to-the-same-tree', side('n3'), side('n5'), MET, { lost: [side('n3', 'log', 'w1', 'w2')] });

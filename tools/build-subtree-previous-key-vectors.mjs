@@ -96,8 +96,9 @@ add('wrong-setting-and-a-malformed-request', { ...new87, previous: null, previou
 
 // Readers that list the old key, the new key or both. The checkpoint has a line of each.
 const collect = async (id, item) => {
-  const { outcome } = await runCollect(all(), item);
-  vector.collectCases.push({ id: 'subtree-previous-key-collect-' + id, ...item, expected: outcome.quorumMet ? 'QUORUM' : 'NO_QUORUM', ...outcome });
+  const definition = { id: 'subtree-previous-key-collect-' + id, ...item };
+  const { outcome } = await runCollect(all(), definition);
+  vector.collectCases.push({ ...definition, expected: outcome.quorumMet ? 'QUORUM' : 'NO_QUORUM', ...outcome });
 };
 const both = (oldKey, newKey) => [`witness old <${oldKey}> <url:a>`, `witness new <${newKey}> <url:a>`, 'group g any old new', 'quorum g'];
 const readers = { old: (oldKey, _) => [`witness old <${oldKey}> <url:a>`, 'quorum old'], new: (_, newKey) => [`witness new <${newKey}> <url:a>`, 'quorum new'], both };

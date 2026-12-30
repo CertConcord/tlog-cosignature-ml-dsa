@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { checkPresent, presentCase } from './superseded-fixtures.mjs';
 import { compareCheckpoints, verifyInconsistency } from './checkpoint-follow.mjs';
-import { compareCase, evidenceCase, noteOf, policyOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
+import { compareCase, evidenceCase, noteOf, outcomeFields, policyOf, sha, treeOf } from './checkpoint-follow-fixtures.mjs';
 import { verifyCheckpointPolicy } from './tlog-policy.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
@@ -13,7 +14,9 @@ const recorded = (item, fields) => Object.fromEntries(fields.filter(field => fie
 assert.deepEqual([vector.cases.length, vector.evidenceCases.length], [49, 38]);
 for (const item of vector.cases) test(item.id, async () => {
   const { value, outcome } = await compareCase(vector, item);
-  assert.deepEqual(outcome, recorded(item, ['expected', 'note', 'path', 'tileReads', 'storedResult', 'receivedResult', 'evidence']));
+  const expected = recorded(presentCase(item), outcomeFields);
+  checkPresent(item, outcome);
+  assert.deepEqual(outcome, expected);
   // The evidence of a result passes the check that uses no tiles.
   if (value) verifyInconsistency(value, policyOf(vector, item.policy));
 });

@@ -3,6 +3,7 @@ import { generateKeyPairSync, sign as signRaw } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import test from 'node:test';
+import { checkCountingDefault } from './superseded-fixtures.mjs';
 import { processAddCheckpoint } from './add-checkpoint.mjs';
 import { mlDsa87C2spVerifierKey, mlDsa87WitnessVerifierKey } from './c2sp-key-id.mjs';
 import { commitAppend } from './tlog-commit.mjs';
@@ -16,8 +17,12 @@ const vector = JSON.parse(read('vectors/witness-collect-keep-lines.json'));
 const fields = ['expected', 'requests', 'tileReads', 'noteSha256', 'counted', 'witnesses'];
 
 assert.equal(vector.cases.length, 33);
-for (const item of vector.cases) test(item.id, { timeout: 30000 }, async () =>
-  assert.deepEqual(await runCase(vector, item), Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]]))));
+for (const item of vector.cases) test(item.id, { timeout: 30000 }, async () => {
+  const replay = () => runCase(vector, item);
+  const expected = Object.fromEntries(fields.filter(field => field in item).map(field => [field, item[field]]));
+  assert.deepEqual(await replay(), expected);
+  await checkCountingDefault(item.id, expected, replay);
+});
 
 test('the source vectors of the cases with kept lines are unchanged', () => {
   for (const [path, digest] of Object.entries(vector.sourceVectors)) assert.equal(sha(read(path)), digest, path);
@@ -59,7 +64,7 @@ async function withWitnesses(action) {
   let stored = null;
   const store = { read: async () => stored, replace: async (previous, next) => { if (stored !== previous) return false; stored = next; return true; } };
   const collect = (note, more = {}) => collectWitnessLines(note, policy, { clock: () => at, readTile: async path => files.get(path), signal: AbortSignal.timeout(20000), ...more });
-  const publish = note => publishCheckpoint(note, policy, { clock: () => at }, store);
+  const publish = note => publishCheckpoint(note, policy, { clock: () => at, largerTreeNotCompared: true }, store);
   try {
     await action({ down, requests, policy, collect, publish, stored: () => stored });
   } finally { for (const server of servers) { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); } }
@@ -131,7 +136,7 @@ test('lines stay in a checkpoint with an extension line, which a witness line do
   await listen(server);
   try {
     const url = `http://127.0.0.1:${server.address().port}`, head = `${bodies.one}\n`;
-    const policy = parseTlogPolicy(Buffer.from(`log ${vkeys['log-ed']}\nwitness a ${vkeys.a87} ${url}\nwitness d ${vkeys.d44} ${url}/d\ngroup q all a d\nquorum q\n`));
+    const policy = parseTlogPolicy(Buffer.from(`log ${vkeys['log-ed']}\nwitness a ${vkeys.a87} ${url}\nwitness d ${vkeys.d44} ${url}/d\ngroup q all a d\nquorum q\n`), { countMlDsa44: true });
     // The line of d was made for the text without the extension line.
     const result = await collectWitnessLines(head + lines['a87-future'] + lines['ed25519-one'] + lines.d44, policy,
       { clock: () => at, readTile: () => assert.fail(), keepLines: true, signal: AbortSignal.timeout(20000) });

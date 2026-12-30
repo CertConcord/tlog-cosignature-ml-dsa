@@ -241,9 +241,11 @@ async function commit(entries, settings, store, outcome) {
 // the witness lines that clients need: the new checkpoint has none (see tlog-publish.mjs).
 //
 // Each error has `entries`, which says whether the new entries are in the stored state:
-// NOT_COMMITTED, COMMITTED with the new `size`, or UNKNOWN with `previous`, the state that the
-// entries were to follow. After UNKNOWN the caller repeats the call with the same entries and
-// `settings.repeat: { previous }`, until an answer is not UNKNOWN. The entries are then added
+// NOT_COMMITTED, COMMITTED with the new `size`, or UNKNOWN. An UNKNOWN error can lack
+// `previous` if the repeat setting could not be read or admitted. Otherwise `previous`
+// is the state the entries were to follow. After UNKNOWN the caller uses the last known
+// `previous` to repeat the call with the same entries and `settings.repeat: { previous }`
+// until an answer is not UNKNOWN. The entries are then added
 // only if they are not at that place. `settings.record(previous)` stores this state for a
 // process that can stop during a call: it is called before each `replace` with new entries,
 // and returns true after `previous` is durable. The caller then repeats the call from the last

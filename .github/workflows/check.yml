@@ -100,6 +100,7 @@ jobs:
       - run: .venv-cross/bin/python tools/verify-witness-views-vectors.py
       - run: .venv-cross/bin/python tools/verify-evidence-after-fault-vectors.py
       - run: .venv-cross/bin/python tools/verify-entry-file-faults-vectors.py
+      - run: .venv-cross/bin/python tools/verify-quorum-algorithm-vectors.py
       - run: .venv-cross/bin/python tools/verify-time-limits-vectors.py
       - run: .venv-cross/bin/python tools/verify-time-limits-each-line-vectors.py
       - run: .venv-cross/bin/python tools/verify-key-forms-vectors.py

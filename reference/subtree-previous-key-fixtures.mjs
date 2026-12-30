@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { noteOf, treeOf } from './checkpoint-follow-fixtures.mjs';
 import { processSignSubtree, processSignSubtreeBytes } from './http.mjs';
 import { policyOf } from './subtree-collect-fixtures.mjs';
+import { countingForCase, removeCountMarker } from './quorum-count-fixtures.mjs';
 import { collectSubtreeSignatures } from './subtree-collect.mjs';
 import { requiredTiles, subtreeProofFromTiles } from './tlog-tiles.mjs';
 import { encodeSubtreeRequest } from './transport.mjs';
@@ -75,7 +76,7 @@ export const withoutSetting = ({ previous, previousSign, form, ...item }) => ite
 
 // A reader collects the subtree signatures from one witness that runs the byte entry.
 export async function runCollect(all, item) {
-  const statuses = [], record = { calls: [0, 0] };
+  const statuses = [], record = { calls: [0, 0] }, counting = countingForCase(item.id);
   const server = createServer(async (request, response) => {
     const parts = [];
     for await (const part of request) parts.push(part);
@@ -86,8 +87,9 @@ export async function runCollect(all, item) {
   await listen(server);
   try {
     const result = await collectSubtreeSignatures(noteOf(all, { checkpoint: item.checkpoint, lines: item.lines }),
-      policyOf(all, item.policy, () => `http://127.0.0.1:${server.address().port}`), { start: BigInt(item.start), end: BigInt(item.end),
+      policyOf(all, item.policy, () => `http://127.0.0.1:${server.address().port}`, counting), { start: BigInt(item.start), end: BigInt(item.end),
         clock: () => all.at, readTile: async path => treeOf(all, item.checkpoint).read(path), signal: AbortSignal.timeout(30000) });
+    removeCountMarker(result, counting);
     return { result, outcome: { statuses: statuses.sort(), calls: record.calls, quorumMet: result.quorumMet,
       witnesses: result.witnesses.map(({ name, result: code }) => `${name} ${code}`), signatures: result.signatures.map(({ signature }) => sha(signature)) } };
   } finally {
